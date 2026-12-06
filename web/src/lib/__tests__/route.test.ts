@@ -79,6 +79,20 @@ describe("reminders", () => {
   it("weekly summary on Monday", () => {
     expect(keys({ day: "2026-12-07", minutes: 9 * 60 + 10 })).toContain("week:2026-12-07");
   });
+  it("nudges once at 21:00 when the flame is not lit yet", () => {
+    const at9 = { minutes: 21 * 60 + 10, mealsLogged: new Set<string>(), logsToday: 0 };
+    expect(keys({ ...at9, streak: 5, litToday: false })).toContain("streak:2026-12-09");
+    expect(keys({ ...at9, streak: 5, litToday: true })).not.toContain("streak:2026-12-09");
+    expect(keys({ ...at9, streak: 0, litToday: false })).not.toContain("streak:2026-12-09");
+    expect(keys({ ...at9, minutes: 22 * 60 + 1, streak: 5, litToday: false })).toEqual([]);
+  });
+  it("backs off when reminders are ignored", () => {
+    const old = { accountAgeDays: 30, mealsLogged: new Set<string>() };
+    expect(keys({ ...old, quietDays: 3 })).toContain("meal:2026-12-09:lunch");
+    expect(keys({ ...old, quietDays: 3, minutes: 8 * 60 + 40 })).not.toContain("meal:2026-12-09:breakfast");
+    expect(keys({ ...old, quietDays: 7 }).some((k) => k.startsWith("meal"))).toBe(false);
+    expect(keys({ ...old, quietDays: 7, minutes: 21 * 60 + 10, streak: 3, litToday: false })).not.toContain("streak:2026-12-09");
+  });
 });
 
 import { num } from "../api";

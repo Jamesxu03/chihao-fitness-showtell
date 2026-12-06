@@ -17,7 +17,8 @@ export type Kind =
   | { kind: "missed"; count: number }
   | { kind: "weigh" }
   | { kind: "summary"; period: "day" | "3day" | "week" | "month" }
-  | { kind: "ask_push" };
+  | { kind: "ask_push" }
+  | { kind: "streak_risk"; count: number };
 
 export type Due = Kind & { key: string };
 
@@ -33,6 +34,11 @@ export type Facts = {
   tomorrowNeedsThaw: boolean;
   accountAgeDays: number;
   hasPush: boolean;
+  /** The flame: current count and whether today is lit yet. */
+  streak?: number;
+  litToday?: boolean;
+  /** Days since the last lit day (0 = today). Used to back off when ignored. */
+  quietDays?: number;
 };
 
 export function nextShopDay(day: string, shoppingDay: number | null): string | null {
@@ -52,9 +58,14 @@ export function dueReminders(f: Facts): Due[] {
   const at = (t: string | number) => (typeof t === "number" ? t : hm(t));
   const within = (start: number, len: number) => f.minutes >= start && f.minutes < start + len;
   const wd = weekdayOf(f.day);
+  // Back off when reminders are being ignored (DESIGN.md §10): after 3 quiet days
+  // only the lunch nudge; after 7, nothing about logging until they log again.
+  const quiet = f.quietDays ?? 0;
+  const gone = quiet >= 7 && f.accountAgeDays >= 7;
+  const fading = quiet >= 3 && !gone;
 
   // Morning things first.
-  if (f.logsYesterday < 2 && within(at("09:30"), 150)) out.push({ kind: "missed", count: f.logsYesterday, key: `missed:${addDays(f.day, -1)}` });
+  if (!gone && !fading && f.logsYesterday < 2 && within(at("09:30"), 150)) out.push({ kind: "missed", count: f.logsYesterday, key: `missed:${addDays(f.day, -1)}` });
   if ((wd === 1 || wd === 4) && !f.weighedToday && within(Math.max(at(s.quietBefore), at("07:30")), 210)) out.push({ kind: "weigh", key: `weigh:${f.day}` });
   if (wd === 1 && within(at("09:00"), 600)) out.push({ kind: "summary", period: "week", key: `week:${f.day}` });
   if (f.day.endsWith("-01") && within(at("09:15"), 600)) out.push({ kind: "summary", period: "month", key: `month:${f.day}` });
@@ -65,12 +76,15 @@ export function dueReminders(f: Facts): Due[] {
   if (shopDay && shopDay === addDays(f.day, 3) && within(at("10:00"), 660)) out.push({ kind: "shop_soon", shopDay, key: `shop-3:${shopDay}` });
 
   for (const meal of ["breakfast", "lunch", "dinner"] as const) {
+    if (gone || (fading && meal !== "lunch")) continue;
     const t = at(s.mealTimes[meal]);
     if (!f.mealsLogged.has(meal) && within(t, 90)) out.push({ kind: "meal", meal, key: `meal:${f.day}:${meal}` });
   }
   const dinner = at(s.mealTimes.dinner);
   if (!f.dinnerSorted && !f.mealsLogged.has("dinner") && within(dinner - 60, 60)) out.push({ kind: "dinner_prep", key: `prep:${f.day}` });
   if (f.tomorrowNeedsThaw && within(dinner + 60, 120)) out.push({ kind: "thaw", key: `thaw:${f.day}` });
+  // The flame is about to go out: one gentle nudge before quiet hours.
+  if (!gone && (f.streak ?? 0) > 0 && f.litToday === false && within(at("21:00"), 55)) out.push({ kind: "streak_risk", count: f.streak!, key: `streak:${f.day}` });
   if (f.logsToday >= 2 && within(at("21:00"), 60)) out.push({ kind: "summary", period: "day", key: `day:${f.day}` });
   if (!f.hasPush && f.accountAgeDays >= 1 && within(at("12:00"), 480)) out.push({ kind: "ask_push", key: "ask-push" });
   return out;
@@ -78,4 +92,15 @@ export function dueReminders(f: Facts): Due[] {
 
 export function mealPrompt(meal: "breakfast" | "lunch" | "dinner"): string {
   return `该吃${MEAL_ZH[meal]}啦，吃了什么？拍一张就行。`;
+}
+
+const RISK = [
+  (n: number) => `连续 ${n} 天的火苗还亮着，说一句今天吃了什么就能保住。`,
+  (n: number) => `今天还没记，${n} 天的火苗在等你。一句话就够。`,
+  (n: number) => `睡前补一句今天吃了啥？${n} 天不想断吧。`,
+  (n: number) => `拍一张、说一句都行，保住连续 ${n} 天。`,
+];
+export function streakRiskPrompt(n: number, day: string): string {
+  const i = Number(day.slice(-2)) % RISK.length;
+  return RISK[i](n);
 }

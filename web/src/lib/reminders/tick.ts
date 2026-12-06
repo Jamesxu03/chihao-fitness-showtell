@@ -8,7 +8,8 @@ import { household, say, type Reply } from "../agent/common";
 import { makePlan, plannedDinner, portionCard, recipeOptions, shopTitle } from "../agent/dinner";
 import { summaryCard } from "../agent/progress";
 import { sendPush } from "../push";
-import { dueReminders, mealPrompt, type Due } from "./due";
+import { dueReminders, mealPrompt, streakRiskPrompt, type Due } from "./due";
+import { activeDays, streakFor } from "../streak";
 
 const THAW_FOODS = new Set(["beef_short_ribs", "beef_mince_5", "beef_mince_15", "beef_sirloin", "beef_rump_strips", "beef_braising", "beef_meatballs", "chicken_breast", "chicken_thigh", "turkey_mince"]);
 
@@ -22,7 +23,12 @@ async function facts(u: User, now: Date) {
   const cookedToday = await db.select().from(schema.cooked).where(eq(schema.cooked.day, day)).limit(1);
   const subs = await db.select().from(schema.pushSubs).where(eq(schema.pushSubs.userId, u.id)).limit(1);
   const tomorrow = await plannedDinner(addDays(day, 1));
+  const streak = await streakFor(u, day);
+  const recent = [...(await activeDays(u.id, addDays(day, -30)))].sort();
+  const lastLit = recent.at(-1);
   return {
+    streak: streak.count, litToday: streak.litToday,
+    quietDays: lastLit ? daysBetween(lastLit, day) : Math.min(31, daysBetween(localDay(u.createdAt), day)),
     day, minutes: clock.minutes, settings: u.settings,
     mealsLogged: new Set(today.map((l) => l.meal)), logsToday: today.length, logsYesterday: yesterday.length,
     weighedToday: weighed.length > 0, dinnerSorted: cookedToday.length > 0,
@@ -94,6 +100,10 @@ async function compose(u: User, d: Due, f: Awaited<ReturnType<typeof facts>>): P
       const t = { day: "今天的小结", "3day": "最近 3 天的小结", week: "上周的小结", month: "这个月的小结" }[d.period];
       return { replies: [{ text: t + "：", card }], push: t + "出来了" };
     }
+    case "streak_risk": {
+      const t = streakRiskPrompt(d.count, f.day);
+      return { replies: [{ text: t }], push: t };
+    }
     case "ask_push": {
       return { replies: [{ card: { type: "connect", what: "push", text: "要不要打开通知？饭点、买菜前 3 天和购物当天各提醒一次，晚上 10 点以后不打扰。" } }], push: "" };
     }
@@ -111,7 +121,7 @@ export async function tick(now = new Date(), onlyUserId?: number) {
       try {
         const { replies, push } = await compose(u, d, f);
         await say(u.id, replies);
-        if (push) await sendPush(u.id, { title: "吃好练好", body: push, url: "/", tag: d.key });
+        if (push) await sendPush(u.id, { title: d.kind === "streak_risk" ? `🔥 ${d.count} 天` : "吃好练好", body: push, url: "/", tag: d.key });
         sent.push({ user: u.initial, key: d.key });
       } catch (e) {
         console.error("reminder failed", d.key, e);

@@ -9,6 +9,7 @@ import { plannedDinner } from "./agent/dinner";
 import { ref, household } from "./agent/common";
 import { readinessFor } from "./agent/workout";
 import { nextTemplate, SCHEDULE } from "./training/program";
+import { coupleStreak, goalEta, streakFor } from "./streak";
 
 async function personToday(u: User) {
   const db = await getDb();
@@ -22,7 +23,11 @@ async function personToday(u: User) {
     .where(and(eq(schema.workouts.userId, u.id), eq(schema.workouts.status, "done"))).orderBy(desc(schema.workouts.id)).limit(1))[0];
   const goal = u.goal as "gain" | "lose";
   const trainingDay = (SCHEDULE[goal] as readonly number[]).includes(weekdayOf(today));
+  const streak = await streakFor(u, today);
+  const trendKg = w.trend.at(-1)?.kg ?? null;
   return {
+    streak,
+    etaWeeks: goalEta(trendKg, u.goalWeightKg, w.rate),
     person: ref(u),
     name: u.name,
     target: s.target.kcal,
@@ -58,6 +63,7 @@ export async function todayFor(me: User) {
     day: today,
     me: await personToday(me),
     partner: h.partner ? await personToday(h.partner) : null,
+    couple: h.partner ? await coupleStreak(me, h.partner, today) : null,
     dinner: dinnerRecipe ? {
       recipeId: dinnerRecipe.id, name: dinnerRecipe.name, time: me.settings.mealTimes.dinner,
       meta: `${EQUIPMENT_ZH[dinnerRecipe.equipment]} ${dinnerRecipe.minutes} 分钟`,

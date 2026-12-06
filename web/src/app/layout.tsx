@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Nunito } from "next/font/google";
 import "./globals.css";
+
+// Rounded, friendly Latin letters and numbers; Chinese falls back to the system font.
+const round = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"], variable: "--font-round", display: "swap" });
 
 export const metadata: Metadata = {
   title: "吃好练好",
@@ -16,13 +20,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0e0e" },
+    { media: "(prefers-color-scheme: dark)", color: "#10151a" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className="h-full antialiased">
+    <html lang="zh-CN" className={`h-full antialiased ${round.variable}`}>
       <body className="min-h-full">{children}</body>
     </html>
   );
