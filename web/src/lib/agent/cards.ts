@@ -1,0 +1,159 @@
+/**
+ * Cards the assistant puts in chat. Stored as JSON on the message, rendered by
+ * src/components/cards/*. Each card is self-contained so it renders without
+ * extra requests; actions update the card in place.
+ */
+import type { LoggedItem, ShoppingItem, WorkoutExercise } from "../db/schema";
+import type { Equipment, Tag } from "../recipes/data";
+
+export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
+
+export type FoodLogCard = {
+  type: "food_log";
+  logId: number;
+  person: PersonRef;
+  partner: PersonRef | null;
+  title: string;
+  meal: string;
+  items: LoggedItem[];
+  kcal: number;
+  protein: number;
+  /** Calories left for the day after this meal (can be negative). */
+  remaining: number;
+  rough: boolean;
+  photo: string | null;
+  status: "saved" | "undone";
+};
+
+export type RecipeOption = {
+  id: string;
+  name: string;
+  meta: string;
+  minutes: number;
+  equipment: Equipment;
+  tags: Tag[];
+  /** e.g. "J 加一块三文鱼" — only when the recipe allows it. */
+  extra?: string;
+};
+
+export type RecipeOptionsCard = {
+  type: "recipe_options";
+  options: RecipeOption[];
+  equipment: Equipment | null;
+  tag: Tag | null;
+  shown: string[];
+  tonight: boolean;
+  picked: string | null;
+};
+
+export type PortionCard = {
+  type: "portion";
+  recipeId: string;
+  name: string;
+  meta: string;
+  plates: { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose"; kcal: number; protein: number }[];
+  rows: { label: string; grams: number[] }[];
+  cook: { name: string; amount: string }[];
+  steps: string[];
+  tip: string | null;
+  source: { label: string; url?: string };
+  extraLunches: boolean;
+  salmon: { userId: number; initial: string; on: boolean } | null;
+  status: "planned" | "cooking" | "logged";
+  cookedId: number | null;
+  /** What each plate holds, so "吃完了，记下来" logs exactly this. */
+  plateItems: { userId: number; items: { food: string; grams: number }[] }[];
+  tonight: boolean;
+};
+
+export type PlanCard = {
+  type: "plan";
+  planId: number;
+  days: { day: string; label: string; recipeId: string; name: string; note: string }[];
+  shopDay: string | null;
+};
+
+export type ShoppingCard = {
+  type: "shopping";
+  planId: number;
+  title: string;
+  items: ShoppingItem[];
+};
+
+export type WeightCard = {
+  type: "weight";
+  person: PersonRef;
+  kg: number;
+  day: string;
+  trendKg: number | null;
+  /** kg per week over the last 3 weeks of trend, null if too little data. */
+  rate: number | null;
+  startKg: number;
+  goalKg: number;
+  points: { day: string; kg: number; trend: number }[];
+  line: string;
+};
+
+export type SummaryCard = {
+  type: "summary";
+  period: "day" | "3day" | "week" | "month";
+  title: string;
+  people: {
+    person: PersonRef;
+    daysLogged: number;
+    days: number;
+    avgKcal: number | null;
+    targetKcal: number;
+    avgProtein: number | null;
+    targetProtein: number;
+    weightChange: number | null;
+    rate: number | null;
+    weeksToGoal: number | null;
+    line: string;
+  }[];
+  next: string;
+};
+
+export type StatusCard = {
+  type: "status";
+  person: PersonRef;
+  eaten: number;
+  target: number;
+  remaining: number;
+  protein: number;
+  proteinTarget: number;
+  meals: { meal: string; title: string; kcal: number }[];
+};
+
+export type WorkoutCard = {
+  type: "workout";
+  workoutId: number;
+  person: PersonRef;
+  title: string;
+  minutes: number;
+  readiness: string | null;
+  adjusted: string | null;
+  exercises: WorkoutExercise[];
+  restUntil: string | null;
+  status: "active" | "done" | "skipped";
+  summary: string | null;
+};
+
+export type ConnectCard = {
+  type: "connect";
+  what: "push" | "whoop" | "health";
+  text: string;
+};
+
+export type Card =
+  | FoodLogCard | RecipeOptionsCard | PortionCard | PlanCard | ShoppingCard
+  | WeightCard | SummaryCard | StatusCard | WorkoutCard | ConnectCard;
+
+export type ChatMessage = {
+  id: number;
+  role: "user" | "assistant";
+  text: string | null;
+  photo: string | null;
+  card: Card | null;
+  createdAt: string;
+};

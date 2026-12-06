@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* Tokens from DESIGN.md §6. White background, ink buttons, light green only in chat. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --chat-card: #eef6f2;
+  --bubble: #d9ece2;
+  --on-bubble: #111111;
+  --primary: #111111;
+  --on-primary: #ffffff;
+  --text: #111111;
+  --text-2: #5e5e5e;
+  --line: #e6e6e6;
+  --control: #8a8a8a;
+  --him: #2e5e9e;
+  --him-soft: #e6edf7;
+  --her: #b04a26;
+  --her-soft: #f6e6df;
+  --success: #2f7d57;
+  --success-soft: #e2f0e7;
+  --warning: #9a6a12;
+  --warning-soft: #f6ecd6;
+  --danger: #b3261e;
+  --danger-soft: #f8e1df;
+  --float-shadow: 0 1px 2px rgba(28, 26, 23, 0.06), 0 8px 24px rgba(28, 26, 23, 0.08);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e0e;
+    --surface: #0e0e0e;
+    --surface-2: #1f1f1f;
+    --chat-card: #14231c;
+    --bubble: #1e3a2f;
+    --on-bubble: #f2f2f2;
+    --primary: #f2f2f2;
+    --on-primary: #111111;
+    --text: #f2f2f2;
+    --text-2: #a3a3a3;
+    --line: #2a2a2a;
+    --control: #6e6e6e;
+    --him: #8fb1e3;
+    --him-soft: #1e2733;
+    --her: #e59a7e;
+    --her-soft: #33221c;
+    --success: #7cc49d;
+    --success-soft: #1b2c22;
+    --warning: #e0b160;
+    --warning-soft: #2e2615;
+    --danger: #f08a80;
+    --danger-soft: #3a1e1b;
+    --float-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-chat-card: var(--chat-card);
+  --color-bubble: var(--bubble);
+  --color-on-bubble: var(--on-bubble);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-him: var(--him);
+  --color-him-soft: var(--him-soft);
+  --color-her: var(--her);
+  --color-her-soft: var(--her-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  /* Four sizes only (DESIGN.md §5). */
+  --text-display: 56px;
+  --text-display--line-height: 62px;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 24px;
+  --text-title--line-height: 30px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+  --shadow-float: var(--float-shadow);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* Pressed state: down 1px and 0.985 scale, 90ms (DESIGN.md §2). */
+.press { transition: transform 90ms ease-out, opacity 90ms ease-out; }
+.press:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+.press:disabled { opacity: 0.4; }
+
+@keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rise { animation: rise 200ms ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.fadein { animation: fadein 220ms ease-out both; }
+@keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.dot { animation: pulse 1.2s ease-in-out infinite; }
+.skeleton { background: var(--surface-2); border-radius: 8px; animation: pulse 1.4s ease-in-out infinite; }
+
+.safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .fadein, .dot, .skeleton { animation: none; }
+}

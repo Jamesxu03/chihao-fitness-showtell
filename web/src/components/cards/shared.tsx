@@ -1,0 +1,48 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import { runAction, type Card, type ChatMessage } from "@/lib/client";
+import { useToast } from "../ui";
+
+export type CardProps<C extends Card = Card> = {
+  msgId: number;
+  card: C;
+  onCard: (c: Card) => void;
+  onAdded: (m: ChatMessage[]) => void;
+};
+
+/** Runs a card action, updates the card in place, appends any new messages. */
+export function useAction(p: CardProps) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const toast = useToast();
+  async function run(action: Record<string, unknown> & { type: string }, key = action.type) {
+    setBusy(key);
+    try {
+      const r = await runAction(p.msgId, action);
+      p.onCard(r.card);
+      if (r.added.length) p.onAdded(r.added);
+      return r;
+    } catch (e) {
+      toast({ text: (e as Error).message || "没成功，再试一次" });
+      return null;
+    } finally {
+      setBusy(null);
+    }
+  }
+  return { run, busy };
+}
+
+/** Chat cards: lighter green, no border, radius 28 = 12 + 16 padding. */
+export function CardBox({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-[28px] bg-chat-card p-4 ${className}`}>{children}</div>;
+}
+
+export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="press flex min-h-11 w-full items-center justify-between gap-3 text-left">
+      <span className="text-body">{label}</span>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? "bg-primary" : "bg-control/40"}`}>
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+      </span>
+    </button>
+  );
+}
