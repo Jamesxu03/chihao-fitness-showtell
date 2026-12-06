@@ -6,7 +6,7 @@ import { aiAvailable } from "@/lib/ai/gemini";
 import { pushConfigured } from "@/lib/push";
 import { whoopConfigured, whoopConnected } from "@/lib/wearables/whoop";
 import { household, ref } from "@/lib/agent/common";
-import { hashPassword, newIngestToken } from "@/lib/auth";
+import { dropOtherSessions, hashPassword, newIngestToken, verifyPassword } from "@/lib/auth";
 
 export async function GET() {
   return withUser(async (me) => {
@@ -37,13 +37,15 @@ const Patch = z.object({
   soloExtras: z.array(z.string()).max(10).optional(),
   mealTimes: z.object({ breakfast: z.string(), lunch: z.string(), dinner: z.string() }).optional(),
   shoppingDay: z.number().int().min(0).max(6).nullable().optional(),
-  password: z.string().min(4).max(100).optional(),
+  password: z.string().min(6, "新密码至少 6 位").max(100).optional(),
+  currentPassword: z.string().max(100).optional(),
   resetIngestToken: z.boolean().optional(),
 });
 
 export async function PATCH(req: Request) {
   return withUser(async (me) => {
     const p = Patch.parse(await req.json());
+    if (p.password && !verifyPassword(p.currentPassword ?? "", me.passwordHash)) return json({ error: "现在的密码不对" }, 403);
     const db = await getDb();
     const settings = {
       ...me.settings,
@@ -62,6 +64,7 @@ export async function PATCH(req: Request) {
       ...(p.password ? { passwordHash: hashPassword(p.password) } : {}),
       settings,
     }).where(eq(schema.users.id, me.id));
+    if (p.password) await dropOtherSessions(me.id);
     // Goal or body changes take effect this week.
     if (p.goal || p.activity || p.heightCm) await db.delete(schema.targets).where(eq(schema.targets.userId, me.id));
     // Shared household settings: keep the shopping day the same for both people.

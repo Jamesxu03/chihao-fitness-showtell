@@ -4,14 +4,15 @@
  */
 import type { Equipment, Tag } from "../recipes/data";
 import { parseMealText } from "../nutrition/estimate";
-import { RECIPES } from "../recipes/data";
+import { RECIPES, type Slot } from "../recipes/data";
+import { shareFromText } from "./share";
 
 const BY_NAME = [...RECIPES].sort((a, b) => b.name.length - a.name.length);
 
 export type Routed =
   | { intent: "cook"; recipeId: string }
   | { intent: "log_weight"; kg: number }
-  | { intent: "suggest_dinner"; equipment?: Equipment; tag?: Tag; tonight: boolean }
+  | { intent: "suggest_dinner"; equipment?: Equipment; tag?: Tag; tonight: boolean; meal?: Slot }
   | { intent: "plan"; days: number }
   | { intent: "shopping" }
   | { intent: "workout"; requested?: string; skip?: boolean }
@@ -77,7 +78,7 @@ export function route(raw: string, hasPhoto = false): Routed {
   // "牛小排" / "电饭锅的" on their own are asking for ideas; "吃了 200 克牛小排" is a log.
   const ateSomething = /吃了|喝了|吃的|\d|克|个|碗|份|片|ate|had/i.test(t);
   if (has(t, /吃什么|推荐|做什么|做啥|吃啥|想吃|来点|有什么.*菜|菜谱|recipe|dinner idea|换三个/i) || ((tagIn(t) || equipmentIn(t)) && !ateSomething)) {
-    return { intent: "suggest_dinner", equipment: equipmentIn(t), tag: tagIn(t), tonight: !has(t, /明天|周末|下周/) };
+    return { intent: "suggest_dinner", equipment: equipmentIn(t), tag: tagIn(t), tonight: !has(t, /明天|周末|下周/), meal: slotIn(t) };
   }
 
   if (has(t, /不练|跳过|休息一天|skip/i) && has(t, /练|训练|健身|gym/i)) return { intent: "workout", skip: true };
@@ -96,6 +97,8 @@ export function route(raw: string, hasPhoto = false): Routed {
 
   if (parseMealText(t).items.length) return { intent: "log_food" };
   if (has(t, /^(早饭|早餐|午饭|午餐|晚饭|晚餐|加餐|宵夜)|吃了|喝了|ate|had /i)) return { intent: "log_food" };
+  // 「和朋友5个人吃烤鸭」: a shared meal named without 了 is still a log.
+  if (shareFromText(t) && has(t, /吃|喝|聚餐/) && !has(t, /吃什么|吃啥|去哪/)) return { intent: "log_food" };
   return { intent: "unknown" };
 }
 
@@ -107,6 +110,14 @@ export function forPartner(t: string, partnerInitial: string | null, partnerName
     const e = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(记给|给|帮)\\s*${e}|^${e}\\s*(吃了|喝了|[:：])`, "i").test(t);
   });
+}
+
+/** Breakfast / lunch / dinner named in a "what shall we eat" question. */
+export function slotIn(t: string): Slot | undefined {
+  if (/早饭|早餐|早上吃|breakfast/i.test(t)) return "breakfast";
+  if (/午饭|午餐|中饭|中午吃|带饭|便当|lunch/i.test(t)) return "lunch";
+  if (/晚饭|晚餐|今晚|晚上吃|dinner/i.test(t)) return "dinner";
+  return undefined;
 }
 
 /** Meal named in the text, if any. */

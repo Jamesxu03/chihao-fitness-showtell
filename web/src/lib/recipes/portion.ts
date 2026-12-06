@@ -131,3 +131,5 @@ export function splitRecipe(recipe: Recipe, eaters: Eater[], opts: { extraLunche
 
 /** Share of the day's calories and protein that dinner should carry. */
 export const DINNER_SHARE = 0.35;
+/** The same for each meal (the rest is snacks). */
+export const MEAL_SHARE = { breakfast: 0.25, lunch: 0.3, dinner: DINNER_SHARE } as const;

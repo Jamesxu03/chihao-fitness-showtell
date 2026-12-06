@@ -1,7 +1,11 @@
 import "server-only";
 import { aiAvailable, analyzeMeal } from "../ai/gemini";
 import { itemFromRaw, matchFood, parseMealText, scaleItems, titleFor, type RawItem } from "../nutrition/estimate";
-import { addFoodLog, dayStatus } from "../service";
+import { addFoodLog, dayStatus, setFoodLogItems, targetsFor } from "../service";
+import { getDb, schema } from "../db";
+import { eq } from "drizzle-orm";
+import type { LoggedItem } from "../db/schema";
+import { SOLO, shareFactors, shareFromText, type MealShare } from "./share";
 import { addDays, localDay, MEAL_ZH, type Meal } from "../time";
 import type { User } from "../auth";
 import type { FoodLogCard } from "./cards";
@@ -45,21 +49,55 @@ export async function logFood(
     return [{ text: "没认出吃了什么。换个说法试试，比如「两个鸡蛋一片吐司」或者「牛肉面一碗」。" }];
   }
 
-  const items = scaleItems(raw.map(itemFromRaw), fraction);
+  const whole = scaleItems(raw.map(itemFromRaw), fraction);
   const meal = mealIn(text);
   const day = yesterdayIn(text) ? addDays(localDay(), -1) : localDay();
-  const row = await addFoodLog(who, {
-    items, title: aiTitle || titleFor(items) + (fraction < 1 ? `（吃了${fraction === 0.5 ? "一半" : "一部分"}）` : ""),
-    source: input.source, photoPath: input.photo?.id ?? null, meal, day,
-  });
-  const s = await dayStatus(who, day);
   const other = who.id === h.me.id ? h.partner : h.me;
-  const card: FoodLogCard = {
+  const share = shareFromText(text) ?? SOLO;
+  const title = aiTitle || titleFor(whole) + (fraction < 1 ? `（吃了${fraction === 0.5 ? "一半" : "一部分"}）` : "");
+  const row = await addFoodLog(who, { items: whole, title, source: input.source, photoPath: input.photo?.id ?? null, meal, day });
+  const base: FoodLogCard = {
     type: "food_log", logId: row.id, person: ref(who), partner: other ? ref(other) : null,
-    title: row.title, meal: MEAL_ZH[row.meal as Meal], items, kcal: row.kcal, protein: Math.round(row.protein),
-    remaining: s.remaining, rough: items.some((i) => i.basis === "generic"), photo: input.photo?.id ?? null, status: "saved",
+    title: row.title, meal: MEAL_ZH[row.meal as Meal], items: whole, kcal: row.kcal, protein: Math.round(row.protein),
+    remaining: 0, rough: whole.some((i) => i.basis === "generic"), photo: input.photo?.id ?? null, status: "saved",
+    whole, wholeKcal: row.kcal, share: SOLO, partnerLog: null,
   };
-  return [{ card }];
+  return [{ card: await applyShare(base, share, who, other) }];
+}
+
+/**
+ * Splits the card's whole meal between the people who ate it and writes their logs:
+ * updates the main log, adds, updates or removes the partner's log. Returns the new card.
+ */
+export async function applyShare(card: FoodLogCard, share: MealShare, who: User, other: User | null): Promise<FoodLogCard> {
+  const whole: LoggedItem[] = card.whole ?? card.items;
+  const db = await getDb();
+  const [mainRow] = await db.select().from(schema.foodLogs).where(eq(schema.foodLogs.id, card.logId)).limit(1);
+  if (!mainRow) return card;
+  const day = mainRow.day;
+  const myT = await targetsFor(who, day);
+  const theirT = other ? await targetsFor(other, day) : null;
+  const f = shareFactors(share, myT.kcal, theirT?.kcal ?? null);
+
+  const items = f.me === 1 ? whole : scaleItems(whole, f.me);
+  const row = await setFoodLogItems(card.logId, items);
+  let partnerLog: FoodLogCard["partnerLog"] = null;
+  if (other && f.partner != null) {
+    const theirs = scaleItems(whole, f.partner);
+    const pr = card.partnerLog?.logId
+      ? await setFoodLogItems(card.partnerLog.logId, theirs)
+      : await addFoodLog(other, { items: theirs, title: mainRow.title, source: mainRow.source, photoPath: mainRow.photoPath, meal: mainRow.meal as Meal, day });
+    const ps = await dayStatus(other, day);
+    partnerLog = { logId: pr.id, kcal: pr.kcal, protein: Math.round(pr.protein), remaining: ps.remaining };
+  } else if (card.partnerLog?.logId) {
+    await db.update(schema.foodLogs).set({ deletedAt: new Date() }).where(eq(schema.foodLogs.id, card.partnerLog.logId));
+  }
+  const s = await dayStatus(who, day);
+  const wholeKcal = Math.round(whole.reduce((a, i) => a + i.kcal, 0));
+  return {
+    ...card, items, kcal: row.kcal, protein: Math.round(row.protein), remaining: s.remaining,
+    whole, wholeKcal, share, partnerLog, status: "saved",
+  };
 }
 
 const SEGMENT = /[，,、;；+\n]|和|跟|加上|还有|配|\band\b|\bwith\b/;

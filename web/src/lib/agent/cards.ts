@@ -4,7 +4,8 @@
  * extra requests; actions update the card in place.
  */
 import type { LoggedItem, ShoppingItem, WorkoutExercise } from "../db/schema";
-import type { Equipment, Tag } from "../recipes/data";
+import type { Equipment, Slot, Tag } from "../recipes/data";
+import type { MealShare } from "./share";
 
 export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
 
@@ -23,6 +24,12 @@ export type FoodLogCard = {
   rough: boolean;
   photo: string | null;
   status: "saved" | "undone";
+  /** The whole plate or table as recognised, before splitting between people. Older cards lack it. */
+  whole?: LoggedItem[];
+  wholeKcal?: number;
+  share?: MealShare;
+  /** The partner's half of a shared meal, when it was logged for them too. */
+  partnerLog?: { logId: number; kcal: number; protein: number; remaining: number } | null;
 };
 
 export type RecipeOption = {
@@ -44,6 +51,8 @@ export type RecipeOptionsCard = {
   shown: string[];
   tonight: boolean;
   picked: string | null;
+  /** Missing on older cards = dinner. */
+  meal?: Slot;
 };
 
 export type PortionCard = {
@@ -64,12 +73,17 @@ export type PortionCard = {
   /** What each plate holds, so "吃完了，记下来" logs exactly this. */
   plateItems: { userId: number; items: { food: string; grams: number }[] }[];
   tonight: boolean;
+  meal?: Slot;
 };
 
 export type PlanCard = {
   type: "plan";
   planId: number;
-  days: { day: string; label: string; recipeId: string; name: string; note: string }[];
+  days: {
+    day: string; label: string; recipeId: string; name: string; note: string;
+    breakfast?: { recipeId: string; name: string } | null;
+    lunch?: { recipeId: string; name: string; note: string } | null;
+  }[];
   shopDay: string | null;
 };
 

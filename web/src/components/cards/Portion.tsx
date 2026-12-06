@@ -44,12 +44,14 @@ export function Portion(p: CardProps<PortionCard>) {
       {cols > 1 && <p className="mt-1 text-caption text-text-2">同一锅，增肌的多分肉和主食，减脂的多分蔬菜。</p>}
 
       <div className="mt-3 border-t border-line/70 pt-1">
-        <Toggle
-          on={c.extraLunches}
-          disabled={busy !== null || c.status !== "planned"}
-          onChange={(on) => run({ type: "portion.lunches", on })}
-          label="多做 2 份当明天午饭"
-        />
+        {(c.meal ?? "dinner") === "dinner" && (
+          <Toggle
+            on={c.extraLunches}
+            disabled={busy !== null || c.status !== "planned"}
+            onChange={(on) => run({ type: "portion.lunches", on })}
+            label="多做 2 份当明天午饭"
+          />
+        )}
         {c.salmon && (
           <Toggle
             on={c.salmon.on}
@@ -91,7 +93,7 @@ export function Portion(p: CardProps<PortionCard>) {
           <Button variant="primary" className="w-full" onClick={() => run({ type: "portion.log" })} loading={busy === "portion.log"}>吃完了，按这个份量记给两个人</Button>
         )}
         {c.status === "logged" && (
-          <p className="flex items-center gap-1.5 text-body"><Check className="text-success" />两个人的晚饭都记上了。</p>
+          <p className="flex items-center gap-1.5 text-body"><Check className="text-success" />两个人的{{ breakfast: "早饭", lunch: "午饭", dinner: "晚饭" }[c.meal ?? "dinner"]}都记上了。</p>
         )}
       </div>
     </CardBox>

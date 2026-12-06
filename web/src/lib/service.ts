@@ -7,7 +7,8 @@ import { computeTargets, trendSeries, weeklyRate, age, type Person } from "./tar
 import { addDays, localDay, weekStart, mealAt, localClock, type Meal } from "./time";
 import { totals } from "./nutrition/estimate";
 import type { Eater } from "./recipes/portion";
-import { DINNER_SHARE } from "./recipes/portion";
+import { MEAL_SHARE } from "./recipes/portion";
+import type { Slot } from "./recipes/data";
 
 export async function latestWeight(userId: number): Promise<{ day: string; kg: number } | null> {
   const db = await getDb();
@@ -90,20 +91,30 @@ export async function addFoodLog(u: User, v: {
   return row;
 }
 
+/** Replace a log's items (e.g. after changing who shared the meal). Undeletes it. */
+export async function setFoodLogItems(id: number, items: LoggedItem[]) {
+  const db = await getDb();
+  const t = totals(items);
+  const [row] = await db.update(schema.foodLogs).set({
+    items, kcal: Math.round(t.kcal), protein: +t.protein.toFixed(1), carbs: +t.carbs.toFixed(1), fat: +t.fat.toFixed(1), deletedAt: null,
+  }).where(eq(schema.foodLogs.id, id)).returning();
+  return row;
+}
+
 export async function weightTrend(userId: number, today = localDay()) {
   const w = await weightsSince(userId, addDays(today, -60));
   const trend = trendSeries(w);
   return { raw: w, trend, rate: weeklyRate(trend), latest: w.at(-1) ?? null };
 }
 
-/** Each person's share of a dinner: remaining for today if tonight, else the usual share. */
-export async function eatersFor(users: User[], tonight: boolean): Promise<Eater[]> {
+/** Each person's share of a meal: for tonight's dinner, what is left today; else the usual share. */
+export async function eatersFor(users: User[], tonight: boolean, slot: Slot = "dinner"): Promise<Eater[]> {
   const out: Eater[] = [];
   for (const u of users) {
     const s = await dayStatus(u);
-    let kcal = s.target.kcal * DINNER_SHARE;
-    let protein = s.target.protein * DINNER_SHARE;
-    if (tonight && !s.meals.has("dinner")) {
+    let kcal = s.target.kcal * MEAL_SHARE[slot];
+    let protein = s.target.protein * MEAL_SHARE[slot];
+    if (slot === "dinner" && tonight && !s.meals.has("dinner")) {
       // Leave a little room for a snack; never plan a plate below 60% or above 160% of the usual share.
       kcal = Math.min(kcal * 1.6, Math.max(kcal * 0.6, s.remaining - 150));
       protein = Math.min(protein * 1.6, Math.max(protein * 0.6, s.proteinLeft));

@@ -5,7 +5,9 @@
  * Sources come from recipes/recipe-research.md (researched 2026-12-05).
  */
 export type Role = "protein" | "carb" | "veg" | "fat" | "sauce";
-export type Equipment = "pot" | "rice_cooker" | "oven" | "pan" | "slow_cooker" | "pressure_cooker";
+export type Equipment = "pot" | "rice_cooker" | "oven" | "pan" | "slow_cooker" | "pressure_cooker" | "none";
+/** Which meals a recipe suits. Missing = dinner. */
+export type Slot = "breakfast" | "lunch" | "dinner";
 export type Tag = "short_ribs" | "italian" | "one_pot" | "rice_cooker" | "fat_loss" | "batch" | "quick";
 
 export type Ingredient = { food: string; grams: number; role: Role };
@@ -19,6 +21,7 @@ export type Recipe = {
   activeMinutes: number;
   equipment: Equipment;
   tags: Tag[];
+  meals?: Slot[];
   ingredients: Ingredient[];
   /** Spices and things most kitchens have; listed as "家里有吗？" in the shopping list. */
   pantry: string[];
@@ -31,12 +34,14 @@ export type Recipe = {
 };
 
 export const EQUIPMENT_ZH: Record<Equipment, string> = {
-  pot: "一口锅", rice_cooker: "电饭锅", oven: "烤箱", pan: "炒锅", slow_cooker: "慢炖锅", pressure_cooker: "高压锅",
+  pot: "一口锅", rice_cooker: "电饭锅", oven: "烤箱", pan: "炒锅", slow_cooker: "慢炖锅", pressure_cooker: "高压锅", none: "不用开火",
 };
+
+import { BREAKFASTS, LUNCHES } from "./daytime";
 
 const R = (r: Recipe) => r;
 
-export const RECIPES: Recipe[] = [
+const DINNERS: Recipe[] = [
   // ── 牛小排 ──────────────────────────────────────────────────────────
   R({
     id: "tomato-potato-short-ribs", name: "番茄土豆炖牛小排", meta: "高压锅 45 分钟，你们最爱的牛小排",
@@ -551,5 +556,13 @@ export const RECIPES: Recipe[] = [
     source: { label: "Waitrose", url: "https://www.waitrose.com/ecom/recipe/one-tray-chicken-with-herby-cannellini-beans", access: "snippet" },
   }),
 ];
+
+export const RECIPES: Recipe[] = [...DINNERS, ...BREAKFASTS, ...LUNCHES];
+
+export function mealsOf(r: Recipe): Slot[] {
+  return r.meals ?? ["dinner"];
+}
+
+export const SLOT_ZH: Record<Slot, string> = { breakfast: "早饭", lunch: "午饭", dinner: "晚饭" };
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));

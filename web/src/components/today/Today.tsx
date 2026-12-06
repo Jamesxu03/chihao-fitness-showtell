@@ -7,6 +7,14 @@ import { Avatar, Chevron } from "../ui";
 import { TrendChart } from "../cards/Progress";
 import { Flame, Freezes, WeekRow } from "../streak/Flame";
 
+const SLOTS = [
+  { key: "breakfast", zh: "早饭", one: "早" },
+  { key: "lunch", zh: "午饭", one: "午" },
+  { key: "dinner", zh: "晚饭", one: "晚" },
+] as const;
+/** After this time an unlogged meal reads "没记，补一下" instead of "还没定". */
+const SLOT_END: Record<string, string> = { breakfast: "10:30", lunch: "14:30", dinner: "21:00" };
+
 const say = (t: string) => `/?say=${encodeURIComponent(t)}`;
 
 function Row({ href, children }: { href?: string; children: React.ReactNode }) {
@@ -79,6 +87,7 @@ export function Today() {
   const pct = Math.min(100, Math.round((me.eaten / Math.max(1, me.target)) * 100));
   const over = me.remaining < -50;
   const late = new Date().getHours() * 60 + new Date().getMinutes() >= 20 * 60 + 30;
+  const nowHm = new Date().toTimeString().slice(0, 5);
   const protPct = Math.min(100, Math.round((me.protein / Math.max(1, me.proteinTarget)) * 100));
 
   return (
@@ -106,38 +115,56 @@ export function Today() {
         {over && <p className="mt-2 text-caption font-bold text-text-2">明天照常就好，火苗不受影响。</p>}
       </section>
 
-      {/* Next thing, written as one sentence (DESIGN.md §3). */}
-      <section style={{ ["--i" as string]: 2 }}>
-        {d.dinner ? (
-          <Link href={d.dinner.cooked ? "/" : say(`做${d.dinner.name}`)} className="chunky tile flex items-center gap-3 p-4" style={{ ["--shade" as string]: "var(--line)" }}>
-            <IconTile tone="bg-grape text-white">晚</IconTile>
-            <div className="min-w-0 flex-1">
-              <p className="text-[19px] font-black leading-6">{d.dinner.cooked ? `今晚做了${d.dinner.name}` : d.dinner.leftover ? `${d.dinner.time} 吃昨天多做的${d.dinner.name}` : `${d.dinner.time} 做${d.dinner.name}`}</p>
-              <p className="text-caption font-bold text-text-2">{d.dinner.leftover ? "热一下就行" : d.dinner.meta}</p>
-            </div>
-            <Chevron />
-          </Link>
-        ) : (
-          <Link href={say(late ? "明天吃什么" : "今晚吃什么")} className="chunky tile flex items-center gap-3 p-4" style={{ ["--shade" as string]: "var(--line)" }}>
-            <IconTile tone="bg-sky text-white">?</IconTile>
-            <div className="flex-1">
-              <p className="text-[19px] font-black leading-6">{late ? "明天晚饭还没定" : "今晚还没定吃什么"}</p>
-              <p className="text-caption font-bold text-text-2">点一下，给三个选择和两个人的份量</p>
-            </div>
-            <Chevron />
-          </Link>
-        )}
-      </section>
-
-      <section style={{ ["--i" as string]: 3 }} className="tile divide-y-2 divide-line overflow-hidden">
-        {me.meals.length === 0 ? (
-          <Row href="/"><IconTile tone="bg-flame-soft text-flame">+</IconTile><span className="flex-1 font-bold text-text-2">今天还没记。拍一张就行。</span></Row>
-        ) : me.meals.map((m) => (
+      {/* 三餐: each meal says what was eaten, or what's planned, or one tap to decide. */}
+      <section style={{ ["--i" as string]: 2 }} className="tile divide-y-2 divide-line overflow-hidden" aria-label="今天三餐">
+        {SLOTS.map(({ key, zh, one }) => {
+          const eaten = me.meals.filter((m) => m.meal === zh);
+          const planned = key === "dinner" ? d.dinner : d[key];
+          const time = d.times[key];
+          const kcal = eaten.reduce((a, m) => a + m.kcal, 0);
+          if (eaten.length) {
+            const photo = eaten.find((m) => m.photo)?.photo;
+            return (
+              <Row key={key}>
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/api/photo/${photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
+                ) : <IconTile tone={MEAL_TONE[zh]}>{one}</IconTile>}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{zh}：{eaten.map((m) => m.title).join("、")}</span>
+                  <span className="block text-caption font-bold text-grape">蛋白质 {eaten.reduce((a, m) => a + m.protein, 0)} 克</span>
+                </span>
+                <span className="num font-black">{fmt(kcal)}</span>
+              </Row>
+            );
+          }
+          const past = nowHm > (SLOT_END[key] ?? "24:00");
+          if (planned) {
+            const p = planned as { name: string; meta: string; leftover?: boolean; cooked?: boolean };
+            const text = key === "dinner" && p.cooked ? `今晚做了${p.name}` : p.leftover ? `${time} 吃昨天多做的${p.name}` : `${time} ${key === "dinner" ? "做" : "吃"}${p.name}`;
+            return (
+              <Row key={key} href={key === "dinner" && p.cooked ? "/" : say(`做${p.name}`)}>
+                <IconTile tone={`${MEAL_TONE[zh]} opacity-60`}>{one}</IconTile>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold">{text}</span>
+                  <span className="block text-caption font-bold text-text-2">{past ? "吃了吗？吃了就说一声" : p.leftover ? "热一下就行" : p.meta}</span>
+                </span>
+              </Row>
+            );
+          }
+          return (
+            <Row key={key} href={past ? "/" : say(key === "dinner" ? (late ? "明天吃什么" : "今晚吃什么") : `${zh}吃什么`)}>
+              <IconTile tone="border-2 border-dashed border-line text-text-2">{one}</IconTile>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-text-2">{past ? `${zh}没记，补一下` : key === "dinner" && late ? "明天晚饭还没定" : `${zh}还没定`}</span>
+                <span className="block text-caption font-bold text-text-2">{past ? "拍张照或说一句就行" : "点一下，给三个选择"}</span>
+              </span>
+            </Row>
+          );
+        })}
+        {me.meals.filter((m) => !["早饭", "午饭", "晚饭"].includes(m.meal)).map((m) => (
           <Row key={m.id}>
-            {m.photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/photo/${m.photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
-            ) : <IconTile tone={MEAL_TONE[m.meal] ?? "bg-surface-2 text-text-2"}>{m.meal.slice(0, 1)}</IconTile>}
+            <IconTile tone={MEAL_TONE[m.meal] ?? "bg-surface-2 text-text-2"}>{m.meal.slice(0, 1)}</IconTile>
             <span className="min-w-0 flex-1"><span className="block truncate font-bold">{m.meal}：{m.title}</span><span className="block text-caption font-bold text-grape">蛋白质 {m.protein} 克</span></span>
             <span className="num font-black">{fmt(m.kcal)}</span>
           </Row>

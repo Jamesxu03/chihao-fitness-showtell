@@ -3,26 +3,35 @@ import type { PlanCard, ShoppingCard } from "@/lib/agent/cards";
 import { Chevron, Spinner } from "../ui";
 import { CardBox, useAction, type CardProps } from "./shared";
 
+const SLOT_TONE = { breakfast: "bg-sun text-[#7a5a00]", lunch: "bg-primary text-white", dinner: "bg-grape text-white" } as const;
+const SLOT_ONE = { breakfast: "早", lunch: "午", dinner: "晚" } as const;
+
 export function Plan(p: CardProps<PlanCard>) {
   const c = p.card;
   const { run, busy } = useAction(p);
+  const Row = ({ slot, recipeId, name, note, k }: { slot: keyof typeof SLOT_ONE; recipeId: string; name: string; note?: string; k: string }) => (
+    <button className="press flex w-full items-center gap-3 py-1.5 text-left" disabled={busy !== null} onClick={() => run({ type: "plan.pick", recipeId, meal: slot }, k)}>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-caption font-black ${SLOT_TONE[slot]}`}>{SLOT_ONE[slot]}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-bold">{name}</span>
+        {note && <span className="block truncate text-caption text-text-2">{note}</span>}
+      </span>
+      {busy === k ? <Spinner /> : <Chevron />}
+    </button>
+  );
   return (
     <CardBox>
       <ul className="divide-y divide-line/70">
         {c.days.map((d, i) => (
-          <li key={d.day + i}>
-            <button className="press flex w-full items-center gap-3 py-3 text-left" disabled={busy !== null} onClick={() => run({ type: "plan.pick", recipeId: d.recipeId }, d.day)}>
-              <span className="w-10 shrink-0 text-caption text-text-2">{d.label}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{d.name}</span>
-                <span className="block text-caption text-text-2">{d.note}</span>
-              </span>
-              {busy === d.day ? <Spinner /> : <Chevron />}
-            </button>
+          <li key={d.day + i} className="py-2">
+            <p className="mb-0.5 text-caption font-extrabold text-text-2">{d.label}</p>
+            {d.breakfast && <Row slot="breakfast" recipeId={d.breakfast.recipeId} name={d.breakfast.name} k={`${d.day}-b`} />}
+            {d.lunch && <Row slot="lunch" recipeId={d.lunch.recipeId} name={d.lunch.name} note={d.lunch.note} k={`${d.day}-l`} />}
+            <Row slot="dinner" recipeId={d.recipeId} name={d.name} note={d.note} k={`${d.day}-d`} />
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-caption text-text-2">点一天看两个人的份量和做法。</p>
+      <p className="mt-1 text-caption text-text-2">点一顿看两个人的份量和做法。</p>
     </CardBox>
   );
 }

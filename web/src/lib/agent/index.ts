@@ -3,7 +3,7 @@ import type { User } from "../auth";
 import { aiAvailable, classify, shortReply } from "../ai/gemini";
 import { addMessage, dayStatus } from "../service";
 import { household, say, remainingLine, excludesZh, type Household, type Reply } from "./common";
-import { route, equipmentIn, tagIn, type Routed } from "./route";
+import { route, equipmentIn, slotIn, tagIn, type Routed } from "./route";
 import { logFood } from "./food";
 import { makePlan, portionCard, shoppingList, suggestDinner } from "./dinner";
 import { logWeight, status, summary } from "./progress";
@@ -18,7 +18,7 @@ export type Incoming = {
 const HELP = [
   "直接说就行，比如：",
   "「两个鸡蛋一片吐司」或拍一张照片，记一餐；",
-  "「今晚吃什么」「电饭锅的」「牛小排」，给三个选择和两人的份量；",
+  "「早饭吃什么」「午饭带什么」「今晚吃什么」，给三个选择和两人的份量；",
   "「出个 3 天的计划」「购物清单」，排菜和 Waitrose 清单；",
   "「体重 72.4」，记体重；「开始练」，今天的训练；",
   "「这周怎么样」，看进展。",
@@ -72,7 +72,7 @@ async function understand(h: Household, input: Incoming): Promise<Reply[]> {
   switch (c.intent) {
     case "log_food": return logFood(h, input);
     case "log_weight": return c.weightKg ? logWeight(h, c.weightKg, input.text) : [{ text: "体重是多少？比如「体重 72.4」。" }];
-    case "suggest_dinner": return suggestDinner(h, { equipment: equipmentIn(input.text), tag: tagIn(input.text), tonight: true });
+    case "suggest_dinner": return suggestDinner(h, { equipment: equipmentIn(input.text), tag: tagIn(input.text), tonight: true, meal: slotIn(input.text) });
     case "plan": return makePlan(h, (c.days ?? 3) >= 5 ? 7 : 3);
     case "shopping": return shoppingList(h);
     case "workout": return startWorkout(h, c.focus);

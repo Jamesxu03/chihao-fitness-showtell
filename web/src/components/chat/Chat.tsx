@@ -9,12 +9,25 @@ import { Flame } from "../streak/Flame";
 
 type Local = ChatMessage & { status?: "sending" | "failed"; outgoing?: Outgoing; localPhoto?: string };
 
-const QUICK = ["今晚吃什么", "牛小排", "出个 3 天的计划", "购物清单", "开始练", "这周怎么样"];
+const DEFAULT_CHIPS = ["今晚吃什么", "牛小排", "出个 3 天的计划", "购物清单", "开始练", "这周怎么样"];
+
+/** The first chip follows the clock: 早饭 / 午饭 / 今晚吃什么. */
+function quickChips(): string[] {
+  const m = new Date().getHours() * 60 + new Date().getMinutes();
+  const meal = m < 10 * 60 + 30 ? "早饭吃什么" : m < 14 * 60 + 30 ? "午饭吃什么" : "今晚吃什么";
+  return [meal, ...DEFAULT_CHIPS.slice(1)];
+}
 
 export function Chat() {
   const [msgs, setMsgs] = useState<Local[] | null>(null);
   const [thinking, setThinking] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  // Server and phone clocks can differ: start with the dinner chip, switch after mount.
+  const [chips, setChips] = useState(DEFAULT_CHIPS);
+  useEffect(() => {
+    const t = setTimeout(() => setChips(quickChips()), 0);
+    return () => clearTimeout(t);
+  }, []);
   const endRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
   const stick = useRef(true);
@@ -151,7 +164,7 @@ export function Chat() {
       </main>
       <div className="sticky bottom-0 z-20 bg-bg">
         <div className="flex gap-2 overflow-x-auto px-5 pt-2 [scrollbar-width:none]">
-          {QUICK.map((q) => <Chip key={q} onClick={() => send({ text: q, source: "text" })} disabled={thinking}>{q}</Chip>)}
+          {chips.map((q) => <Chip key={q} onClick={() => send({ text: q, source: "text" })} disabled={thinking}>{q}</Chip>)}
         </div>
         <InputBar onSend={(o) => send(o)} disabled={thinking} />
       </div>

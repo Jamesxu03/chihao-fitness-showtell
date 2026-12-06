@@ -33,6 +33,9 @@ export type UserSettings = {
   quietBefore: string; // "07:30"
   /** Per-user token for the iOS Shortcut that sends Apple Health (Garmin) data. */
   ingestToken: string;
+  /** Failed sign-ins in the current 15-minute window, and when that window began (ISO). */
+  loginTries?: number;
+  loginWindow?: string;
 };
 
 export const sessions = pgTable("sessions", {
@@ -117,7 +120,14 @@ export const mealPlans = pgTable("meal_plans", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type PlanDay = { day: string; recipeId: string; cooked?: boolean };
+/** One planned day. `recipeId` is dinner (older plans only have dinner). */
+export type PlanDay = {
+  day: string; recipeId: string; cooked?: boolean;
+  breakfast?: string | null;
+  lunch?: string | null;
+  /** Lunch is last night's dinner, cooked with extra portions. */
+  lunchLeftover?: boolean;
+};
 export type ShoppingItem = {
   key: string;
   name: string;

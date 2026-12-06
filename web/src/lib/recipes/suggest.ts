@@ -1,5 +1,5 @@
 import { FOOD_BY_ID, violates } from "../nutrition/foods";
-import { RECIPES, type Recipe, type Equipment, type Tag } from "./data";
+import { RECIPES, mealsOf, type Recipe, type Equipment, type Slot, type Tag } from "./data";
 
 export type SuggestInput = {
   /** Union of everyone's exclusions: a shared dinner must be fine for both. */
@@ -17,6 +17,8 @@ export type SuggestInput = {
   weekend: boolean;
   seed: number;
   count?: number;
+  /** Which meal: breakfast and lunch draw on their own recipes. Default dinner. */
+  meal?: Slot;
 };
 
 export function safeFor(recipe: Recipe, excludes: string[]): boolean {
@@ -38,6 +40,16 @@ export function mainProtein(r: Recipe): string {
 
 export function score(r: Recipe, inp: SuggestInput, rnd: () => number): number {
   let s = 0;
+  const meal = inp.meal ?? "dinner";
+  if (meal !== "dinner") {
+    // Mornings and lunch boxes: quick wins.
+    if (inp.favourites.includes(r.id)) s += 2;
+    s -= 2.5 * inp.recent.filter((id) => id === r.id).length;
+    if (inp.anyoneLosing && r.tags.includes("fat_loss")) s += 1;
+    const limit = meal === "breakfast" ? (inp.weekend ? 20 : 12) : 25;
+    if (r.activeMinutes > limit) s -= 2;
+    return s + rnd() * 1.5;
+  }
   if (r.tags.includes("short_ribs")) s += 3;
   if (inp.favourites.includes(r.id)) s += 2;
   s -= 2.5 * inp.recent.filter((id) => id === r.id).length;
@@ -55,7 +67,8 @@ export function score(r: Recipe, inp: SuggestInput, rnd: () => number): number {
 /** Three diverse options: different main protein or cooking method where possible. */
 export function suggest(inp: SuggestInput): Recipe[] {
   const rnd = rand(inp.seed);
-  const pool = RECIPES.filter((r) => safeFor(r, inp.excludes))
+  const pool = RECIPES.filter((r) => mealsOf(r).includes(inp.meal ?? "dinner"))
+    .filter((r) => safeFor(r, inp.excludes))
     .filter((r) => !inp.skip?.includes(r.id))
     .filter((r) => !inp.equipment || r.equipment === inp.equipment)
     .filter((r) => !inp.tag || r.tags.includes(inp.tag) || (inp.tag === "rice_cooker" && r.equipment === "rice_cooker"));

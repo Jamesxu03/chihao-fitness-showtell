@@ -14,6 +14,12 @@ const FILTERS: { label: string; equipment?: string; tag?: string }[] = [
   { label: "快手", tag: "quick" },
 ];
 
+/** Breakfast and lunch: the dinner filters (牛小排, 慢炖锅…) don't apply. */
+const DAY_FILTERS: typeof FILTERS = [
+  { label: "快手", tag: "quick" },
+  { label: "减脂", tag: "fat_loss" },
+];
+
 const fmtTime = (m: number) => (m >= 90 ? `${Math.round(m / 30) / 2} 小时` : `${m} 分钟`);
 
 export function RecipeOptions(p: CardProps<RecipeOptionsCard>) {
@@ -22,7 +28,7 @@ export function RecipeOptions(p: CardProps<RecipeOptionsCard>) {
   return (
     <CardBox>
       <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        {FILTERS.map((f) => {
+        {(c.meal && c.meal !== "dinner" ? DAY_FILTERS : FILTERS).map((f) => {
           const active = (f.tag && c.tag === f.tag) || (f.equipment && c.equipment === f.equipment);
           return (
             <Chip

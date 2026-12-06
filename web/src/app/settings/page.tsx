@@ -29,6 +29,39 @@ function Section({ title, id, children }: { title: string; id?: string; children
   );
 }
 
+/** Change password: needs the current one; signs out other devices. */
+function PasswordForm() {
+  const [cur, setCur] = useState("");
+  const [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const toast = useToast();
+  async function change(e: React.FormEvent) {
+    e.preventDefault();
+    if (next.length < 6) return setErr("新密码至少 6 位");
+    setBusy(true); setErr("");
+    try {
+      await api("/api/me", { method: "PATCH", body: { currentPassword: cur, password: next } });
+      setCur(""); setNext("");
+      toast({ text: "✓ 密码改好了，其他设备要重新登录" });
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form onSubmit={change} className="space-y-3">
+      <label className="block"><span className="text-caption text-text-2">现在的密码</span>
+        <input className={field} type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} required /></label>
+      <label className="block"><span className="text-caption text-text-2">新密码（至少 6 位，别用生日）</span>
+        <input className={field} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={6} /></label>
+      {err && <p className="text-caption text-danger" role="alert">{err}</p>}
+      <Button type="submit" loading={busy}>改密码</Button>
+    </form>
+  );
+}
+
 function SettingsInner() {
   const [d, setD] = useState<Me | null>(null);
   const [form, setForm] = useState<{ name: string; goalWeightKg: string; heightCm: string; activity: string; goal: string; excludes: string[]; salmon: boolean; meal: Me["me"]["settings"]["mealTimes"]; shop: string } | null>(null);
@@ -172,6 +205,10 @@ function SettingsInner() {
           </button>
           <button className="press text-caption text-text-2 underline" onClick={async () => { await api("/api/me", { method: "PATCH", body: { resetIngestToken: true } }); await load(); toast({ text: "换了新令牌，快捷指令里也要改" }); }}>换一个新令牌</button>
         </div>
+      </Section>
+
+      <Section title="密码">
+        <PasswordForm />
       </Section>
 
       <Section title="其他">

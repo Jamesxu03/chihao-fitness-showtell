@@ -33,6 +33,7 @@ export async function analyzeMeal(input: { text?: string; image?: { data: string
       "你是饮食记录助手。识别这顿饭里的每样食物，估计吃下去的重量（克，按入口时的熟重）。",
       "名字尽量从这个列表里选：" + FOOD_NAMES + "。列表里没有的写简短的通用中文名，并给 category（meat/veg/starch/dish/sweet/snack/drink/fruit/dairy）。",
       "如果用户说了吃了一半、剩了一些，用 fraction 表示吃掉的比例（0–1），items 写整份的量。",
+      "如果是几个人一起吃（照片是一整桌，或者用户说了几个人），items 写整桌的总量，不要自己除以人数，app 会分。",
       "如果照片里不是食物，isFood=false。title 用 2–8 个字概括这顿饭。",
       input.text ? `用户说：「${input.text}」` : "",
     ].join("\n"),
