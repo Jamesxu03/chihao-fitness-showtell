@@ -5,15 +5,18 @@ import { getDb, schema } from "../db";
 import { allUsers, type User } from "../auth";
 import { addMessage } from "../service";
 import type { Card, PersonRef } from "./cards";
+import type { Lang } from "../i18n";
+import { getLang } from "../i18n/server";
 
-export type Household = { me: User; partner: User | null; both: User[] };
+/** `lang` is the language every reply and card for this request is written in. */
+export type Household = { me: User; partner: User | null; both: User[]; lang: Lang };
 
-/** Both people, "him" first so tables always have the same column order. */
-export async function household(me: User): Promise<Household> {
+/** Both people, "him" first so tables always have the same column order. Language from the cookie unless given. */
+export async function household(me: User, lang?: Lang): Promise<Household> {
   const users = await allUsers();
   const partner = users.find((u) => u.id !== me.id) ?? null;
   const both = [...users].sort((a, b) => (a.color === "him" ? -1 : b.color === "him" ? 1 : a.id - b.id));
-  return { me, partner, both };
+  return { me, partner, both, lang: lang ?? await getLang() };
 }
 
 export function ref(u: User): PersonRef {

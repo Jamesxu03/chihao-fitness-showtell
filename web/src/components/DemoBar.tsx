@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api } from "@/lib/client";
 import { Avatar } from "./ui";
+import { LangSwitch } from "./I18n";
 
 export type DemoInfo = {
   people: { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose"; name: string }[];
@@ -59,6 +60,7 @@ export function DemoBar({ demo, meId }: { demo: DemoInfo; meId: number }) {
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <p role="status">{model}{err && <span className="ml-2 font-bold text-danger">{err}</span>}</p>
         <span className="ml-auto flex items-center gap-1">
+          {!confirm && <LangSwitch className="text-text" />}
           {confirm ? (
             <>
               <span>Restore the starting data for everyone using the demo?</span>

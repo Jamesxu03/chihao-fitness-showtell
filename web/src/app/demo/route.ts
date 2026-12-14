@@ -2,6 +2,8 @@ import { NextResponse, connection } from "next/server";
 import { createSession, currentUser } from "@/lib/auth";
 import { DEMO_SESSION_DAYS, demoMode } from "@/lib/demo/mode";
 import { DemoGuardError, ensureDemo } from "@/lib/demo/seed";
+import { isLang, LANG_COOKIE, LANG_MAX_AGE } from "@/lib/i18n";
+import { cookies } from "next/headers";
 
 /**
  * The open door. With DEMO_MODE on, seeds the made-up household if needed and signs the
@@ -14,7 +16,10 @@ export async function GET(req: Request) {
     const people = await ensureDemo();
     const me = await currentUser();
     if (!me || !people.some((p) => p.id === me.id)) await createSession(people[0].id, DEMO_SESSION_DAYS);
-    return NextResponse.redirect(new URL("/today", req.url), 303);
+    const res = NextResponse.redirect(new URL("/today", req.url), 303);
+    // The demo opens in English. A visitor who picked Chinese with the switch keeps it.
+    if (!isLang((await cookies()).get(LANG_COOKIE)?.value)) res.cookies.set(LANG_COOKIE, "en", { path: "/", maxAge: LANG_MAX_AGE, sameSite: "lax" });
+    return res;
   } catch (e) {
     if (e instanceof DemoGuardError) return new NextResponse(e.message, { status: 409 });
     console.error("demo", e);

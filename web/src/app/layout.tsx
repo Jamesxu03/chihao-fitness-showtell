@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense, type ReactNode } from "react";
 import { Nunito } from "next/font/google";
+import { LangProvider } from "@/components/I18n";
+import { getLang } from "@/lib/i18n/server";
 import "./globals.css";
 
 // Rounded, friendly Latin letters and numbers; Chinese falls back to the system font.
 const round = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"], variable: "--font-round", display: "swap" });
 
+// Static, so the shell can be prerendered. LangProvider sets the Chinese title in Chinese mode.
 export const metadata: Metadata = {
-  title: "吃好练好",
-  description: "两个人的饮食、训练和买菜助手",
+  title: "Eat well, train well",
+  description: "Food, training and grocery helper for two people",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "吃好练好", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Eat well", statusBarStyle: "default" },
   icons: { icon: "/icons/favicon-32.png", apple: "/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
@@ -24,10 +28,19 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Reads the language cookie per request, so it sits inside Suspense (cacheComponents). */
+async function WithLang({ children }: { children: ReactNode }) {
+  return <LangProvider lang={await getLang()}>{children}</LangProvider>;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className={`h-full antialiased ${round.variable}`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`h-full antialiased ${round.variable}`}>
+      <body className="min-h-full">
+        <Suspense>
+          <WithLang>{children}</WithLang>
+        </Suspense>
+      </body>
     </html>
   );
 }
