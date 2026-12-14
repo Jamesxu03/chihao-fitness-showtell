@@ -7,7 +7,7 @@ import { Flame, Ticker, WeekRow } from "./Flame";
 import { streak as S } from "@/lib/i18n/ui/streak";
 import { useT } from "../I18n";
 
-type StreakResp = { me: Streak; couple: Streak | null; partner: { initial: string; color: "him" | "her"; litToday: boolean } | null };
+export type StreakResp = { me: Streak; couple: Streak | null; partner: { initial: string; color: "him" | "her"; litToday: boolean } | null };
 
 const KEY = "flame-celebrated";
 const CONFETTI = ["var(--flame)", "var(--flame-2)", "var(--primary)", "var(--sky)", "var(--grape)", "var(--berry)"];
@@ -33,7 +33,7 @@ export function useStreakCelebration() {
   return { check, overlay };
 }
 
-function StreakCelebration({ data, onDone }: { data: StreakResp; onDone: () => void }) {
+export function StreakCelebration({ data, onDone }: { data: StreakResp; onDone: () => void }) {
   const s = data.me;
   const L = useT(S);
   const [leaving, setLeaving] = useState(false);

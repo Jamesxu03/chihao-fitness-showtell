@@ -24,6 +24,26 @@ vi.mock("next/headers", () => ({
   headers: async () => ({ get: (k: string) => (k === "x-forwarded-for" ? "192.0.2.10" : null) }),
 }));
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => {} }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/today",
+  useParams: () => ({ id: "1" }),
+  useRouter: () => ({ push() {}, replace() {}, refresh() {}, back() {}, prefetch() {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LangProvider, LangSwitch } from "@/components/I18n";
+import { Shell } from "@/components/Shell";
+import { DemoBar, type DemoInfo } from "@/components/DemoBar";
+import { TodayView } from "@/components/today/Today";
+import { ChatEmpty, ChipsRow, MessageItem, defaultChips, quickChips } from "@/components/chat/Chat";
+import { InputBar } from "@/components/chat/InputBar";
+import { SettingsView } from "@/components/settings/Settings";
+import { WorkoutSession } from "@/components/workout/Session";
+import { StreakCelebration, type StreakResp } from "@/components/streak/Celebrate";
+import { ToastProvider } from "@/components/ui";
+import type { Lang } from "../i18n";
 
 import { CHINESE } from "../i18n";
 import { ensureDemo } from "../demo/seed";
@@ -59,7 +79,10 @@ type ChatOut = { userMsg: ChatMessage; replies: ChatMessage[] };
 type ActionOut = { card: Card; added: ChatMessage[] };
 
 /** Everything the demo path returned, kept for the render checks. */
-const seen = { json: [] as { what: string; body: unknown }[], messages: [] as ChatMessage[], today: [] as unknown[], me: null as unknown };
+const seen = {
+  json: [] as { what: string; body: unknown }[], messages: [] as ChatMessage[], today: [] as unknown[],
+  me: [] as unknown[], streak: null as unknown, workouts: [] as unknown[],
+};
 const keep = <T,>(what: string, body: T): T => { seen.json.push({ what, body }); return body; };
 
 async function say(text: string): Promise<ChatOut> {
@@ -96,9 +119,9 @@ describe("demo path in English", () => {
   }, 60_000);
 
   it("Today, the header data and the chat history", async () => {
-    seen.me = keep("me", await call(getMe()));
+    seen.me.push(keep("me", await call(getMe())));
     seen.today.push(keep("today A", await call(getToday())));
-    keep("streak", await call(getStreak()));
+    seen.streak = keep("streak", await call(getStreak()));
     keep("messages", await call(getMessages()));
   });
 
@@ -151,20 +174,65 @@ describe("demo path in English", () => {
     if (!m) return; // A rest day: the reply text was still checked.
     const id = (m.card as Extract<Card, { type: "workout" }>).workoutId;
     const ctx = { params: Promise.resolve({ id: String(id) }) };
-    keep("workout page", await call(getWorkout(new Request("http://demo.test/x"), ctx)));
+    seen.workouts.push(keep("workout page", await call(getWorkout(new Request("http://demo.test/x"), ctx))));
     keep("workout set", await call(postWorkout(post({ type: "set", ex: 0, set: 0 }), ctx)));
     keep("workout finish", await call(postWorkout(post({ type: "finish" }), ctx)));
+    seen.workouts.push(keep("workout page, finished", await call(getWorkout(new Request("http://demo.test/x"), ctx))));
   });
 
   it("the same for the other person (view as)", async () => {
     await call(viewAs(post({ userId: people[1].id })));
     seen.today.push(keep("today B", await call(getToday())));
-    keep("me B", await call(getMe()));
+    seen.me.push(keep("me B", await call(getMe())));
     for (const q of ["What's for dinner tonight?", "two eggs and toast", "how much can I still eat", "Plan 3 days"]) await say(q);
   });
 
   it("no response on the demo path has a Chinese character", () => {
     const found = seen.json.flatMap(({ what, body }) => chineseIn(body).map((s) => `${what} ${s}`));
     expect(found).toEqual([]);
+  });
+
+  // The pages and cards are client components that fetch their data. Render them from
+  // the responses above, so text written in a component is checked too, not just data.
+  const views = (lang: Lang): { what: string; node: ReactNode }[] => {
+    const me = seen.me as { me: { userId: number }; demo: DemoInfo }[];
+    const streak = seen.streak as StreakResp;
+    const noon = new Date("2026-12-14T12:00:00Z");
+    return [
+      { what: "shell", node: <Shell><p>page</p></Shell> },
+      ...me.map((m, i) => ({ what: `demo bar ${i}`, node: <DemoBar demo={m.demo} meId={m.me.userId} /> })),
+      ...me.map((m, i) => ({ what: `settings ${i}`, node: <ToastProvider><SettingsView d={m as never} /></ToastProvider> })),
+      ...seen.today.map((d, i) => ({ what: `today ${i}`, node: <ToastProvider><TodayView d={d as never} /></ToastProvider> })),
+      { what: "chat, empty", node: <ChatEmpty /> },
+      ...[8, 12, 18, 21].map((h) => ({ what: `quick replies ${h}h`, node: <ChipsRow chips={quickChips(lang, new Date(noon.getTime() + (h - 12) * 3600_000))} /> })),
+      { what: "default quick replies", node: <ChipsRow chips={defaultChips(lang)} /> },
+      { what: "input bar", node: <InputBar onSend={() => {}} /> },
+      ...seen.messages.map((m, i) => ({ what: `message ${i} (${m.card?.type ?? m.role})`, node: <ToastProvider><MessageItem m={m} /></ToastProvider> })),
+      { what: "message, not sent", node: <ToastProvider><MessageItem m={{ ...seen.messages[0], role: "user", status: "failed" }} /></ToastProvider> },
+      ...seen.workouts.map((w, i) => ({ what: `workout page ${i}`, node: <WorkoutSession id="1" initial={w as never} /> })),
+      { what: "streak celebration", node: <StreakCelebration data={{ ...streak, me: { ...streak.me, milestone: 14 } as never }} onDone={() => {}} /> },
+      { what: "language switch", node: <LangSwitch /> },
+    ];
+  };
+  const html = (lang: Lang, node: ReactNode) => renderToStaticMarkup(<LangProvider lang={lang}>{node}</LangProvider>);
+
+  it("no page or card on the demo path renders a Chinese character", () => {
+    const v = views("en");
+    expect(v.length).toBeGreaterThan(40);
+    const found = v.flatMap(({ what, node }) => {
+      const out = html("en", node);
+      expect(out.length, what).toBeGreaterThan(0);
+      const at = out.search(CHINESE);
+      return at < 0 ? [] : [`${what}: …${out.slice(Math.max(0, at - 80), at + 40)}…`];
+    });
+    expect(found).toEqual([]);
+  });
+
+  it("the language switch keeps Chinese", () => {
+    const today = html("zh", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
+    expect(today).toMatch(CHINESE);
+    expect(html("zh", <ChipsRow chips={defaultChips("zh")} />)).toMatch(CHINESE);
+    // In English the switch offers Chinese, written in English.
+    expect(html("en", <LangSwitch />)).toContain("Chinese");
   });
 });
