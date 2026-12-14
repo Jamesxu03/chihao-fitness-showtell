@@ -12,8 +12,9 @@ const round = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"],
 export const metadata: Metadata = {
   title: "Eat well, train well",
   description: "Food, training and grocery helper for two people",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Eat well", statusBarStyle: "default" },
+  // English by default, like the title; LangProvider switches both to Chinese in Chinese mode.
+  manifest: "/manifest.en.webmanifest",
+  appleWebApp: { capable: true, title: "Eat well, train well", statusBarStyle: "default" },
   icons: { icon: "/icons/favicon-32.png", apple: "/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };

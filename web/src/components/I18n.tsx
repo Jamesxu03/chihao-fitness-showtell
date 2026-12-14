@@ -4,13 +4,22 @@ import { htmlLang, LANG_COOKIE, LANG_MAX_AGE, t, type Dict, type Lang } from "@/
 
 const LangContext = createContext<Lang>("zh");
 
+/** The tab title and the home-screen name. English mode never shows Chinese characters. */
 const TITLE: Record<Lang, string> = { en: "Eat well, train well", zh: "吃好练好" };
+const MANIFEST: Record<Lang, string> = { en: "/manifest.en.webmanifest", zh: "/manifest.webmanifest" };
+
+/** Point the page at this language's manifest and home-screen title (read when the app is installed). */
+function setHomeScreenName(lang: Lang) {
+  document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", MANIFEST[lang]);
+  document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", TITLE[lang]);
+}
 
 /** Set once in the root layout from the `lang` cookie. */
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = htmlLang(lang);
     document.title = TITLE[lang];
+    setHomeScreenName(lang);
   }, [lang]);
   return <LangContext value={lang}>{children}</LangContext>;
 }
