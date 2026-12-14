@@ -2,6 +2,8 @@
 
 These are the items under "James decides" in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md), plus facts that only James knows. Nothing here has been guessed. Answer inline and the next run picks them up.
 
+**Status, 14 Dec 2026 (end of Phase 2):** no answers yet, so nothing below has been applied. Every question is still open. Phase 3 can start without them; questions 2 (names) and 3 (flame) matter most for the Tonight screen.
+
 ## 1. Personal details in the planning documents (Phase 0)
 
 Should these be **removed**, **rewritten as made-up**, or **kept**, before anyone else sees the repository?
