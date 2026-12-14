@@ -84,7 +84,7 @@ export function Portion(p: CardProps<PortionCard>) {
   );
 }
 
-/** The two-person portion table: one row per food, one column per plate, then totals. */
+/** The two-person portion table: one row per food, one column per plate, then totals. Number columns keep a gap so two totals never run together. */
 export function PortionTable({ c, className = "" }: { c: Pick<PortionCard, "plates" | "rows">; className?: string }) {
   const lang = useLang();
   const s = t(cards, lang);
@@ -94,7 +94,7 @@ export function PortionTable({ c, className = "" }: { c: Pick<PortionCard, "plat
         <tr className="text-left">
           <th className="pb-2 font-normal text-text-2 text-caption">{s.plateEach}</th>
           {c.plates.map((pl) => (
-            <th key={pl.userId} className="pb-2 text-right"><span className="inline-flex"><Avatar initial={pl.initial} color={pl.color} size={26} /></span></th>
+            <th key={pl.userId} className="pb-2 pl-4 text-right"><span className="inline-flex"><Avatar initial={pl.initial} color={pl.color} size={26} /></span></th>
           ))}
         </tr>
       </thead>
@@ -102,18 +102,18 @@ export function PortionTable({ c, className = "" }: { c: Pick<PortionCard, "plat
         {c.rows.map((r) => (
           <tr key={r.label} className="border-t border-line/70">
             <td className="py-2">{r.label}</td>
-            {r.grams.map((g, i) => <td key={i} className="py-2 text-right">{g ? gramsText(g, lang) : "—"}</td>)}
+            {r.grams.map((g, i) => <td key={i} className="whitespace-nowrap py-2 pl-4 text-right">{g ? gramsText(g, lang) : "—"}</td>)}
           </tr>
         ))}
         <tr className="border-t border-line">
           <td className="py-2 font-medium">{s.total}</td>
           {c.plates.map((pl) => (
-            <td key={pl.userId} className="py-2 text-right font-medium">{kcalText(pl.kcal, lang)}</td>
+            <td key={pl.userId} className="whitespace-nowrap py-2 pl-4 text-right font-medium">{kcalText(pl.kcal, lang)}</td>
           ))}
         </tr>
         <tr>
           <td className="pb-1 text-caption text-text-2">{t(words, lang).protein}</td>
-          {c.plates.map((pl) => <td key={pl.userId} className="pb-1 text-right text-caption text-text-2">{gramsText(pl.protein, lang)}</td>)}
+          {c.plates.map((pl) => <td key={pl.userId} className="whitespace-nowrap pb-1 pl-4 text-right text-caption text-text-2">{gramsText(pl.protein, lang)}</td>)}
         </tr>
       </tbody>
     </table>

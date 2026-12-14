@@ -21,6 +21,7 @@ export const tonight = dict({
     household: "Household",
     leftovers: (names: string) => `Leftovers: ${names}`,
     noLeftovers: "No leftovers",
+    householdLine: (leftovers: number, products: number) => `${leftovers ? n_(leftovers, "leftover") : "No leftovers"}, ${n_(products, "product")} on the shelf`,
     shelf: (n: number, fav: number) => `Shelf: ${n_(n, "product")}${fav ? `, ${fav} favourite${fav === 1 ? "" : "s"}` : ""}`,
     open: (what: string) => `Open ${what}`,
     // Options
@@ -84,6 +85,7 @@ export const tonight = dict({
     household: "家里",
     leftovers: (names) => `剩菜：${names}`,
     noLeftovers: "没有剩菜",
+    householdLine: (leftovers, products) => `${leftovers ? `剩菜 ${leftovers} 样` : "没有剩菜"}，常买 ${products} 样`,
     shelf: (n, fav) => `常买：${n} 样${fav ? `，收藏 ${fav} 样` : ""}`,
     open: (what) => `打开${what}`,
     options: "选择",

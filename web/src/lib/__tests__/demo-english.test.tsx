@@ -272,6 +272,31 @@ describe("demo path in English", () => {
     expect(found).toEqual([]);
   });
 
+  it("Tonight on a phone: options first, then one line per person that opens on tap", () => {
+    const d = seen.tonight[0];
+    const out = html("en", <ToastProvider><TonightView d={d} /></ToastProvider>);
+    // Below 1024 px the grid shows the options (order-1) before the inputs (order-2).
+    expect(out).toMatch(/aria-labelledby="tonight-options" class="order-1 [^"]*lg:order-none/);
+    expect(out).toMatch(/aria-labelledby="tonight-inputs" class="order-2 [^"]*lg:order-none/);
+    // One closed line per person, plus the household, each hidden from 1024 px.
+    const lines = out.match(/<button[^>]*aria-expanded="false"[^>]*>/g) ?? [];
+    expect(lines).toHaveLength(d.people.length + 1);
+    for (const l of lines) expect(l).toContain("lg:hidden");
+    for (const p of d.people) expect(out).toContain(p.name);
+  });
+
+  it("Tonight's panel: the whole portion table, Total included, comes before Cook this", () => {
+    const d = seen.tonight[0];
+    const out = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options[0].id }} /></ToastProvider>);
+    const panel = out.slice(out.indexOf("<aside"));
+    const total = panel.indexOf(">Total<"), cook = panel.indexOf(">Cook this<"), why = panel.indexOf("Why it ranks here");
+    expect(total).toBeGreaterThan(0);
+    expect(cook).toBeGreaterThan(total);
+    expect(why).toBeGreaterThan(cook);
+    // The button sits in the flow, not stuck over the table.
+    expect(panel.slice(0, cook)).not.toMatch(/sticky bottom-0/);
+  });
+
   it("the home-screen name in English is Eat well, train well", async () => {
     const { readFile } = await import("node:fs/promises");
     const en = JSON.parse(await readFile(new URL("../../../public/manifest.en.webmanifest", import.meta.url), "utf8"));

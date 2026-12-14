@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/client";
 import type { Tonight as TonightData } from "@/lib/tonight";
 import { Avatar, Button, Check, Chevron, useToast } from "../ui";
@@ -65,18 +65,47 @@ function leftLine(p: Person, lang: ReturnType<typeof useLang>) {
   return p.remaining < -50 ? s.over(kcalText(-p.remaining, lang)) : s.left(p.person.goal === "gain", kcalText(Math.max(0, p.remaining), lang));
 }
 
+/**
+ * On a phone (below 1024 px) an input group is one line that opens on tap, so the options
+ * stay above the fold. From 1024 px it is always open and the line is not shown.
+ */
+function Collapsible({ line, header, children }: { line: (expanded: boolean) => ReactNode; header: ReactNode; children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  return (
+    <div className="tile p-2">
+      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded((x) => !x)}
+        className="press flex min-h-11 w-full items-center gap-2 rounded-xl px-2 py-1 text-left hover:bg-surface-2 lg:hidden">
+        <span className="flex min-w-0 flex-1 items-center gap-2">{line(expanded)}</span>
+        <span aria-hidden className={`text-text-2 transition-transform ${expanded ? "-rotate-90" : "rotate-90"}`}>›</span>
+      </button>
+      <div className="hidden lg:block">{header}</div>
+      <div id={id} className={`${expanded ? "block" : "hidden"} lg:block`}>{children}</div>
+    </div>
+  );
+}
+
 function PersonInputs({ p, open }: { p: Person; open: (s: Sel) => void }) {
   const lang = useLang();
   const s = t(T, lang);
   const sel = { kind: "person", userId: p.person.userId } as const;
   const recovery = p.readiness.text || s.noWatch;
   return (
-    <div className="tile p-2">
-      <p className="flex items-center gap-2 px-2 pb-1 pt-1">
-        <Avatar initial={p.person.initial} color={p.person.color} size={28} />
-        <span className="font-bold">{p.name}</span>
-        <span className="text-caption text-text-2">{s.goal[p.person.goal]}</span>
-      </p>
+    <Collapsible
+      line={(expanded) => <>
+        <Avatar initial={p.person.initial} color={p.person.color} size={24} />
+        <span className="shrink-0 font-bold">{p.name}</span>
+        {/* Open, the rows below say the numbers; the line just names the goal. */}
+        <span className="num min-w-0 truncate text-caption text-text-2">{expanded ? s.goal[p.person.goal] : leftLine(p, lang)}</span>
+        {!expanded && <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${LEVEL_DOT[p.readiness.level] ?? LEVEL_DOT.unknown}`} />}
+      </>}
+      header={
+        <p className="flex items-center gap-2 px-2 pb-1 pt-1">
+          <Avatar initial={p.person.initial} color={p.person.color} size={28} />
+          <span className="font-bold">{p.name}</span>
+          <span className="text-caption text-text-2">{s.goal[p.person.goal]}</span>
+        </p>
+      }>
       <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${leftLine(p, lang)}`)}>
         <span className="num block font-bold">{leftLine(p, lang)}</span>
         <span className="num block text-caption text-text-2">{p.proteinLeft > 0 ? s.proteinToGo(gramsText(p.proteinLeft, lang)) : s.proteinMet}</span>
@@ -90,7 +119,7 @@ function PersonInputs({ p, open }: { p: Person; open: (s: Sel) => void }) {
           <span>{recovery}</span>
         </span>
       </InputRow>
-    </div>
+    </Collapsible>
   );
 }
 
@@ -100,15 +129,19 @@ function Household({ d, open }: { d: TonightData; open: (s: Sel) => void }) {
   const sep = t(words, lang).listSep;
   const fav = d.shelf.filter((x) => x.favourite).length;
   return (
-    <div className="tile p-2">
-      <p className="px-2 pb-1 pt-1 font-bold">{s.household}</p>
+    <Collapsible
+      line={() => <>
+        <span className="shrink-0 font-bold">{s.household}</span>
+        <span className="num min-w-0 truncate text-caption text-text-2">{s.householdLine(d.leftovers.length, d.shelf.length)}</span>
+      </>}
+      header={<p className="px-2 pb-1 pt-1 font-bold">{s.household}</p>}>
       <InputRow onClick={() => open({ kind: "leftovers" })} label={s.open(s.leftoversTitle)}>
         <span className="block text-caption">{d.leftovers.length ? s.leftovers(d.leftovers.map((l) => l.name).join(sep)) : s.noLeftovers}</span>
       </InputRow>
       <InputRow onClick={() => open({ kind: "shelf" })} label={s.open(s.shelfTitle)}>
         <span className="block text-caption">{s.shelf(d.shelf.length, fav)}</span>
       </InputRow>
-    </div>
+    </Collapsible>
   );
 }
 
@@ -184,12 +217,25 @@ function OptionDetail({ o, d, busy, cook }: { o: Option; d: TonightData; busy: b
       <PanelTitle>{o.name}</PanelTitle>
       <p className="text-caption text-text-2">{o.meta}{o.extra ? `. ${o.extra}` : ""}</p>
 
-      <H3>{s.whyHere}</H3>
-      <div className="mt-2"><Reasons o={o} /></div>
-
+      {/* The table comes first and the button sits right under it, in the flow: the whole
+          table, Total row included, is always above the button, at any window height. */}
       <H3>{s.portions}</H3>
       <PortionTable c={o.card} className="mt-1" />
       <p className="mt-1 text-caption text-text-2">{c.samePot}</p>
+
+      <div className="mt-4 border-b border-line pb-4">
+        {d.decided ? (
+          <p className="text-caption text-text-2">{s.decided(d.decided.name)}</p>
+        ) : (
+          <>
+            <Button variant="primary" size="md" className="w-full" onClick={cook} loading={busy}>{s.cookThis}</Button>
+            <p className="mt-2 text-caption text-text-2">{s.cookNote}</p>
+          </>
+        )}
+      </div>
+
+      <H3>{s.whyHere}</H3>
+      <div className="mt-2"><Reasons o={o} /></div>
 
       <H3>{s.dayAfter}</H3>
       <ul className="mt-2 space-y-2">
@@ -218,17 +264,6 @@ function OptionDetail({ o, d, busy, cook }: { o: Option; d: TonightData; busy: b
         {o.card.tip && <p className="pb-2 text-caption text-text-2">{o.card.tip}</p>}
         <p className="pb-2 text-caption text-text-2">{c.source}{o.card.source.url ? <a href={o.card.source.url} target="_blank" rel="noreferrer" className="underline">{o.card.source.label}</a> : o.card.source.label}</p>
       </details>
-
-      <div className="sticky bottom-0 -mx-5 mt-4 border-t border-line bg-surface px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 lg:-mx-6 lg:px-6 lg:pb-4">
-        {d.decided ? (
-          <p className="text-caption text-text-2">{s.decided(d.decided.name)}</p>
-        ) : (
-          <>
-            <Button variant="primary" size="md" className="w-full" onClick={cook} loading={busy}>{s.cookThis}</Button>
-            <p className="mt-2 text-caption text-text-2">{s.cookNote}</p>
-          </>
-        )}
-      </div>
     </>
   );
 }
@@ -418,15 +453,16 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
       )}
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(260px,300px)_minmax(0,1fr)_minmax(360px,420px)] lg:items-start">
-        <section aria-labelledby="tonight-inputs" className="space-y-3">
+        {/* On a phone the options come first, right under the question; the inputs follow, one line each. */}
+        <section aria-labelledby="tonight-inputs" className="order-2 space-y-3 lg:order-none">
           <h2 id="tonight-inputs" className="text-caption font-bold uppercase tracking-wide text-text-2">{s.inputs}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-start lg:grid-cols-1">
             {d.people.map((p) => <PersonInputs key={p.person.userId} p={p} open={setSel} />)}
           </div>
           <Household d={d} open={setSel} />
         </section>
 
-        <section aria-labelledby="tonight-options" className="space-y-3">
+        <section aria-labelledby="tonight-options" className="order-1 space-y-3 lg:order-none">
           <h2 id="tonight-options" className="text-caption font-bold uppercase tracking-wide text-text-2">{s.options}</h2>
           {avoid && <p className="text-caption text-text-2">{avoid}</p>}
           {d.options.map((o) => (
