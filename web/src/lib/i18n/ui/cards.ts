@@ -43,6 +43,7 @@ export const cards = dict({
     startCooking: "Start cooking",
     eatenLog: "Finished eating. Log these portions for both",
     loggedBoth: (meal: string) => `Logged ${meal} for both.`,
+    notCooking: "Not cooking this after all",
     // Recipe options
     filters: {
       short_ribs: "Short ribs", rice_cooker: "Rice cooker one-pot", oven: "Traybake", slow_cooker: "Slow cooker",
@@ -119,6 +120,7 @@ export const cards = dict({
     startCooking: "开始做",
     eatenLog: "吃完了，按这个份量记给两个人",
     loggedBoth: (meal) => `两个人的${meal}都记上了。`,
+    notCooking: "不做这个了",
     filters: {
       short_ribs: "牛小排", rice_cooker: "电饭锅一锅出", oven: "烤盘", slow_cooker: "慢炖锅",
       pressure_cooker: "高压锅", italian: "意大利", fat_loss: "减脂", quick: "快手",

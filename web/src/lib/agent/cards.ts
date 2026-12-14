@@ -73,6 +73,8 @@ export type PortionCard = {
   salmon: { userId: number; initial: string; on: boolean } | null;
   status: "planned" | "cooking" | "logged";
   cookedId: number | null;
+  /** The food logs this card wrote for each person, so undo can take them back out. */
+  logIds?: number[];
   /** What each plate holds, so "吃完了，记下来" logs exactly this. */
   plateItems: { userId: number; items: { food: string; grams: number }[] }[];
   tonight: boolean;

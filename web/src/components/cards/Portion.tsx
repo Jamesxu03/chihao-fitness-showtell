@@ -5,6 +5,7 @@ import { CardBox, Toggle, useAction, type CardProps } from "./shared";
 import { t } from "@/lib/i18n";
 import { gramsText, kcalText, words } from "@/lib/i18n/words";
 import { cards } from "@/lib/i18n/ui/cards";
+import { common } from "@/lib/i18n/ui/common";
 import { useLang } from "../I18n";
 
 export function Portion(p: CardProps<PortionCard>) {
@@ -98,7 +99,12 @@ export function Portion(p: CardProps<PortionCard>) {
           <Button variant="primary" className="w-full" onClick={() => run({ type: "portion.log" })} loading={busy === "portion.log"}>{s.eatenLog}</Button>
         )}
         {c.status === "logged" && (
-          <p className="flex items-center gap-1.5 text-body"><Check className="text-success" />{s.loggedBoth(t(words, lang).mealLower[c.meal ?? "dinner"])}</p>
+          <p className="flex items-center gap-1.5 text-body"><Check className="text-success" /><span className="flex-1">{s.loggedBoth(t(words, lang).mealLower[c.meal ?? "dinner"])}</span>
+            <Button variant="ghost" onClick={() => run({ type: "portion.undo" })} loading={busy === "portion.undo"}>{t(common, lang).undo}</Button>
+          </p>
+        )}
+        {c.status === "cooking" && (
+          <Button variant="ghost" className="mt-1 w-full" onClick={() => run({ type: "portion.undo" })} loading={busy === "portion.undo"}>{s.notCooking}</Button>
         )}
       </div>
     </CardBox>

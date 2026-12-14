@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { getDb, schema } from "../db";
 import type { User } from "../auth";
 import { addFoodLog, dayStatus, updateCard } from "../service";
@@ -26,7 +26,9 @@ export type Action =
   | { type: "recipes.filter"; equipment?: Equipment | null; tag?: Tag | null }
   | { type: "recipes.pick"; recipeId: string }
   | { type: "portion.lunches"; on: boolean } | { type: "portion.salmon"; on: boolean }
-  | { type: "portion.cook" } | { type: "portion.log" } | { type: "recipes.fav"; recipeId: string }
+  /** `log`: also log both plates as eaten (the Tonight screen's "Cook this"). */
+  | { type: "portion.cook"; log?: boolean } | { type: "portion.log" } | { type: "portion.undo" }
+  | { type: "recipes.fav"; recipeId: string }
   | { type: "plan.pick"; recipeId: string; meal?: Slot }
   | { type: "shopping.check"; key: string }
   | { type: "workout.set"; ex: number; set: number; reps?: number; kg?: number }
@@ -39,6 +41,7 @@ const s = dict({
   en: {
     notFound: "That card isn't there any more.",
     undone: "That was already undone.",
+    already: "That's already done.",
     badShare: "That way of sharing isn't one I know.",
     bothLogged: "It's logged for both of you already, so there's nothing to move.",
     noPartner: "There's no one else to move it to.",
@@ -52,6 +55,7 @@ const s = dict({
   zh: {
     notFound: "card not found",
     undone: "已经撤销了",
+    already: "已经做过了",
     badShare: "bad share",
     bothLogged: "两个人都记了，不用换",
     noPartner: "no partner",
@@ -69,6 +73,26 @@ async function loadMessage(id: number, userId: number) {
   const r = await db.select().from(schema.messages).where(and(eq(schema.messages.id, id), eq(schema.messages.userId, userId))).limit(1);
   if (!r[0]?.card) throw new ActionError(t(s, await getLang()).notFound);
   return r[0];
+}
+
+/** Log each plate on a portion card for its person, as this meal. Returns the new log ids. */
+async function logPlates(c: PortionCard, people: User[]): Promise<number[]> {
+  const r = RECIPE_BY_ID[c.recipeId];
+  const ids: number[] = [];
+  for (const p of c.plateItems) {
+    const u = people.find((x) => x.id === p.userId);
+    if (!u) continue;
+    const items: LoggedItem[] = p.items.map((i) => {
+      const f = FOOD_BY_ID[i.food];
+      const k = i.grams / 100;
+      // The name is stored in Chinese and shown in the reader's language.
+      return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
+    });
+    // The title is stored in Chinese like every other log; logTitle() shows it from the recipe id.
+    const row = await addFoodLog(u, { items, title: r?.name ?? c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });
+    ids.push(row.id);
+  }
+  return ids;
 }
 
 /** Run a card action. Returns the updated card and any new assistant messages. */
@@ -158,6 +182,7 @@ export async function runAction(me: User, messageId: number, a: Action) {
     }
     case "portion.cook": {
       const c = card as PortionCard;
+      if (c.status !== "planned") throw new ActionError(w.already);
       const r = RECIPE_BY_ID[c.recipeId];
       const today = localDay();
       const [row] = await db.insert(schema.cooked).values({
@@ -165,28 +190,29 @@ export async function runAction(me: User, messageId: number, a: Action) {
         leftoverServings: c.extraLunches ? 2 : 0,
         leftoverUntil: c.extraLunches ? addDays(today, Math.min(3, r?.keepsDays ?? 2)) : null,
       }).returning();
-      next = { ...c, status: "cooking", cookedId: row.id };
+      next = a.log
+        ? { ...c, status: "logged", cookedId: row.id, logIds: await logPlates(c, h.both) }
+        : { ...c, status: "cooking", cookedId: row.id };
+      break;
+    }
+    case "portion.undo": {
+      // Reverse cook and log: the food logs go (soft delete, like food.undo), and so does the cooked row,
+      // which also takes back any leftovers and the "cooked in the last 7 days" mark.
+      const c = card as PortionCard;
+      if (c.status === "planned") throw new ActionError(w.undone);
+      if (c.logIds?.length) await db.update(schema.foodLogs).set({ deletedAt: new Date() }).where(inArray(schema.foodLogs.id, c.logIds));
+      if (c.cookedId) await db.delete(schema.cooked).where(eq(schema.cooked.id, c.cookedId));
+      next = { ...c, status: "planned", cookedId: null, logIds: [] };
       break;
     }
     case "portion.log": {
       const c = card as PortionCard;
-      const r = RECIPE_BY_ID[c.recipeId];
-      for (const p of c.plateItems) {
-        const u = h.both.find((x) => x.id === p.userId);
-        if (!u) continue;
-        const items: LoggedItem[] = p.items.map((i) => {
-          const f = FOOD_BY_ID[i.food];
-          const k = i.grams / 100;
-          // The name is stored in Chinese and shown in the reader's language.
-          return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
-        });
-        // The title is stored in Chinese like every other log; logTitle() shows it from the recipe id.
-        await addFoodLog(u, { items, title: r?.name ?? c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });
-      }
+      if (c.status === "logged") throw new ActionError(w.already);
+      const logIds = await logPlates(c, h.both);
       if (!c.cookedId) {
         const [row] = await db.insert(schema.cooked).values({ recipeId: c.recipeId, day: localDay(), split: c.plateItems }).returning();
-        next = { ...c, status: "logged", cookedId: row.id };
-      } else next = { ...c, status: "logged" };
+        next = { ...c, status: "logged", cookedId: row.id, logIds };
+      } else next = { ...c, status: "logged", logIds };
       const lines = [];
       for (const u of h.both) {
         const st = await dayStatus(u);
