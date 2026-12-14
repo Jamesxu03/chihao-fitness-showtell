@@ -19,34 +19,7 @@ export function Portion(p: CardProps<PortionCard>) {
       <p className="text-title font-bold">{c.name}</p>
       <p className="text-caption text-text-2">{c.meta}</p>
 
-      <table className="num mt-4 w-full text-body">
-        <thead>
-          <tr className="text-left">
-            <th className="pb-2 font-normal text-text-2 text-caption">{s.plateEach}</th>
-            {c.plates.map((pl) => (
-              <th key={pl.userId} className="pb-2 text-right"><span className="inline-flex"><Avatar initial={pl.initial} color={pl.color} size={26} /></span></th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {c.rows.map((r) => (
-            <tr key={r.label} className="border-t border-line/70">
-              <td className="py-2">{r.label}</td>
-              {r.grams.map((g, i) => <td key={i} className="py-2 text-right">{g ? gramsText(g, lang) : "—"}</td>)}
-            </tr>
-          ))}
-          <tr className="border-t border-line">
-            <td className="py-2 font-medium">{s.total}</td>
-            {c.plates.map((pl) => (
-              <td key={pl.userId} className="py-2 text-right font-medium">{kcalText(pl.kcal, lang)}</td>
-            ))}
-          </tr>
-          <tr>
-            <td className="pb-1 text-caption text-text-2">{t(words, lang).protein}</td>
-            {c.plates.map((pl) => <td key={pl.userId} className="pb-1 text-right text-caption text-text-2">{gramsText(pl.protein, lang)}</td>)}
-          </tr>
-        </tbody>
-      </table>
+      <PortionTable c={c} className="mt-4" />
       {cols > 1 && <p className="mt-1 text-caption text-text-2">{s.samePot}</p>}
 
       <div className="mt-3 border-t border-line/70 pt-1">
@@ -108,5 +81,41 @@ export function Portion(p: CardProps<PortionCard>) {
         )}
       </div>
     </CardBox>
+  );
+}
+
+/** The two-person portion table: one row per food, one column per plate, then totals. */
+export function PortionTable({ c, className = "" }: { c: Pick<PortionCard, "plates" | "rows">; className?: string }) {
+  const lang = useLang();
+  const s = t(cards, lang);
+  return (
+    <table className={`num w-full text-body ${className}`}>
+      <thead>
+        <tr className="text-left">
+          <th className="pb-2 font-normal text-text-2 text-caption">{s.plateEach}</th>
+          {c.plates.map((pl) => (
+            <th key={pl.userId} className="pb-2 text-right"><span className="inline-flex"><Avatar initial={pl.initial} color={pl.color} size={26} /></span></th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {c.rows.map((r) => (
+          <tr key={r.label} className="border-t border-line/70">
+            <td className="py-2">{r.label}</td>
+            {r.grams.map((g, i) => <td key={i} className="py-2 text-right">{g ? gramsText(g, lang) : "—"}</td>)}
+          </tr>
+        ))}
+        <tr className="border-t border-line">
+          <td className="py-2 font-medium">{s.total}</td>
+          {c.plates.map((pl) => (
+            <td key={pl.userId} className="py-2 text-right font-medium">{kcalText(pl.kcal, lang)}</td>
+          ))}
+        </tr>
+        <tr>
+          <td className="pb-1 text-caption text-text-2">{t(words, lang).protein}</td>
+          {c.plates.map((pl) => <td key={pl.userId} className="pb-1 text-right text-caption text-text-2">{gramsText(pl.protein, lang)}</td>)}
+        </tr>
+      </tbody>
+    </table>
   );
 }

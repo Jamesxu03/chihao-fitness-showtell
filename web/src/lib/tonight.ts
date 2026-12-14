@@ -3,7 +3,7 @@ import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import type { User } from "./auth";
 import { dayStatus, favouriteIds, leftovers } from "./service";
-import { addDays, localClock, localDay } from "./time";
+import { addDays, fmtDay, localClock, localDay } from "./time";
 import { RECIPE_BY_ID } from "./recipes/data";
 import { recipeName } from "./recipes/en";
 import { safeFor, suggest } from "./recipes/suggest";
@@ -111,7 +111,7 @@ export async function tonightFor(me: User, lang?: Lang) {
   for (const u of h.both) people.push(await personInputs(u, today, L));
 
   const lo = (await leftovers(today)).filter((l) => l.day !== today)
-    .map((l) => ({ id: l.id, recipeId: l.recipeId, name: recipeName(l.recipeId, L) ?? l.recipeId, servings: l.leftoverServings, until: l.leftoverUntil }));
+    .map((l) => ({ id: l.id, recipeId: l.recipeId, name: recipeName(l.recipeId, L) ?? l.recipeId, servings: l.leftoverServings, until: l.leftoverUntil ? fmtDay(l.leftoverUntil, L) : null }));
   const shelf = (await db.select().from(schema.products).orderBy(schema.products.section, schema.products.name)).map((p) => ({
     id: p.id, name: L === "en" ? p.name : p.foodId ? shortFoodName(p.foodId, L) : p.name,
     section: sectionLabel(p.section, L), favourite: p.favourite,

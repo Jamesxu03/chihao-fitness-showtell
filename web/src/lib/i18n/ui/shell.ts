@@ -2,6 +2,7 @@ import { dict } from "..";
 
 export const shell = dict({
   en: {
+    tonight: "Tonight",
     chat: "Chat",
     today: "Today",
     settings: "Settings",
@@ -9,6 +10,7 @@ export const shell = dict({
     streakOf: (n: number, lit: boolean) => `${n}-day streak${lit ? "" : ", today not lit yet"}`,
   },
   zh: {
+    tonight: "今晚",
     chat: "聊天",
     today: "今日",
     settings: "设置",
