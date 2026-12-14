@@ -2,7 +2,7 @@
 
 These are the items under "James decides" in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md), plus facts that only James knows. Nothing here has been guessed. Answer inline and the next run picks them up.
 
-**Status, 14 Dec 2026 (after Phase 4):** questions 1 to 8 are answered and applied. Questions 9 to 12 are new from Phase 4 and open. Each says what was done meanwhile, so nothing is waiting on them.
+**Status, 14 Dec 2026 (after Phase 4):** questions 1 to 12 are answered and applied.
 
 ## 1. Personal details in the planning documents (Phase 0)
 
@@ -131,6 +131,10 @@ Your examples gave ranges for product label (±5%), recipe (±10%), typed (±20%
 
 *Meanwhile:* ±40%.
 
+**Answered (14 Dec 2026).** Keep ±40% for a food that only matched a generic table entry.
+
+*Applied:* no change needed. `RANGE.table` stays 0.4, and DESIGN.md section 14 says so.
+
 ## 10. Which changes act at once, and which are proposed (Phase 4, 14 Dec 2026)
 
 Following your rule, these now **act at once and offer Undo**: logging a meal, Cook this, giving a meal to the other person, favouriting a recipe, and **ticking an item on the shopping list** (cheap, one tap to take back). These are **proposed first**: a new week's plan, a person's daily target, and **adding items** to the shopping list.
@@ -141,6 +145,12 @@ Two consequences to confirm:
 
 *Meanwhile:* as described above.
 
+**Answered (14 Dec 2026).**
+- Ticking a shopping item stays act-then-undo: it is cheap and reversible.
+- The shopping-day reminder keeps proposing the plan instead of making it, in the real app too: a plan affects both people and several days.
+
+*Applied:* no change needed; the code already works this way. DESIGN.md section 15 says both.
+
 ## 11. The weekly target rule (Phase 4, 14 Dec 2026)
 
 A target proposal needs a rule that proposes it. I wrote a simple one (DESIGN.md section 15): fit a straight line to the last 21 days of weigh-ins (at least 6 weigh-ins over 10 or more days), compare it with the planned rate, and propose up to ±150 kcal a day, never below 1,500 kcal (male) or 1,200 kcal (female), and only when the change is at least 50 kcal. For now it runs only when the demo is seeded; nothing runs it each week in the real app yet. Are these numbers right for the two of you, should it run weekly (for example from the Monday reminder), or should a person, not a rule, be the only one who proposes target changes?
@@ -149,8 +159,16 @@ To give the demo one target proposal, Alex's made-up weight now rises more slowl
 
 *Meanwhile:* the rule as written, and the slower made-up gain for Alex.
 
+**Answered (14 Dec 2026).** Keep the numbers. The target rule runs weekly in the real app, and it only ever proposes. A target never changes without a person pressing Apply.
+
+*Applied:* a new Monday reminder (`targets` in `web/src/lib/reminders/due.ts`, sent from `tick.ts`) runs the rule for each person and, when it has something to propose, posts the proposal card in the chat with one line saying nothing changes until Apply. When weight is on plan it sends nothing. The demo still runs the rule once when it is seeded (the demo's tick sends no reminders). DESIGN.md section 15 says this.
+
 ## 12. "Gemini" by name in the activity log (Phase 4, 14 Dec 2026)
 
 Your example sentence was "Gemini read a photo as chicken rice, about 620 kcal", so the log and the Why panel name the model: "Gemini, the model, read the photo". The actor column says "Model". If the app ever switches model, these lines would say the wrong name. Keep "Gemini", or write "the model" only?
 
 *Meanwhile:* "Gemini" in the sentence, "Model" as the actor.
+
+**Answered (14 Dec 2026).** Name the model ("Gemini") in the log and the Why panel. Saying which model did what is the point of the log.
+
+*Applied:* no change needed; the log and the Why panel already say "Gemini", and the actor column says "Model".

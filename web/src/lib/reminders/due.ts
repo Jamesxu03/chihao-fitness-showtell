@@ -19,6 +19,7 @@ export type Kind =
   | { kind: "missed"; count: number }
   | { kind: "weigh" }
   | { kind: "summary"; period: "day" | "3day" | "week" | "month" }
+  | { kind: "targets" }
   | { kind: "ask_push" }
   | { kind: "streak_risk"; count: number };
 
@@ -70,6 +71,8 @@ export function dueReminders(f: Facts): Due[] {
   if (!gone && !fading && f.logsYesterday < 2 && within(at("09:30"), 150)) out.push({ kind: "missed", count: f.logsYesterday, key: `missed:${addDays(f.day, -1)}` });
   if ((wd === 1 || wd === 4) && !f.weighedToday && within(Math.max(at(s.quietBefore), at("07:30")), 210)) out.push({ kind: "weigh", key: `weigh:${f.day}` });
   if (wd === 1 && within(at("09:00"), 600)) out.push({ kind: "summary", period: "week", key: `week:${f.day}` });
+  // The weekly target rule (DESIGN.md §15). It only ever proposes: a target changes when a person presses Apply.
+  if (wd === 1 && within(at("09:05"), 600)) out.push({ kind: "targets", key: `targets:${f.day}` });
   if (f.day.endsWith("-01") && within(at("09:15"), 600)) out.push({ kind: "summary", period: "month", key: `month:${f.day}` });
   if (wd === 4 && within(at("09:45"), 600)) out.push({ kind: "summary", period: "3day", key: `3day:${f.day}` });
 

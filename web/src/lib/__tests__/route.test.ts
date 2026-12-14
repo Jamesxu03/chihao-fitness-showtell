@@ -79,6 +79,10 @@ describe("reminders", () => {
   it("weekly summary on Monday", () => {
     expect(keys({ day: "2026-12-07", minutes: 9 * 60 + 10 })).toContain("week:2026-12-07");
   });
+  it("runs the target rule weekly, on Monday only", () => {
+    expect(keys({ day: "2026-12-07", minutes: 9 * 60 + 10 })).toContain("targets:2026-12-07");
+    expect(keys({ minutes: 9 * 60 + 10 }).some((k) => k.startsWith("targets"))).toBe(false);
+  });
   it("nudges once at 21:00 when the flame is not lit yet", () => {
     const at9 = { minutes: 21 * 60 + 10, mealsLogged: new Set<string>(), logsToday: 0 };
     expect(keys({ ...at9, streak: 5, litToday: false })).toContain("streak:2026-12-09");

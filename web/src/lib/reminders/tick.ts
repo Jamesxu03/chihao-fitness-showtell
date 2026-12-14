@@ -6,7 +6,7 @@ import { activePlan, logsForDay } from "../service";
 import { addDays, daysBetween, fmtDay, localClock, localDay, weekdayOf, WEEKDAY_ZH } from "../time";
 import { household, say, type Reply } from "../agent/common";
 import { plannedDinner, portionCard, recipeOptions, shoppingCard } from "../agent/dinner";
-import { planProposalReplies } from "../proposals";
+import { planProposalReplies, proposalCard, proposeTargets } from "../proposals";
 import { recipeText } from "../recipes/en";
 import { dict, t } from "../i18n";
 import { summaryCard } from "../agent/progress";
@@ -62,6 +62,7 @@ const s = dict({
     weigh: "Weigh yourself this morning before breakfast? Just send the number, for example \"72.4\".",
     summary: { day: "Today's summary", "3day": "Summary of the last 3 days", week: "Last week's summary", month: "This month's summary" } as Record<"day" | "3day" | "week" | "month", string>,
     summaryReady: (x: string) => `${x} is ready`,
+    targets: "Weekly check-in: your weigh-ins and your plan have drifted apart, so a rule proposes a new daily target. Nothing changes until you press Apply.",
     askPush: "Turn on notifications? One reminder at meal times, 3 days before the shop and on shopping day. Nothing after 10 pm.",
     pushTitle: "Eat well, train well",
     flame: (n: number) => `🔥 ${n} days`,
@@ -83,6 +84,7 @@ const s = dict({
     weigh: "早上空腹称个体重？说个数就行，比如「72.4」。",
     summary: { day: "今天的小结", "3day": "最近 3 天的小结", week: "上周的小结", month: "这个月的小结" },
     summaryReady: (x) => x + "出来了",
+    targets: "每周检查：体重的变化和计划对不上，规则建议调整每天的目标。点\"应用\"之前什么都不会变。",
     askPush: "要不要打开通知？饭点、买菜前 3 天和购物当天各提醒一次，晚上 10 点以后不打扰。",
     pushTitle: "吃好练好",
     flame: (n) => `🔥 ${n} 天`,
@@ -158,6 +160,12 @@ async function compose(u: User, d: Due, f: Awaited<ReturnType<typeof facts>>): P
     case "streak_risk": {
       const x = streakRiskPrompt(d.count, f.day, h.lang);
       return { replies: [{ text: x }], push: x };
+    }
+    case "targets": {
+      // Weekly. The rule only proposes; nothing is sent when weight is on plan.
+      const p = await proposeTargets(u, "rule");
+      if (!p) return { replies: [], push: "" };
+      return { replies: [{ text: w.targets, card: await proposalCard(p, h.lang) }], push: w.targets };
     }
     case "ask_push": {
       return { replies: [{ card: { type: "connect", what: "push", text: w.askPush } }], push: "" };
