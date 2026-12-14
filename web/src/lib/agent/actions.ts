@@ -177,7 +177,8 @@ export async function runAction(me: User, messageId: number, a: Action) {
         const items: LoggedItem[] = p.items.map((i) => {
           const f = FOOD_BY_ID[i.food];
           const k = i.grams / 100;
-          return { foodId: i.food, name: f?.zh ?? i.food, // stored in Chinese, shown localised grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
+          // The name is stored in Chinese and shown in the reader's language.
+          return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
         });
         // The title is stored in Chinese like every other log; logTitle() shows it from the recipe id.
         await addFoodLog(u, { items, title: r?.name ?? c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });

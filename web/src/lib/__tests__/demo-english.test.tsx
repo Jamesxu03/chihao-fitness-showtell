@@ -86,6 +86,12 @@ describe("demo path in English", () => {
     // The open door signs in the first person and sets English.
     const door = await demoDoor(new Request("http://demo.test/demo"));
     expect(door.status).toBe(303);
+    // The door sets the language on its response, as a browser would receive it.
+    for (const c of door.headers.getSetCookie()) {
+      const [kv] = c.split(";");
+      const i = kv.indexOf("=");
+      jar.set(kv.slice(0, i), decodeURIComponent(kv.slice(i + 1)));
+    }
     expect(jar.get("lang")).toBe("en");
   }, 60_000);
 
@@ -123,9 +129,11 @@ describe("demo path in English", () => {
     await act(portion, { type: "portion.log" });
   });
 
-  it("cook a planned recipe by its English name, as the Today link does", async () => {
+  it("cook a recipe by its English name, as the Today link does", async () => {
+    // Tonight is left open in the demo, so fall back to an option the chat offered.
     const today = seen.today[0] as { dinner: { name: string } | null; breakfast: { name: string } | null };
-    const name = today.dinner?.name ?? today.breakfast?.name;
+    const offered = seen.messages.find((m) => m.card?.type === "recipe_options")?.card as Extract<Card, { type: "recipe_options" }> | undefined;
+    const name = today.dinner?.name ?? today.breakfast?.name ?? offered?.options[0]?.name;
     expect(name).toBeTruthy();
     cardOf(await say(`Cook ${name}`), "portion");
   });
