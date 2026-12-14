@@ -45,7 +45,11 @@ import { StreakCelebration, type StreakResp } from "@/components/streak/Celebrat
 import { ToastProvider } from "@/components/ui";
 import type { Lang } from "../i18n";
 
+import { desc, gt } from "drizzle-orm";
 import { CHINESE } from "../i18n";
+import { getDb, schema } from "../db";
+import { toChat } from "../api";
+import { tick } from "../reminders/tick";
 import { ensureDemo } from "../demo/seed";
 import type { User } from "../auth";
 import type { Card, ChatMessage } from "../agent/cards";
@@ -186,6 +190,20 @@ describe("demo path in English", () => {
     seen.me.push(keep("me B", await call(getMe())));
     for (const q of ["What's for dinner tonight?", "two eggs and toast", "how much can I still eat", "Plan 3 days"]) await say(q);
   });
+
+  it("reminders written into the chat over a week", async () => {
+    // The cron has no cookie, so it uses the demo's default language.
+    const db = await getDb();
+    const [last] = await db.select({ id: schema.messages.id }).from(schema.messages).orderBy(desc(schema.messages.id)).limit(1);
+    const start = Date.now();
+    for (let d = 0; d < 7; d++) {
+      for (let h = 6; h <= 22; h++) await tick(new Date(start + d * 86400_000 + (h - new Date(start).getUTCHours()) * 3600_000));
+    }
+    const rows = await db.select().from(schema.messages).where(gt(schema.messages.id, last?.id ?? 0)).orderBy(schema.messages.id);
+    expect(rows.length).toBeGreaterThan(5);
+    const msgs = keep("reminders", rows.map(toChat)) as ChatMessage[];
+    seen.messages.push(...msgs);
+  }, 120_000);
 
   it("no response on the demo path has a Chinese character", () => {
     const found = seen.json.flatMap(({ what, body }) => chineseIn(body).map((s) => `${what} ${s}`));
