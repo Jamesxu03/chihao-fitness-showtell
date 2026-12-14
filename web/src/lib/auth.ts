@@ -59,10 +59,10 @@ export async function dropOtherSessions(userId: number) {
 
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-export async function createSession(userId: number) {
+export async function createSession(userId: number, days = DAYS) {
   const db = await getDb();
   const token = crypto.randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + DAYS * 86400_000);
+  const expiresAt = new Date(Date.now() + days * 86400_000);
   await db.insert(schema.sessions).values({ id: sha(token), userId, expiresAt });
   await db.delete(schema.sessions).where(lt(schema.sessions.expiresAt, new Date()));
   const jar = await cookies();
@@ -80,6 +80,12 @@ export async function destroySession() {
     await db.delete(schema.sessions).where(eq(schema.sessions.id, sha(token)));
   }
   jar.delete(COOKIE);
+}
+
+/** The current session's id (sha256 of the cookie token), or null when signed out. Never the token itself. */
+export async function sessionKey(): Promise<string | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? sha(token) : null;
 }
 
 export async function currentUser(): Promise<User | null> {

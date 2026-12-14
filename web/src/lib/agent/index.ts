@@ -1,6 +1,7 @@
 import "server-only";
 import type { User } from "../auth";
-import { aiAvailable, classify, shortReply } from "../ai/gemini";
+import { classify, shortReply } from "../ai/gemini";
+import { LIMIT_NOTE, takeModelCall } from "../ai/budget";
 import { addMessage, dayStatus } from "../service";
 import { household, say, remainingLine, excludesZh, type Household, type Reply } from "./common";
 import { route, equipmentIn, slotIn, tagIn, type Routed } from "./route";
@@ -67,7 +68,8 @@ function connectText(what: "push" | "whoop" | "health"): string {
 
 /** Not matched by the rules: ask Gemini what it is, or answer briefly. */
 async function understand(h: Household, input: Incoming): Promise<Reply[]> {
-  if (!aiAvailable()) return [{ text: "这句我还不太懂。\n" + HELP }];
+  const gate = await takeModelCall();
+  if (!gate.ok) return [{ text: (gate.reason === "limit" ? LIMIT_NOTE + "\n" : "") + "这句我还不太懂。\n" + HELP }];
   const c = await classify(input.text);
   switch (c.intent) {
     case "log_food": return logFood(h, input);

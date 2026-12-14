@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { json, withUser } from "@/lib/api";
 import { aiAvailable } from "@/lib/ai/gemini";
+import { modelStatus } from "@/lib/ai/budget";
+import { demoMode } from "@/lib/demo/mode";
 import { pushConfigured } from "@/lib/push";
 import { whoopConfigured, whoopConnected } from "@/lib/wearables/whoop";
 import { household, ref } from "@/lib/agent/common";
@@ -23,6 +25,9 @@ export async function GET() {
       ai: aiAvailable(),
       push: { configured: pushConfigured(), publicKey: process.env.VAPID_PUBLIC_KEY ?? null, subscribed: subs.length > 0 },
       whoop: { configured: whoopConfigured(), connected: await whoopConnected(me.id) },
+      demo: demoMode()
+        ? { people: h.both.map((u) => ({ ...ref(u), name: u.name })), model: await modelStatus() }
+        : null,
     });
   });
 }

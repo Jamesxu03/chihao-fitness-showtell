@@ -38,13 +38,13 @@ Should these be **removed**, **rewritten as made-up**, or **kept**, before anyon
 | `design-review/screens/*.png` | Screenshots of the first design. Please check that they show no real data. |
 | Git history | Commit author `Jamesxu03`. The details above are also in every past commit, so editing the files does not remove them from history. If the repository goes public, deciding whether to rewrite the history (or publish a fresh copy) is also your call. |
 
-## 2. Names of the two made-up demo people
+## 2. Names of the two made-up demo people (Phase 1)
 
-Phase 1 needs two made-up people (one gaining, one losing, one with food exclusions). What should they be called?
+The demo currently uses the placeholders **"Person A"** (initial A, gaining, no exclusions) and **"Person B"** (initial B, losing, no beef). "No beef" was picked because it is unlike the real exclusions and it visibly matters: it rules out 21 of the 32 dinners. They are set in one place: `DEMO_PEOPLE` in `web/src/lib/demo/seed.ts`. What names should they have?
 
 ## 3. The flame streak on the demo path
 
-The flame and day count are in the header of every page. Should they stay on the demo path?
+The flame and day count are in the header of every page, and the Today page opens with a large streak card. On the demo they read "14 days", because the made-up history is 14 days long. Should they stay on the demo path? (Must item 10 already rules out confetti and 3D buttons; the flame itself is your call.)
 
 ## 4. AI tools in the README
 
@@ -54,7 +54,11 @@ The root `README.md` lists Claude Code (Claude Opus 5.5 and Claude Fable 5.2, ta
 
 ## 5. Deploying the demo, keys and paid services
 
-Not done, and not to be done without you: a demo deployment, its database, and a capped Gemini key.
+Not done, and not to be done without you:
+- A new Vercel project with its own database for the demo (`DEMO_MODE=1`, `DATABASE_URL`, `CRON_SECRET`).
+- A separate, capped Gemini key for the demo. Without a key the demo works on the fixed rules only and says so on screen.
+- The per-visitor model limit defaults to 10 calls per hour per visitor and 300 per day for the whole demo (`DEMO_AI_PER_HOUR`, `DEMO_AI_PER_DAY`). Are those the numbers you want against the key's cap?
+- A scheduler that calls `/api/cron/tick`. The demo resets itself once a day there, and also on the first `/demo` visit of a new day.
 
 ## 6. Making the repository public
 

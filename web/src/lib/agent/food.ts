@@ -1,5 +1,6 @@
 import "server-only";
-import { aiAvailable, analyzeMeal } from "../ai/gemini";
+import { analyzeMeal } from "../ai/gemini";
+import { LIMIT_NOTE, takeModelCall } from "../ai/budget";
 import { itemFromRaw, matchFood, parseMealText, scaleItems, titleFor, type RawItem } from "../nutrition/estimate";
 import { addFoodLog, dayStatus, setFoodLogItems, targetsFor } from "../service";
 import { getDb, schema } from "../db";
@@ -22,10 +23,12 @@ export async function logFood(
   let raw: RawItem[] = [];
   let fraction = 1;
   let aiTitle = "";
+  let limited = false;
 
   if (input.photo) {
-    if (!aiAvailable()) {
-      return [{ text: "还没接上 Gemini，照片认不出来。用一句话说吃了什么就行，比如「牛肉饭一碗」。" }];
+    const gate = await takeModelCall();
+    if (!gate.ok) {
+      return [{ text: (gate.reason === "limit" ? LIMIT_NOTE + "照片要靠 AI 才认得出来。" : "还没接上 Gemini，照片认不出来。") + "用一句话说吃了什么就行，比如「牛肉饭一碗」。" }];
     }
     try {
       const g = await analyzeMeal({ text, image: { data: input.photo.data, mimeType: input.photo.mimeType } });
@@ -38,15 +41,19 @@ export async function logFood(
     const parsed = parseMealText(text);
     raw = parsed.items; fraction = parsed.fraction;
     // The rule parser knows our food table; for dishes it doesn't know, ask Gemini.
-    if (aiAvailable() && (raw.length === 0 || unmatchedWords(text, raw, [h.me, h.partner]))) {
-      try {
-        const g = await analyzeMeal({ text });
-        if (g.isFood && g.items.length) { raw = g.items; fraction = g.fraction; aiTitle = g.title; }
-      } catch { /* keep the rule-based result */ }
+    if (raw.length === 0 || unmatchedWords(text, raw, [h.me, h.partner])) {
+      const gate = await takeModelCall();
+      limited = !gate.ok && gate.reason === "limit";
+      if (gate.ok) {
+        try {
+          const g = await analyzeMeal({ text });
+          if (g.isFood && g.items.length) { raw = g.items; fraction = g.fraction; aiTitle = g.title; }
+        } catch { /* keep the rule-based result */ }
+      }
     }
   }
   if (raw.length === 0) {
-    return [{ text: "没认出吃了什么。换个说法试试，比如「两个鸡蛋一片吐司」或者「牛肉面一碗」。" }];
+    return [{ text: (limited ? LIMIT_NOTE : "") + "没认出吃了什么。换个说法试试，比如「两个鸡蛋一片吐司」或者「牛肉面一碗」。" }];
   }
 
   const whole = scaleItems(raw.map(itemFromRaw), fraction);

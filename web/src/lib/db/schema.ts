@@ -36,6 +36,8 @@ export type UserSettings = {
   /** Failed sign-ins in the current 15-minute window, and when that window began (ISO). */
   loginTries?: number;
   loginWindow?: string;
+  /** Set only on the made-up people of the public demo (DEMO_MODE). Reset refuses to touch anyone else. */
+  demo?: { seededDay: string };
 };
 
 export const sessions = pgTable("sessions", {
@@ -231,6 +233,20 @@ export const favourites = pgTable("favourites", {
   recipeId: text("recipe_id").primaryKey(),
   addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One row per model call in demo mode, for the per-visitor and daily limits. Survives a demo reset. */
+export const aiCalls = pgTable("ai_calls", {
+  id: serial("id").primaryKey(),
+  /** sha256 of the session token ("anon" without one). */
+  visitor: text("visitor").notNull(),
+  /** Client address from the proxy headers, when there is one. */
+  ip: text("ip"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("ai_calls_visitor_idx").on(t.visitor, t.createdAt),
+  index("ai_calls_ip_idx").on(t.ip, t.createdAt),
+  index("ai_calls_created_idx").on(t.createdAt),
+]);
 
 /** Meal photos, downscaled on the phone (~150 KB), stored as base64 so it works on serverless hosts too. */
 export const photos = pgTable("photos", {

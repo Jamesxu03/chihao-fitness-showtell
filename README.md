@@ -15,6 +15,7 @@ The app itself is in [`web/`](web/) (Next.js, Postgres through Drizzle, Gemini f
 |---|---|---|
 | 14 Dec 2026 | Plan | Wrote down the challenge goal and the plan. |
 | 14 Dec 2026 | 0. Safe to show | Scanned the git history for keys and secrets (none found). Listed the personal details in the planning documents for review. Wrote this README. |
+| 14 Dec 2026 | 1. Open door | Added a no-login `/demo` with two made-up people and 14 days of made-up meals, weights and wearable readings, plus leftovers, a week's plan and a product shelf. Added a "Reset demo" control (it also runs once a day), a "view as" switch between the two people, and a per-visitor limit on model calls. Past the limit, the fixed rules answer, and the screen says so. |
 
 Later phases (English interface, the Tonight decision screen, sources and ranges, the activity log, a more restrained look) are planned in [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md). Rows are added to this table as each one lands.
 
@@ -25,3 +26,7 @@ Later phases (English interface, the Tonight decision screen, sources and ranges
 | Claude Code (Claude Opus 5.5 and Claude Fable 5.2, as recorded in the commit trailers) | Writing and changing the code, the tests and the documents, both for the original app and for the challenge work. |
 | Google Gemini (inside the app, called from the server) | Turning a meal photo or a free-text message into a list of foods and grams, and classifying unclear messages. Nutrition numbers come from the app's own food table, not from the model. |
 | AI design reviews ([design-review/REVIEW.md](design-review/REVIEW.md)) | Four reviews of the first Figma screens, each run against a different published rule set. |
+
+## Demo
+
+Run the app with `DEMO_MODE=1` on its own database and open `/demo`. No login is needed, and every person and number there is made up. See [`web/README.md`](web/README.md#demo-mode).

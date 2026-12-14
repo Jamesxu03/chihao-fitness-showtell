@@ -134,8 +134,8 @@ export async function portionCard(
   };
 }
 
-/** The dinners for the next 3 or 7 days plus one merged Waitrose list. */
-export async function makePlan(h: Household, days: number, startDay?: string): Promise<Reply[]> {
+/** The dinners for the next 3 or 7 days plus one merged Waitrose list. A fixed `seed` gives the same plan each time (demo). */
+export async function makePlan(h: Household, days: number, startDay?: string, seed = Date.now() % 100000): Promise<Reply[]> {
   const clock = localClock();
   const today = localDay();
   // If it's late, start tomorrow.
@@ -144,7 +144,7 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
   const picks = suggest({
     excludes: excludesOf(h), recent: await recentRecipeIds(7), favourites: await favouriteIds(),
     anyoneLosing: h.both.some((u) => u.goal === "lose"), nowMinutes: 12 * 60, weekend: false,
-    seed: Date.now() % 100000, count: recipeCount,
+    seed, count: recipeCount,
   });
   // 7 days: 5 recipes, two of them cooked double and eaten again the next day.
   let schedule: { recipe: Recipe; leftover: boolean }[];
@@ -166,8 +166,8 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
   const excludes = excludesOf(h);
   const anyoneLosing = h.both.some((u) => u.goal === "lose");
   // Two breakfasts that alternate: fewer decisions in the morning.
-  const breakfasts = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 8 * 60, weekend: false, seed: (Date.now() + 7) % 100000, count: 2, meal: "breakfast" });
-  const lunchPicks = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 12 * 60, weekend: false, seed: (Date.now() + 13) % 100000, count: 4, meal: "lunch" });
+  const breakfasts = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 8 * 60, weekend: false, seed: (seed + 7) % 100000, count: 2, meal: "breakfast" });
+  const lunchPicks = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 12 * 60, weekend: false, seed: (seed + 13) % 100000, count: 4, meal: "lunch" });
   let lunchTurn = 0;
   const salmon = salmonEater(h);
   let salmonCount = 0;

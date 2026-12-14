@@ -5,17 +5,19 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/client";
 import { Avatar, ToastProvider } from "./ui";
 import { Flame } from "./streak/Flame";
+import { DemoBar, type DemoInfo } from "./DemoBar";
 import type { Streak } from "@/lib/streak/compute";
 
-type Me = { me: { initial: string; color: "him" | "her" } };
+type Me = { me: { userId: number; initial: string; color: "him" | "her" }; demo: DemoInfo | null };
 
 /** Two pages only: 聊天 and 今日, switched at the top (DESIGN.md §1). */
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [me, setMe] = useState<Me["me"] | null>(null);
+  const [demo, setDemo] = useState<DemoInfo | null>(null);
   const [streak, setStreak] = useState<Streak | null>(null);
   useEffect(() => {
-    api<Me>("/api/me").then((r) => setMe(r.me)).catch(() => {});
+    api<Me>("/api/me").then((r) => { setMe(r.me); setDemo(r.demo); }).catch(() => {});
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     const load = () => api<{ me: Streak }>("/api/streak").then((r) => { setStreak(r.me); setBadge(r.me); }).catch(() => {});
     load();
@@ -38,6 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col">
+        {demo && me && <DemoBar demo={demo} meId={me.userId} />}
         <header className="safe-top sticky top-0 z-30 bg-bg/95 backdrop-blur">
           <div className="flex h-14 items-center justify-between px-5">
             <Link href="/today" aria-label={streak ? `连续 ${streak.count} 天${streak.litToday ? "" : "，今天还没点亮"}` : "连续天数"} className="press flex h-11 min-w-11 items-center gap-1">

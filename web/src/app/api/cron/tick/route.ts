@@ -4,6 +4,8 @@ import { tick } from "@/lib/reminders/tick";
 import { allUsers } from "@/lib/auth";
 import { syncWhoop, whoopConnected, whoopConfigured } from "@/lib/wearables/whoop";
 import { localClock } from "@/lib/time";
+import { demoMode } from "@/lib/demo/mode";
+import { ensureDemo } from "@/lib/demo/seed";
 
 /**
  * Called every ~15 minutes by a scheduler (Vercel Cron, cron-job.org, or
@@ -17,6 +19,11 @@ async function run(req: Request) {
   const isLocal = process.env.NODE_ENV !== "production" && !secret;
   if (!isLocal && auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
   try {
+    // The public demo sends no reminders and syncs nothing; it only restores itself once a day.
+    if (demoMode()) {
+      await ensureDemo();
+      return json({ ok: true, demo: true });
+    }
     // WHOOP: refresh in the morning, when the night's recovery appears.
     const synced: string[] = [];
     const m = localClock().minutes;
