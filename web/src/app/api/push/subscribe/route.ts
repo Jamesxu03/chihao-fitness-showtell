@@ -3,6 +3,9 @@ import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { json, withUser } from "@/lib/api";
 import { sendPush } from "@/lib/push";
+import { t } from "@/lib/i18n";
+import { apiText } from "@/lib/i18n/api";
+import { getLang } from "@/lib/i18n/server";
 
 const Sub = z.object({ endpoint: z.string().url(), keys: z.object({ p256dh: z.string(), auth: z.string() }) });
 
@@ -12,7 +15,8 @@ export async function POST(req: Request) {
     const db = await getDb();
     await db.insert(schema.pushSubs).values({ userId: me.id, endpoint: s.endpoint, keys: s.keys })
       .onConflictDoUpdate({ target: schema.pushSubs.endpoint, set: { userId: me.id, keys: s.keys } });
-    await sendPush(me.id, { title: "吃好练好", body: "通知打开了。饭点和买菜前会提醒一次。", tag: "welcome" });
+    const w = t(apiText, await getLang());
+    await sendPush(me.id, { title: w.pushTitle, body: w.pushWelcome, tag: "welcome" });
     return json({ ok: true });
   });
 }

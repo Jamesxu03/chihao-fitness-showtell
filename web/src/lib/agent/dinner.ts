@@ -1,18 +1,68 @@
 import "server-only";
 import { getDb, schema } from "../db";
-import { RECIPE_BY_ID, EQUIPMENT_ZH, SLOT_ZH, mealsOf, type Equipment, type Recipe, type Slot, type Tag } from "../recipes/data";
+import { RECIPE_BY_ID, mealsOf, type Equipment, type Recipe, type Slot, type Tag } from "../recipes/data";
+import { equipmentLabel, recipeText, slotLabel } from "../recipes/en";
 import { suggest } from "../recipes/suggest";
-import { splitRecipe, type Eater, type Portion } from "../recipes/portion";
-import { buildShopping, displayAmount } from "../recipes/shopping";
+import { shortFoodName, splitRecipe, type Eater, type Portion } from "../recipes/portion";
+import { buildShopping, displayAmount, localShopping } from "../recipes/shopping";
 import { FOOD_BY_ID } from "../nutrition/foods";
 import { activePlan, eatersFor, favouriteIds, recentRecipeIds } from "../service";
-import { addDays, localClock, localDay, weekdayOf, WEEKDAY_ZH, fmtDayZh } from "../time";
+import { addDays, fmtDay, localClock, localDay, weekdayOf, weekdayLabel } from "../time";
+import { dict, t, type Lang } from "../i18n";
+import { words } from "../i18n/words";
 import type { User } from "../auth";
 import type { PlanCard, PortionCard, RecipeOption, RecipeOptionsCard, ShoppingCard } from "./cards";
 import type { Household, Reply } from "./common";
-import type { PlanDay } from "../db/schema";
+import type { PlanDay, ShoppingItem } from "../db/schema";
 
 const SALMON_G = 120;
+
+const s = dict({
+  en: {
+    salmonExtra: (who: string) => `${who} can add a salmon fillet`,
+    noneFit: "Nothing fits that. Try another way of cooking?",
+    tonight: "Tonight",
+    tomorrow: "Tomorrow's dinner",
+    three: (when: string, who: string | null) => (who ? `${when}: three choices, all fine for ${who} to eat.` : `${when}: three choices.`),
+    minutes: (equipment: string, n: number) => `${equipment} ${n} min`,
+    min: (n: number) => `${n} min`,
+    salmon: "Salmon",
+    salmonOnly: (who: string) => `Salmon (${who} only)`,
+    oneFillet: "1 fillet",
+    leftover: "Extra from yesterday",
+    salmonNote: (who: string) => `, ${who} adds salmon`,
+    today: "Today",
+    lunchLeftover: "Extra from last night, to take",
+    planText: (days: number, breakfasts: number, dinners: number) =>
+      `Meals for the next ${days} days: ${breakfasts} breakfasts in turn, lunch from the night before where possible, and ${dinners} dinners.`,
+    shopOn: (day: string) => `Waitrose on ${day}: buy these`,
+    shop: "Waitrose: buy these",
+    noPlan: "There's no plan yet, so there's no list. Here's a plan for the next 3 days; apply it and the list is made from it.",
+  },
+  zh: {
+    salmonExtra: (who) => `${who} 可以加一块三文鱼`,
+    noneFit: "这个条件下没有合适的菜。换个做法试试？",
+    tonight: "今晚",
+    tomorrow: "明天晚饭",
+    three: (when, who) => (who ? `${when}三个选择，都是 ${who} 能吃的。` : `${when}三个选择：`),
+    minutes: (equipment, n) => `${equipment} ${n} 分钟`,
+    min: (n) => `${n} 分钟`,
+    salmon: "三文鱼",
+    salmonOnly: (who) => `三文鱼（只给 ${who}）`,
+    oneFillet: "1 块",
+    leftover: "昨天多做的那份",
+    salmonNote: (who) => `，${who} 加三文鱼`,
+    today: "今天",
+    lunchLeftover: "昨晚多做的，带饭",
+    planText: (days, breakfasts, dinners) => `接下来 ${days} 天的三餐：早饭 ${breakfasts} 种轮着吃，午饭尽量带前一晚多做的，晚饭 ${dinners} 道菜。`,
+    shopOn: (day) => `${day}去 Waitrose 买这些`,
+    shop: "去 Waitrose 买这些",
+    noPlan: "还没有计划，所以还没有清单。这是接下来 3 天的计划，应用后就按它列清单。",
+  },
+});
+
+/** "Oven 45 min" / "烤箱 45 分钟". */
+export const recipeMeta = (r: Recipe, lang: Lang) => t(s, lang).minutes(equipmentLabel(r.equipment, lang), r.minutes);
 
 function salmonEater(h: Household): User | null {
   return h.both.find((u) => (u.soloExtras ?? []).includes("salmon")) ?? null;
@@ -23,10 +73,11 @@ function excludesOf(h: Household): string[] {
 }
 
 export function optionOf(r: Recipe, h: Household): RecipeOption {
-  const s = salmonEater(h);
+  const fish = salmonEater(h);
+  const rt = recipeText(r, h.lang);
   return {
-    id: r.id, name: r.name, meta: r.meta, minutes: r.minutes, equipment: r.equipment, tags: r.tags,
-    extra: r.salmonAddon && s ? `${s.initial} 可以加一块三文鱼` : undefined,
+    id: r.id, name: rt.name, meta: rt.meta, minutes: r.minutes, equipment: r.equipment, tags: r.tags,
+    extra: r.salmonAddon && fish ? t(s, h.lang).salmonExtra(fish.initial) : undefined,
   };
 }
 
@@ -74,14 +125,13 @@ export async function suggestDinner(h: Household, opts: { equipment?: Equipment;
   const meal = opts.meal ?? slotAt(localClock().minutes);
   // Equipment and tags like 牛小排 / 慢炖锅 only mean dinner.
   const card = await recipeOptions(h, { ...opts, meal, ...(meal === "dinner" ? {} : { equipment: undefined, tag: opts.tag === "quick" || opts.tag === "fat_loss" ? opts.tag : undefined }) });
+  const w = t(s, h.lang);
   if (card.options.length === 0) {
-    return [{ text: "这个条件下没有合适的菜。换个做法试试？" }];
+    return [{ text: w.noneFit }];
   }
   const restricted = h.both.filter((u) => (u.excludes ?? []).length);
-  const when = meal !== "dinner" ? SLOT_ZH[meal] : card.tonight ? "今晚" : "明天晚饭";
-  const text = restricted.length && h.both.length > 1
-    ? `${when}三个选择，都是 ${restricted.map((u) => u.initial).join("、")} 能吃的。`
-    : `${when}三个选择：`;
+  const when = meal !== "dinner" ? slotLabel(meal, h.lang) : card.tonight ? w.tonight : w.tomorrow;
+  const text = w.three(when, restricted.length && h.both.length > 1 ? restricted.map((u) => u.initial).join(t(words, h.lang).listSep) : null);
   return [{ text, card }];
 }
 
@@ -100,14 +150,16 @@ export async function portionCard(
 ): Promise<PortionCard | null> {
   const r = RECIPE_BY_ID[recipeId];
   if (!r) return null;
-  const s = r.salmonAddon ? salmonEater(h) : null;
-  const salmonOn = Boolean(s && opts.salmonOn);
+  const w = t(s, h.lang);
+  const rt = recipeText(r, h.lang);
+  const fishFor = r.salmonAddon ? salmonEater(h) : null;
+  const salmonOn = Boolean(fishFor && opts.salmonOn);
   const meal = opts.meal ?? slotFor(r);
   const base = await eatersFor(h.both, opts.tonight ?? true, meal);
-  const split = splitRecipe(r, withSalmon(base, salmonOn && s ? s.id : null), { extraLunches: opts.extraLunches });
+  const split = splitRecipe(r, withSalmon(base, salmonOn && fishFor ? fishFor.id : null), { extraLunches: opts.extraLunches, lang: h.lang });
   const fish = FOOD_BY_ID.salmon;
   const plates = split.plates.map((p) => {
-    const add = salmonOn && s && p.userId === s.id;
+    const add = salmonOn && fishFor && p.userId === fishFor.id;
     return {
       userId: p.userId, initial: p.initial, color: p.color, goal: p.goal,
       kcal: p.kcal + (add ? Math.round((fish.kcal * SALMON_G) / 100) : 0),
@@ -115,27 +167,69 @@ export async function portionCard(
     };
   });
   const rows = [...split.rows];
-  if (salmonOn && s) rows.push({ label: "三文鱼", grams: split.plates.map((p) => (p.userId === s.id ? SALMON_G : 0)) });
-  const cook = split.cook.map((c) => ({ name: FOOD_BY_ID[c.food]?.zh.replace(/（.*?）/, "") ?? c.food, amount: displayAmount(c.food, c.grams) }));
-  if (salmonOn && s) cook.push({ name: `三文鱼（只给 ${s.initial}）`, amount: "1 块" });
+  if (salmonOn && fishFor) rows.push({ label: w.salmon, grams: split.plates.map((p) => (p.userId === fishFor.id ? SALMON_G : 0)) });
+  const cook = split.cook.map((c) => ({ name: shortFoodName(c.food, h.lang), amount: displayAmount(c.food, c.grams, h.lang) }));
+  if (salmonOn && fishFor) cook.push({ name: w.salmonOnly(fishFor.initial), amount: w.oneFillet });
   return {
-    type: "portion", recipeId: r.id, name: r.name, meta: `${EQUIPMENT_ZH[r.equipment]} ${r.minutes} 分钟`,
-    plates, rows, cook, steps: r.steps, tip: r.tip ?? null,
-    source: { label: r.source.label, url: r.source.url },
+    type: "portion", recipeId: r.id, name: rt.name, meta: recipeMeta(r, h.lang),
+    plates, rows, cook, steps: rt.steps, tip: rt.tip,
+    source: { label: rt.sourceLabel, url: r.source.url },
     extraLunches: Boolean(opts.extraLunches),
-    salmon: s ? { userId: s.id, initial: s.initial, on: salmonOn } : null,
+    salmon: fishFor ? { userId: fishFor.id, initial: fishFor.initial, on: salmonOn } : null,
     status: opts.status ?? "planned", cookedId: opts.cookedId ?? null,
     plateItems: split.plates.map((p) => ({
       userId: p.userId,
-      items: [...p.items.map((i) => ({ food: i.food, grams: i.grams })), ...(salmonOn && s && p.userId === s.id ? [{ food: "salmon_cooked", grams: Math.round(SALMON_G * 0.8) }] : [])],
+      items: [...p.items.map((i) => ({ food: i.food, grams: i.grams })), ...(salmonOn && fishFor && p.userId === fishFor.id ? [{ food: "salmon_cooked", grams: Math.round(SALMON_G * 0.8) }] : [])],
     })),
     tonight: opts.tonight ?? true,
     meal,
   };
 }
 
-/** The dinners for the next 3 or 7 days plus one merged Waitrose list. */
-export async function makePlan(h: Household, days: number, startDay?: string): Promise<Reply[]> {
+/** A plan worked out but not saved: the days and the merged list, language-neutral. */
+export type PlanDraft = { startDay: string; days: PlanDay[]; shopping: ShoppingItem[]; shopDay: string | null; breakfasts: number; dinners: number };
+
+/** The dinners for the next 3 or 7 days plus one merged Waitrose list, written at once (the demo seed, reminders). */
+export async function makePlan(h: Household, days: number, startDay?: string, seed = Date.now() % 100000): Promise<Reply[]> {
+  return (await savePlan(h, await draftPlan(h, days, startDay, seed))).replies;
+}
+
+/** Save a drafted plan; returns the row and the plan and shopping cards for the chat. */
+export async function savePlan(h: Household, d: PlanDraft) {
+  const db = await getDb();
+  const [plan] = await db.insert(schema.mealPlans).values({ startDay: d.startDay, days: d.days, shopping: d.shopping, shopDay: d.shopDay }).returning();
+  const replies: Reply[] = [
+    { text: t(s, h.lang).planText(d.days.length, d.breakfasts, d.dinners), card: planCard(plan, h) },
+    { text: null, card: shoppingCard(plan, h.lang) },
+  ];
+  return { plan, replies };
+}
+
+/** The plan card for a stored plan, in this household's language. */
+export function planCard(plan: { id: number; days: PlanDay[]; shopDay: string | null }, h: Household): PlanCard {
+  const w = t(s, h.lang);
+  const today = localDay();
+  const salmon = salmonEater(h);
+  const name = (r: Recipe) => recipeText(r, h.lang).name;
+  return {
+    type: "plan", planId: plan.id, shopDay: plan.shopDay,
+    days: plan.days.map((d, i) => {
+      const r = RECIPE_BY_ID[d.recipeId];
+      const leftover = i > 0 && plan.days[i - 1].recipeId === d.recipeId;
+      const b = d.breakfast ? RECIPE_BY_ID[d.breakfast] : null;
+      const l = d.lunch ? RECIPE_BY_ID[d.lunch] : null;
+      return {
+        day: d.day, label: i === 0 && d.day === today ? w.today : weekdayLabel(d.day, h.lang), recipeId: d.recipeId, name: r ? name(r) : d.recipeId,
+        note: leftover ? w.leftover : r ? recipeMeta(r, h.lang) + (salmon && r.salmonAddon ? w.salmonNote(salmon.initial) : "") : "",
+        breakfast: b ? { recipeId: b.id, name: name(b) } : null,
+        lunch: l ? { recipeId: l.id, name: name(l), note: d.lunchLeftover ? w.lunchLeftover : w.min(l.minutes) } : null,
+      };
+    }),
+  };
+}
+
+/** Work out a plan without saving it, so it can be proposed first. */
+export async function draftPlan(h: Household, days: number, startDay?: string, seed = Date.now() % 100000): Promise<PlanDraft> {
   const clock = localClock();
   const today = localDay();
   // If it's late, start tomorrow.
@@ -144,7 +238,7 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
   const picks = suggest({
     excludes: excludesOf(h), recent: await recentRecipeIds(7), favourites: await favouriteIds(),
     anyoneLosing: h.both.some((u) => u.goal === "lose"), nowMinutes: 12 * 60, weekend: false,
-    seed: Date.now() % 100000, count: recipeCount,
+    seed, count: recipeCount,
   });
   // 7 days: 5 recipes, two of them cooked double and eaten again the next day.
   let schedule: { recipe: Recipe; leftover: boolean }[];
@@ -166,14 +260,13 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
   const excludes = excludesOf(h);
   const anyoneLosing = h.both.some((u) => u.goal === "lose");
   // Two breakfasts that alternate: fewer decisions in the morning.
-  const breakfasts = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 8 * 60, weekend: false, seed: (Date.now() + 7) % 100000, count: 2, meal: "breakfast" });
-  const lunchPicks = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 12 * 60, weekend: false, seed: (Date.now() + 13) % 100000, count: 4, meal: "lunch" });
+  const breakfasts = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 8 * 60, weekend: false, seed: (seed + 7) % 100000, count: 2, meal: "breakfast" });
+  const lunchPicks = suggest({ excludes, recent: [], favourites: await favouriteIds(), anyoneLosing, nowMinutes: 12 * 60, weekend: false, seed: (seed + 13) % 100000, count: 4, meal: "lunch" });
   let lunchTurn = 0;
   const salmon = salmonEater(h);
   let salmonCount = 0;
   const lists: { portions: Portion[]; pantry: string[]; forUserId?: number | null }[] = [];
   const planDays: PlanDay[] = [];
-  const cardDays: PlanCard["days"] = [];
   schedule.forEach((s, i) => {
     const day = addDays(start, i);
     // Today's breakfast or lunch may already be past.
@@ -187,7 +280,6 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
     planDays.push({ day, recipeId: s.recipe.id, breakfast: b?.id ?? null, lunch: lunchRecipe?.id ?? null, lunchLeftover: leftoverLunch && Boolean(lunchRecipe) });
     if (b) lists.push({ portions: splitRecipe(b, breakfastEaters).cook, pantry: b.pantry });
     if (lunchRecipe) lists.push({ portions: splitRecipe(lunchRecipe, lunchEaters).cook, pantry: leftoverLunch ? [] : lunchRecipe.pantry });
-    let note = s.leftover ? "昨天多做的那份" : `${EQUIPMENT_ZH[s.recipe.equipment]} ${s.recipe.minutes} 分钟`;
     if (!s.leftover) {
       const split = splitRecipe(s.recipe, eaters);
       lists.push({ portions: split.cook, pantry: s.recipe.pantry });
@@ -195,29 +287,15 @@ export async function makePlan(h: Household, days: number, startDay?: string): P
       if (salmon && s.recipe.salmonAddon && salmonCount < 3) {
         salmonCount++;
         lists.push({ portions: [{ food: "salmon", grams: SALMON_G, role: "protein" }], pantry: [], forUserId: salmon.id });
-        note += `，${salmon.initial} 加三文鱼`;
       }
     }
-    cardDays.push({
-      day, label: i === 0 && day === today ? "今天" : WEEKDAY_ZH[weekdayOf(day)], recipeId: s.recipe.id, name: s.recipe.name, note,
-      breakfast: b ? { recipeId: b.id, name: b.name } : null,
-      lunch: lunchRecipe ? { recipeId: lunchRecipe.id, name: lunchRecipe.name, note: leftoverLunch ? "昨晚多做的，带饭" : `${lunchRecipe.minutes} 分钟` } : null,
-    });
   });
   const shopping = buildShopping(lists);
   // Only name a shop day if it comes before the first dinner; otherwise "go now".
   const sd = nextShopDay(h.me, today);
   const shopDay = sd && sd <= start ? sd : null;
 
-  const db = await getDb();
-  const [plan] = await db.insert(schema.mealPlans).values({ startDay: start, days: planDays, shopping, shopDay }).returning();
-  const planCard: PlanCard = { type: "plan", planId: plan.id, days: cardDays, shopDay };
-  const shopCard: ShoppingCard = { type: "shopping", planId: plan.id, title: shopTitle(shopDay), items: shopping };
-  const unique = new Set(schedule.map((s) => s.recipe.id)).size;
-  return [
-    { text: `接下来 ${schedule.length} 天的三餐：早饭 ${breakfasts.length} 种轮着吃，午饭尽量带前一晚多做的，晚饭 ${unique} 道菜。`, card: planCard },
-    { text: null, card: shopCard },
-  ];
+  return { startDay: start, days: planDays, shopping, shopDay, breakfasts: breakfasts.length, dinners: new Set(schedule.map((x) => x.recipe.id)).size };
 }
 
 function nextShopDay(u: User, from: string): string | null {
@@ -230,18 +308,24 @@ function nextShopDay(u: User, from: string): string | null {
   return null;
 }
 
-export function shopTitle(shopDay: string | null): string {
-  return shopDay ? `${fmtDayZh(shopDay)}去 Waitrose 买这些` : "去 Waitrose 买这些";
+export function shopTitle(shopDay: string | null, lang: Lang = "zh"): string {
+  return shopDay ? t(s, lang).shopOn(fmtDay(shopDay, lang)) : t(s, lang).shop;
+}
+
+/** The shopping card for a stored plan, in this language. */
+export function shoppingCard(plan: { id: number; shopDay: string | null; shopping: ShoppingItem[] }, lang: Lang, title?: string): ShoppingCard {
+  return { type: "shopping", planId: plan.id, title: title ?? shopTitle(plan.shopDay, lang), items: localShopping(plan.shopping, lang) };
 }
 
 export async function shoppingList(h: Household): Promise<Reply[]> {
   const plan = await activePlan();
   if (!plan) {
-    const replies = await makePlan(h, 3);
-    return [{ text: "还没有计划，我先按接下来 3 天排了三餐。" }, ...replies];
+    // No plan, so no list: propose a plan first (it affects several days, so it waits for a yes).
+    const { planProposalReplies } = await import("../proposals");
+    const replies = await planProposalReplies(h, 3);
+    return [{ text: t(s, h.lang).noPlan }, ...replies.map((r) => ({ ...r, text: null }))];
   }
-  const card: ShoppingCard = { type: "shopping", planId: plan.id, title: shopTitle(plan.shopDay), items: plan.shopping };
-  return [{ card }];
+  return [{ card: shoppingCard(plan, h.lang) }];
 }
 
 /** Today's three planned meals from the active plan. Older plans only have dinner. */

@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { allUsers, createSession, hashPassword, newIngestToken } from "@/lib/auth";
 import { errorResponse, json } from "@/lib/api";
 import { saveWeight } from "@/lib/agent/progress";
+import { demoMode } from "@/lib/demo/mode";
 
 const Person = z.object({
   name: z.string().trim().min(1).max(30),
@@ -35,7 +36,7 @@ export async function GET() {
 export async function POST(req: Request) {
   await connection();
   try {
-    if ((await allUsers()).length > 0) return json({ error: "already set up" }, 409);
+    if (demoMode() || (await allUsers()).length > 0) return json({ error: "already set up" }, 409);
     const b = Body.parse(await req.json());
     const db = await getDb();
     const ids: number[] = [];

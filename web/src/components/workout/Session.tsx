@@ -4,13 +4,16 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmt } from "@/lib/client";
 import type { SessionView } from "@/lib/agent/workoutSession";
-import { Button, Check, Spinner, ToastProvider, useToast } from "../ui";
-import { Confetti, Sparkles, useStreakCelebration } from "../streak/Celebrate";
+import { BTN, Button, Check, Spinner, ToastProvider, useToast } from "../ui";
+import { Confetti, useStreakCelebration } from "../streak/Celebrate";
+import { useT } from "../I18n";
+import { workout as W } from "@/lib/i18n/ui/workout";
+import { common } from "@/lib/i18n/ui/common";
 
 /**
  * Full-screen workout, in the style of a gym logger: one table per exercise
- * (组 / 上次 / KG / 次 / ✓), tap ✓ to finish a set and start the rest timer,
- * + 加一组, and a rest bar at the bottom with −15 / +15 / 跳过.
+ * (set / previous / KG / reps / ✓), tap ✓ to finish a set and start the rest timer,
+ * + add set, and a rest bar at the bottom with −15 / +15 / skip.
  */
 type Ex = SessionView["exercises"][number];
 type Draft = Record<string, { kg: string; reps: string }>;
@@ -59,9 +62,10 @@ function useBeep() {
   return { unlock, beep };
 }
 
-function SessionInner() {
-  const { id } = useParams<{ id: string }>();
-  const [w, setW] = useState<SessionView | null>(null);
+function SessionInner({ id, initial }: { id: string; initial?: SessionView | null }) {
+  const L = useT(W);
+  const back = useT(common).backToChat;
+  const [w, setW] = useState<SessionView | null>(initial ?? null);
   const [draft, setDraft] = useState<Draft>({});
   const [err, setErr] = useState("");
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -117,7 +121,7 @@ function SessionInner() {
     }
   }, [restLeft, w?.restUntil, active, beep]);
 
-  if (err) return <main className="px-5 pt-16 text-center text-text-2">{err}<div className="mt-4"><Link href="/" className="underline">回到聊天</Link></div></main>;
+  if (err) return <main className="px-5 pt-16 text-center text-text-2">{err}<div className="mt-4"><Link href="/" className="underline">{back}</Link></div></main>;
   if (!w) return <main className="flex min-h-dvh items-center justify-center text-text-2"><Spinner /></main>;
 
   const sets = w.exercises.flatMap((e) => e.sets);
@@ -154,27 +158,25 @@ function SessionInner() {
     const done = w.status === "done";
     return (
       <main className="relative flex min-h-dvh flex-col overflow-hidden px-5 pb-10 pt-14">
-        {done && <Confetti n={28} />}
-        <div className="stagger flex flex-col items-center text-center">
-          <div className="relative" style={{ ["--i" as string]: 0 }}>
-            {done && <Sparkles color="var(--sun)" />}
-            <div className={`pop flex h-24 w-24 items-center justify-center rounded-[32px] ${done ? "bg-primary text-white" : "bg-surface-2 text-text-2"}`} style={{ boxShadow: done ? "0 6px 0 var(--primary-shade)" : undefined }}>
-              <svg viewBox="0 0 24 24" width="52" height="52" className="draw" style={{ ["--d" as string]: "250ms" }} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            </div>
+        {/* Real app only: the demo shows no confetti (DESIGN.md v3). */}
+        {done && !w.demo && <Confetti n={28} />}
+        <div className="flex flex-col items-center text-center">
+          <div className={`flex h-16 w-16 items-center justify-center rounded-full ${done ? "bg-success-soft text-success" : "bg-surface-2 text-text-2"}`}>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </div>
-          <h1 className="mt-6 text-[28px] font-black leading-8" style={{ ["--i" as string]: 1 }}>{done ? "练完了！" : "这次跳过了"}</h1>
-          <p className="mt-1 font-bold text-text-2" style={{ ["--i" as string]: 2 }}>{w.title}</p>
-          {w.summary && <p className="mt-2 font-bold text-text-2" style={{ ["--i" as string]: 3 }}>{w.summary}</p>}
+          <h1 className="mt-4 text-title font-semibold">{done ? L.doneTitle : L.skippedTitle}</h1>
+          <p className="mt-1 text-text-2">{w.title}</p>
+          {w.summary && <p className="mt-2 text-text-2">{w.summary}</p>}
         </div>
-        <div className="stagger mt-8 grid grid-cols-3 gap-3" style={{ ["--d" as string]: "350ms" }}>
-          {([["总重量", `${fmt(volume)}`, "kg", "flame"], ["完成组数", `${doneSets.length}/${sets.length}`, "组", "primary"], ["用时", mmss(elapsed), "", "sky"]] as const).map(([k, v, unit, tone], i) => (
-            <div key={k} className="overflow-hidden rounded-2xl border-2 text-center" style={{ borderColor: `var(--${tone})`, ["--i" as string]: i }}>
-              <p className="py-1 text-caption font-black text-white" style={{ background: `var(--${tone})` }}>{k}</p>
-              <p className="num py-3 text-[20px] font-black" style={{ color: `var(--${tone === "primary" ? "primary-shade" : tone === "sky" ? "sky-shade" : "flame-shade"})` }}>{v}<span className="text-caption"> {unit}</span></p>
+        <dl className="mt-8 grid grid-cols-3 gap-3">
+          {([[L.volume, `${fmt(volume)}`, "kg"], [L.setsDone, `${doneSets.length}/${sets.length}`, L.setsUnit], [L.time, mmss(elapsed), ""]] as const).map(([k, v, unit]) => (
+            <div key={k} className="tile px-3 py-2 text-center">
+              <dt className="text-caption text-text-2">{k}</dt>
+              <dd className="num text-[20px] font-semibold">{v}<span className="text-caption text-text-2"> {unit}</span></dd>
             </div>
           ))}
-        </div>
-        <ul className="tile mt-6 divide-y-2 divide-line overflow-hidden">
+        </dl>
+        <ul className="tile mt-6 divide-y divide-line overflow-hidden">
           {w.exercises.map((e, ei) => {
             const doneS = e.sets.filter((x) => x.done);
             const best = doneS.reduce<(typeof doneS)[number] | null>((b, x) => (!b || x.kg * (x.actualReps ?? x.reps) > b.kg * (b.actualReps ?? b.reps) ? x : b), null);
@@ -182,13 +184,13 @@ function SessionInner() {
               <li key={ei} className={`flex items-baseline justify-between gap-3 px-4 py-3 ${doneS.length ? "" : "text-text-2"}`}>
                 <span className="min-w-0 truncate font-bold">{doneS.length ? `${doneS.length} × ` : ""}{e.name}</span>
                 <span className="num shrink-0 text-caption font-bold text-text-2">
-                  {best ? (best.kg > 0 ? `最好 ${kgText(best.kg)} kg × ${best.actualReps ?? best.reps}` : `最好 ${best.actualReps ?? best.reps} 次`) : "没做"}
+                  {best ? (best.kg > 0 ? L.best(kgText(best.kg), best.actualReps ?? best.reps) : L.bestReps(best.actualReps ?? best.reps)) : L.notDone}
                 </span>
               </li>
             );
           })}
         </ul>
-        <div className="mt-auto pt-10"><Link href="/" className="chunky flex h-14 items-center justify-center rounded-2xl bg-primary text-[17px] font-extrabold text-on-primary" style={{ ["--shade" as string]: "var(--primary-shade)" }}>回到聊天</Link></div>
+        <div className="mt-auto pt-10"><Link href="/" className={`press flex h-12 items-center justify-center rounded-lg font-semibold ${BTN.primary}`}>{back}</Link></div>
         {celebrateOverlay}
       </main>
     );
@@ -198,14 +200,14 @@ function SessionInner() {
     <main className={`min-h-dvh ${restLeft > 0 ? "pb-40" : "pb-16"}`} onPointerDown={unlock}>
       <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className="flex h-14 items-center gap-2 px-3">
-          <Link href="/" aria-label="回到聊天，训练继续计时" className="press flex h-11 w-11 items-center justify-center text-title">‹</Link>
+          <Link href="/" aria-label={L.backTimer} className="press flex h-11 w-11 items-center justify-center text-title">‹</Link>
           <div className="min-w-0 flex-1 text-center">
             <p className="truncate font-medium leading-5">{w.title}</p>
             <p className="num text-caption text-text-2">{mmss(elapsed)}</p>
           </div>
           <button onClick={() => (doneSets.length < sets.length ? setConfirmEnd(true) : act({ type: "finish" }, "finish"))}
-            className="chunky h-9 rounded-xl bg-primary px-4 text-[15px] font-extrabold text-on-primary" style={{ ["--shade" as string]: "var(--primary-shade)", ["--edge" as string]: "3px" }} disabled={busy === "finish"}>
-            {busy === "finish" ? <Spinner /> : "完成"}
+            className={`press h-9 rounded-lg px-4 text-[15px] font-semibold ${BTN.primary}`} disabled={busy === "finish"}>
+            {busy === "finish" ? <Spinner /> : L.finish}
           </button>
         </div>
       </header>
@@ -229,17 +231,17 @@ function SessionInner() {
       </div>
 
       <div className="px-5 pt-6 text-center">
-        <button className="press h-11 px-4 text-text-2" onClick={() => act({ type: "skip" }, "skip")}>今天不练了</button>
+        <button className="press h-11 px-4 text-text-2" onClick={() => act({ type: "skip" }, "skip")}>{L.skipToday}</button>
       </div>
 
       {confirmEnd && (
         <div className="fixed inset-0 z-50 flex items-end bg-black/30" onClick={() => setConfirmEnd(false)}>
-          <div className="rise safe-bottom mx-auto w-full max-w-[480px] rounded-t-[28px] bg-bg px-5 pt-6" onClick={(ev) => ev.stopPropagation()}>
-            <p className="text-title font-bold">还有 {sets.length - doneSets.length} 组没打勾</p>
-            <p className="mt-1 text-text-2">没打勾的组不算进记录。下次会按做完的组来定重量。</p>
+          <div className="rise safe-bottom mx-auto w-full max-w-[480px] rounded-t-xl bg-bg px-5 pt-6" onClick={(ev) => ev.stopPropagation()}>
+            <p className="text-title font-semibold">{L.unticked(sets.length - doneSets.length)}</p>
+            <p className="mt-1 text-text-2">{L.untickedNote}</p>
             <div className="mt-5 flex flex-col gap-2 pb-2">
-              <Button variant="primary" size="md" onClick={() => { setConfirmEnd(false); act({ type: "finish" }, "finish"); }}>就练到这里</Button>
-              <Button variant="ghost" size="md" onClick={() => setConfirmEnd(false)}>接着练</Button>
+              <Button variant="primary" size="md" onClick={() => { setConfirmEnd(false); act({ type: "finish" }, "finish"); }}>{L.stopHere}</Button>
+              <Button variant="ghost" size="md" onClick={() => setConfirmEnd(false)}>{L.keepGoing}</Button>
             </div>
           </div>
         </div>
@@ -247,15 +249,15 @@ function SessionInner() {
 
       {restLeft > 0 && (
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] px-3">
-          <div className="rise rounded-[24px] bg-sky p-3 text-white" style={{ boxShadow: "0 5px 0 var(--sky-shade), var(--float-shadow)" }}>
+          <div className="rise rounded-xl bg-ink p-3 text-white shadow-float">
             <div className="flex items-center gap-2">
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: -15 })}>−15</button>
               <div className="flex-1 text-center">
-                <p className="text-caption opacity-70">休息</p>
-                <p className="num text-title font-black leading-7">{mmss(restLeft)}</p>
+                <p className="text-caption text-white/80">{L.rest}</p>
+                <p className="num text-title font-semibold leading-7">{mmss(restLeft)}</p>
               </div>
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: 15 })}>+15</button>
-              <button className="press h-11 rounded-xl bg-white px-4 text-[15px] font-extrabold text-sky" onClick={() => act({ type: "rest", skip: true })}>跳过</button>
+              <button className="press h-11 rounded-lg bg-white px-4 text-[15px] font-semibold text-ink" onClick={() => act({ type: "rest", skip: true })}>{L.skip}</button>
             </div>
             <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/15">
               <div className="h-full rounded-full bg-white transition-[width] duration-300 ease-linear" style={{ width: `${Math.min(100, (restLeft / Math.max(restLeft, w.restTotal ?? restLeft)) * 100)}%` }} />
@@ -268,12 +270,13 @@ function SessionInner() {
 }
 
 function Stats({ elapsed, volume, done, total }: { elapsed: number; volume: number; done: number; total: number }) {
+  const L = useT(W);
   return (
     <dl className="mt-4 grid grid-cols-3 gap-3">
-      {[["用时", mmss(elapsed)], ["总重量", `${fmt(volume)} kg`], ["组数", `${done}/${total}`]].map(([k, v]) => (
+      {[[L.time, mmss(elapsed)], [L.volume, `${fmt(volume)} kg`], [L.sets, `${done}/${total}`]].map(([k, v]) => (
         <div key={k} className="tile px-3 py-2">
-          <dt className="text-caption font-bold text-text-2">{k}</dt>
-          <dd className="num font-black">{v}</dd>
+          <dt className="text-caption text-text-2">{k}</dt>
+          <dd className="num font-semibold">{v}</dd>
         </div>
       ))}
     </dl>
@@ -287,23 +290,24 @@ function Exercise(p: {
   onAdd: () => void; onRemove: (si: number) => void;
 }) {
   const { e, ei } = p;
+  const L = useT(W);
   const timed = e.exerciseId === "plank" || e.exerciseId === "walk";
   const noWeight = timed || e.kind === "bodyweight";
-  const unit = e.exerciseId === "walk" ? "分钟" : e.exerciseId === "plank" ? "秒" : "次";
+  const unit = e.exerciseId === "walk" ? L.unit.min : e.exerciseId === "plank" ? L.unit.sec : L.unit.reps;
   const cols = noWeight ? "grid-cols-[2.25rem_1fr_4rem_2.75rem]" : "grid-cols-[2.25rem_1fr_4.25rem_3.5rem_2.75rem]";
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   return (
     <section className="px-5 py-5">
-      <h2 className="text-[18px] font-black leading-6">{e.name}</h2>
+      <h2 className="text-[18px] font-semibold leading-6">{e.name}</h2>
       <p className="text-caption text-text-2">{e.hint}</p>
       <p className="mt-0.5 flex items-center gap-1 text-caption text-text-2">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></svg>
-        组间休息 {e.restSec >= 60 ? `${Math.floor(e.restSec / 60)} 分${e.restSec % 60 ? ` ${e.restSec % 60} 秒` : ""}` : `${e.restSec} 秒`}，目标 {e.repRange[0]}–{e.repRange[1]} {unit}
+        {L.restBetween(e.restSec)}{L.target(e.repRange[0], e.repRange[1], unit)}
       </p>
 
       <div className={`mt-3 grid ${cols} items-center gap-x-2 px-1 text-caption text-text-2`}>
-        <span className="text-center">组</span><span>上次</span>{!noWeight && <span className="text-center">KG</span>}<span className="text-center">{unit}</span><span className="text-center">✓</span>
+        <span className="text-center">{L.set}</span><span>{L.previous}</span>{!noWeight && <span className="text-center">KG</span>}<span className="text-center">{unit}</span><span className="text-center">✓</span>
       </div>
       <ul className="mt-1 space-y-1">
         {e.sets.map((s, si) => {
@@ -314,44 +318,49 @@ function Exercise(p: {
             <li key={si} className={`grid ${cols} items-center gap-x-2 rounded-xl px-1 py-1 transition-colors duration-200 ${s.done ? "bg-success-soft" : ""}`}>
               <span
                 className="num select-none text-center font-medium"
-                title="长按删掉这一组"
-                onPointerDown={() => { hold.current = setTimeout(() => { if (confirm(`删掉第 ${si + 1} 组？`)) p.onRemove(si); }, 600); }}
+                title={L.holdToDelete}
+                onPointerDown={() => { hold.current = setTimeout(() => { if (confirm(L.deleteSet(si + 1))) p.onRemove(si); }, 600); }}
                 onPointerUp={() => hold.current && clearTimeout(hold.current)}
                 onPointerLeave={() => hold.current && clearTimeout(hold.current)}
               >{si + 1}</span>
-              <button className="num truncate text-left text-caption text-text-2" disabled={!prev || s.done} onClick={() => prev && p.onPrevious(ei, si, prev)} aria-label="用上次的数字">
+              <button className="num truncate text-left text-caption text-text-2" disabled={!prev || s.done} onClick={() => prev && p.onPrevious(ei, si, prev)} aria-label={L.usePrevious}>
                 {prev ? (noWeight ? `${prev.reps} ${unit}` : `${kgText(prev.kg)} × ${prev.reps}`) : "—"}
               </button>
               {!noWeight && (
-                <input aria-label={`第 ${si + 1} 组重量`} inputMode="decimal" className={cell} value={d.kg} disabled={s.done}
+                <input aria-label={L.setWeight(si + 1)} inputMode="decimal" className={cell} value={d.kg} disabled={s.done}
                   onFocus={(ev) => ev.target.select()}
                   onChange={(ev) => p.setDraft((x) => ({ ...x, [key(ei, si)]: { ...d, kg: ev.target.value.replace(",", ".") } }))}
                   onBlur={() => p.onCommit(ei, si, "kg")} />
               )}
-              <input aria-label={`第 ${si + 1} 组${unit}`} inputMode="numeric" className={cell} value={d.reps} disabled={s.done}
+              <input aria-label={L.setReps(si + 1, unit)} inputMode="numeric" className={cell} value={d.reps} disabled={s.done}
                 onFocus={(ev) => ev.target.select()}
                 onChange={(ev) => p.setDraft((x) => ({ ...x, [key(ei, si)]: { ...d, reps: ev.target.value } }))}
                 onBlur={() => p.onCommit(ei, si, "reps")} />
-              <button aria-label={s.done ? `取消第 ${si + 1} 组` : `第 ${si + 1} 组做完了`} aria-pressed={s.done} onClick={() => p.onToggle(ei, si)}
-                className={`chunky mx-auto flex h-9 w-9 items-center justify-center rounded-xl ${s.done ? "bg-success text-white" : "border-2 border-line bg-surface text-control"}`}
-                style={{ ["--shade" as string]: s.done ? "var(--primary-shade)" : "var(--line)", ["--edge" as string]: "3px" }}>
-                <span className={s.done ? "pop" : ""}><Check /></span>
+              <button aria-label={s.done ? L.untick(si + 1) : L.setDone(si + 1)} aria-pressed={s.done} onClick={() => p.onToggle(ei, si)}
+                className={`press mx-auto flex h-9 w-9 items-center justify-center rounded-lg ${s.done ? "bg-success text-bg" : "border border-control bg-surface text-text-2"}`}>
+                <Check />
               </button>
             </li>
           );
         })}
       </ul>
-      <button onClick={p.onAdd} disabled={p.busy === `add${ei}`} className="chunky mt-3 flex h-10 w-full items-center justify-center gap-1 rounded-xl border-2 border-line bg-surface text-[15px] font-extrabold text-sky" style={{ ["--shade" as string]: "var(--line)", ["--edge" as string]: "3px" }}>
-        {p.busy === `add${ei}` ? <Spinner /> : "+ 加一组"}
+      <button onClick={p.onAdd} disabled={p.busy === `add${ei}`} className={`press mt-3 flex h-11 w-full items-center justify-center gap-1 rounded-lg text-[15px] font-semibold ${BTN.secondary}`}>
+        {p.busy === `add${ei}` ? <Spinner /> : L.addSet}
       </button>
     </section>
   );
 }
 
-export function Session() {
+/** The workout page, from data when given (it still fetches the latest). */
+export function WorkoutSession({ id, initial }: { id: string; initial?: SessionView | null }) {
   return (
     <ToastProvider>
-      <div className="mx-auto max-w-[480px]"><SessionInner /></div>
+      <div className="mx-auto max-w-[480px]"><SessionInner id={id} initial={initial} /></div>
     </ToastProvider>
   );
+}
+
+export function Session() {
+  const { id } = useParams<{ id: string }>();
+  return <WorkoutSession id={id} />;
 }

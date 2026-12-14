@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api, shrinkImage } from "@/lib/client";
 import { Spinner } from "../ui";
+import { chat } from "@/lib/i18n/ui/chat";
+import { useT } from "../I18n";
 
 type SR = {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -19,6 +21,7 @@ export type Outgoing = { text: string; photo?: Blob | null; source: "text" | "vo
 
 /** Idle / typing (mic becomes send) / recording (red dot, timer, live text, ✕ / ✓). */
 export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; disabled?: boolean }) {
+  const s = useT(chat);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [rec, setRec] = useState<{ started: number; live: string; mode: "sr" | "media" } | null>(null);
@@ -64,7 +67,7 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
     const SRC = getSR();
     if (SRC) {
       const sr = new SRC();
-      sr.lang = "zh-CN"; sr.interimResults = true; sr.continuous = true;
+      sr.lang = s.speechLang; sr.interimResults = true; sr.continuous = true;
       finalRef.current = "";
       sr.onresult = (e) => {
         let interim = "";
@@ -74,7 +77,7 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
         }
         setRec((x) => (x ? { ...x, live: finalRef.current + interim } : x));
       };
-      sr.onerror = (e) => { if (e.error !== "aborted" && e.error !== "no-speech") { setError("语音没听清，打字也行。"); } };
+      sr.onerror = (e) => { if (e.error !== "aborted" && e.error !== "no-speech") { setError(s.voiceMissed); } };
       sr.onend = () => {};
       try { sr.start(); srRef.current = sr; setRec({ started: Date.now(), live: "", mode: "sr" }); setNow(Date.now()); return; } catch { /* fall back */ }
     }
@@ -95,7 +98,7 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
           form.append("audio", new Blob(chunks, { type: mr.mimeType || "audio/webm" }), "voice");
           const r = await api<{ text: string }>("/api/transcribe", { form });
           if (r.text) onSend({ text: r.text, source: "voice" });
-          else setError("没听清，再说一次？");
+          else setError(s.sayAgain);
         } catch (e) {
           setError((e as Error).message);
         } finally {
@@ -106,7 +109,7 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
       setRec({ started: Date.now(), live: "", mode: "media" });
       setNow(Date.now());
     } catch {
-      setError("没有麦克风权限。可以在 iPhone 设置里打开，或者直接打字。");
+      setError(s.noMic);
     }
   }
 
@@ -133,40 +136,40 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
       {photo && (
         <div className="relative mb-2 ml-1 inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.url} alt="要发的照片" className="h-20 w-20 rounded-2xl object-cover" />
-          <button aria-label="不发这张" onClick={() => { URL.revokeObjectURL(photo.url); setPhoto(null); }} className="press absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[13px] text-on-primary">✕</button>
+          <img src={photo.url} alt={s.photoToSend} className="h-20 w-20 rounded-lg object-cover" />
+          <button aria-label={s.dropPhoto} onClick={() => { URL.revokeObjectURL(photo.url); setPhoto(null); }} className="press absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[13px] text-white">✕</button>
         </div>
       )}
       {rec ? (
-        <div className="flex min-h-14 items-center gap-3 rounded-[28px] bg-surface-2 px-3 py-2">
-          <button aria-label="取消" onClick={() => stopVoice(false)} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2">✕</button>
+        <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
+          <button aria-label={s.cancel} onClick={() => stopVoice(false)} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2">✕</button>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-caption text-text-2"><span className="dot h-2 w-2 rounded-full bg-danger" />在听… <span className="num">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span></p>
-            <p className="truncate">{rec.live || (rec.mode === "media" ? "说完点 ✓" : " ")}</p>
+            <p className="flex items-center gap-2 text-caption text-text-2"><span className="dot h-2 w-2 rounded-full bg-danger" />{s.listening} <span className="num">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span></p>
+            <p className="truncate">{rec.live || (rec.mode === "media" ? s.tapWhenDone : " ")}</p>
           </div>
-          <button aria-label="说完了" onClick={() => stopVoice(true)} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">✓</button>
+          <button aria-label={s.done} onClick={() => stopVoice(true)} className="btn-primary press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">✓</button>
         </div>
       ) : (
-        <div className="flex items-end gap-2 rounded-[28px] border border-control/60 bg-surface px-2 py-1.5">
-          <button aria-label="拍照记一餐" onClick={() => fileRef.current?.click()} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text">
+        <div className="flex items-end gap-2 rounded-2xl border border-control bg-surface px-2 py-1.5">
+          <button aria-label={s.photoLog} onClick={() => fileRef.current?.click()} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" /><circle cx="12" cy="12.5" r="3.5" /></svg>
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
           <textarea
             ref={taRef} rows={1} value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
-            placeholder={photo ? "补一句（可以不写）" : "吃了什么、想做什么，说一句"}
+            placeholder={photo ? s.placeholderPhoto : s.placeholder}
             className="max-h-[120px] min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[16px] leading-6 outline-none placeholder:text-text-2"
-            aria-label="消息"
+            aria-label={s.message}
           />
           {transcribing ? (
             <span className="flex h-11 w-11 items-center justify-center text-text-2"><Spinner /></span>
           ) : hasContent ? (
-            <button aria-label="发送" onClick={send} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+            <button aria-label={s.send} onClick={send} disabled={disabled} className="btn-primary press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
           ) : (
-            <button aria-label="说话" onClick={startVoice} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text">
+            <button aria-label={s.speak} onClick={startVoice} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
             </button>
           )}

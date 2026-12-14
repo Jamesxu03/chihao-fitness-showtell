@@ -39,20 +39,19 @@ export default function LoginPage() {
       <div className="mt-6 flex gap-3">
         {users?.map((u) => (
           <button key={u.id} onClick={() => { setPick(u); setErr(""); }} aria-pressed={pick?.id === u.id}
-            style={{ ["--shade" as string]: pick?.id === u.id ? `var(--${u.color}-shade)` : "var(--line)" }}
-            className={`chunky flex flex-1 flex-col items-center gap-2 rounded-[24px] border-2 p-5 ${pick?.id === u.id ? (u.color === "him" ? "border-him bg-him-soft" : "border-her bg-her-soft") : "border-line bg-surface"}`}>
+            className={`press flex flex-1 flex-col items-center gap-2 rounded-xl border p-5 ${pick?.id === u.id ? (u.color === "him" ? "border-him bg-him-soft" : "border-her bg-her-soft") : "border-line bg-surface"}`}>
             <Avatar initial={u.initial} color={u.color} size={56} />
             <span className="font-black">{u.name}</span>
           </button>
         ))}
-        {!users && !err && <div className="skeleton h-32 flex-1 rounded-[28px]" />}
+        {!users && !err && <div className="skeleton h-32 flex-1 rounded-xl" />}
       </div>
       {pick && (
         <form onSubmit={submit} className="mt-6 space-y-3">
           <label className="block">
             <span className="text-caption font-bold text-text-2">{pick.name} 的密码</span>
             <input type="password" autoFocus autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)}
-              className={`mt-1 h-12 w-full rounded-2xl border-2 bg-surface-2 px-4 text-[16px] font-bold outline-none focus:border-sky focus:bg-surface ${err ? "wiggle border-danger" : "border-line"}`} />
+              className={`mt-1 h-12 w-full rounded-lg border bg-surface px-4 text-[16px] outline-none focus:border-primary focus:ring-1 focus:ring-primary ${err ? "wiggle border-danger" : "border-control"}`} />
           </label>
           {err && <p className="text-caption text-danger" role="alert">{err}</p>}
           <Button variant="primary" size="md" className="w-full" loading={busy} disabled={!pw}>进去</Button>

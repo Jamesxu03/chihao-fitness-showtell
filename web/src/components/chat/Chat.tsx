@@ -6,28 +6,40 @@ import { Chip, useToast } from "../ui";
 import { InputBar, type Outgoing } from "./InputBar";
 import { useStreakCelebration } from "../streak/Celebrate";
 import { Flame } from "../streak/Flame";
+import { t, type Lang } from "@/lib/i18n";
+import { chat } from "@/lib/i18n/ui/chat";
+import { common } from "@/lib/i18n/ui/common";
+import { useLang } from "../I18n";
 
-type Local = ChatMessage & { status?: "sending" | "failed"; outgoing?: Outgoing; localPhoto?: string };
+export type LocalMessage = ChatMessage & { status?: "sending" | "failed"; outgoing?: Outgoing; localPhoto?: string };
+type Local = LocalMessage;
 
-const DEFAULT_CHIPS = ["今晚吃什么", "牛小排", "出个 3 天的计划", "购物清单", "开始练", "这周怎么样"];
+/** The quick replies with the dinner question first. */
+export function defaultChips(lang: Lang): string[] {
+  const c = t(chat, lang).chips;
+  return [c.dinner, ...c.rest];
+}
 
-/** The first chip follows the clock: 早饭 / 午饭 / 今晚吃什么. */
-function quickChips(): string[] {
-  const m = new Date().getHours() * 60 + new Date().getMinutes();
-  const meal = m < 10 * 60 + 30 ? "早饭吃什么" : m < 14 * 60 + 30 ? "午饭吃什么" : "今晚吃什么";
-  return [meal, ...DEFAULT_CHIPS.slice(1)];
+/** The first chip follows the clock: breakfast / lunch / dinner tonight. */
+export function quickChips(lang: Lang, now = new Date()): string[] {
+  const c = t(chat, lang).chips;
+  const m = now.getHours() * 60 + now.getMinutes();
+  return [m < 10 * 60 + 30 ? c.breakfast : m < 14 * 60 + 30 ? c.lunch : c.dinner, ...c.rest];
 }
 
 export function Chat() {
+  const lang = useLang();
+  const s = t(chat, lang);
   const [msgs, setMsgs] = useState<Local[] | null>(null);
   const [thinking, setThinking] = useState(false);
   const [loadError, setLoadError] = useState(false);
   // Server and phone clocks can differ: start with the dinner chip, switch after mount.
-  const [chips, setChips] = useState(DEFAULT_CHIPS);
+  const [clock, setClock] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setChips(quickChips()), 0);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setClock(true), 0);
+    return () => clearTimeout(id);
   }, []);
+  const chips = clock ? quickChips(lang) : defaultChips(lang);
   const endRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
   const stick = useRef(true);
@@ -50,7 +62,7 @@ export function Chat() {
     }
   }, []);
 
-  // Links from 今日 open chat with a message ready to go (/?say=今晚吃什么).
+  // Links from Today open chat with a message ready to go (/?say=...).
   const sentSay = useRef(false);
   useEffect(() => {
     if (msgs === null || sentSay.current) return;
@@ -68,8 +80,8 @@ export function Chat() {
     // Reminders land in chat; check again when the app comes back to the front.
     const onVis = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onVis);
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 5 * 60_000);
-    return () => { clearTimeout(first); document.removeEventListener("visibilitychange", onVis); clearInterval(t); };
+    const every = setInterval(() => document.visibilityState === "visible" && load(), 5 * 60_000);
+    return () => { clearTimeout(first); document.removeEventListener("visibilitychange", onVis); clearInterval(every); };
   }, [load]);
 
   useLayoutEffect(() => {
@@ -125,8 +137,8 @@ export function Chat() {
       if (logged) celebrate.check();
       if (logged) {
         toast({
-          text: "✓ 已记下",
-          action: { label: "撤销", run: async () => { const x = await runAction(logged.id, { type: "food.undo" }); setCard(logged.id)(x.card); } },
+          text: t(common, lang).logged,
+          action: { label: t(common, lang).undo, run: async () => { const x = await runAction(logged.id, { type: "food.undo" }); setCard(logged.id)(x.card); } },
         });
       }
     } catch {
@@ -140,22 +152,16 @@ export function Chat() {
     <>
       <main className="flex-1 px-5 pb-4">
         {msgs === null && !loadError && (
-          <div className="space-y-6 pt-6"><div className="skeleton h-5 w-2/3" /><div className="skeleton ml-auto h-10 w-1/2 rounded-3xl" /><div className="skeleton h-32 w-full rounded-[28px]" /></div>
+          <div className="space-y-6 pt-6"><div className="skeleton h-5 w-2/3" /><div className="skeleton ml-auto h-10 w-1/2 rounded-2xl" /><div className="skeleton h-32 w-full rounded-xl" /></div>
         )}
         {loadError && msgs === null && (
-          <div className="pt-16 text-center text-text-2">连不上服务器。<button className="underline" onClick={load}>再试一次</button></div>
+          <div className="pt-16 text-center text-text-2">{t(common, lang).noServer}<button className="underline" onClick={load}>{t(common, lang).tryAgain}</button></div>
         )}
-        {msgs && msgs.length === 0 && (
-          <div className="stagger pt-10">
-            <div style={{ ["--i" as string]: 0 }}><Flame size={56} state="unlit" /></div>
-            <p className="mt-3 text-[24px] font-black leading-8" style={{ ["--i" as string]: 1 }}>吃了什么，拍一张就行。</p>
-            <p className="mt-2 font-bold text-text-2" style={{ ["--i" as string]: 2 }}>记下第一顿，点亮今天的火苗。也可以问「今晚吃什么」，我按你们两个人的目标分好份量，只用 Waitrose 买得到的东西。</p>
-          </div>
-        )}
+        {msgs && msgs.length === 0 && <ChatEmpty />}
         <div className="space-y-6 pt-4">
           {msgs?.map((m) => <MessageItem key={m.id} m={m} setCard={setCard(m.id)} addMsgs={addMsgs} onRetry={() => m.outgoing && send(m.outgoing, m.id)} />)}
           {thinking && (
-            <div className="flex h-6 items-center gap-1.5 text-text-2" aria-label="在想">
+            <div className="flex h-6 items-center gap-1.5 text-text-2" aria-label={s.thinking}>
               <span className="dot h-2 w-2 rounded-full bg-current" /><span className="dot h-2 w-2 rounded-full bg-current [animation-delay:.2s]" /><span className="dot h-2 w-2 rounded-full bg-current [animation-delay:.4s]" />
             </div>
           )}
@@ -163,9 +169,7 @@ export function Chat() {
         <div ref={endRef} />
       </main>
       <div className="sticky bottom-0 z-20 bg-bg">
-        <div className="flex gap-2 overflow-x-auto px-5 pt-2 [scrollbar-width:none]">
-          {chips.map((q) => <Chip key={q} onClick={() => send({ text: q, source: "text" })} disabled={thinking}>{q}</Chip>)}
-        </div>
+        <ChipsRow chips={chips} onPick={(q) => send({ text: q, source: "text" })} disabled={thinking} />
         <InputBar onSend={(o) => send(o)} disabled={thinking} />
       </div>
       {celebrate.overlay}
@@ -173,19 +177,44 @@ export function Chat() {
   );
 }
 
-function MessageItem({ m, setCard, addMsgs, onRetry }: { m: Local; setCard: (c: Card) => void; addMsgs: (a: ChatMessage[]) => void; onRetry: () => void }) {
+/** No messages yet: the unlit flame and what to do first. */
+export function ChatEmpty() {
+  const s = t(chat, useLang());
+  return (
+    <div className="pt-10">
+      <Flame size={40} state="unlit" />
+      <p className="mt-3 text-title font-semibold">{s.emptyTitle}</p>
+      <p className="mt-2 text-text-2">{s.emptyBody}</p>
+    </div>
+  );
+}
+
+/** The quick replies above the input bar. */
+export function ChipsRow({ chips, onPick = () => {}, disabled }: { chips: string[]; onPick?: (q: string) => void; disabled?: boolean }) {
+  return (
+    <div className="flex gap-2 overflow-x-auto px-5 pt-2 [scrollbar-width:none]">
+      {chips.map((q) => <Chip key={q} onClick={() => onPick(q)} disabled={disabled}>{q}</Chip>)}
+    </div>
+  );
+}
+
+const noop = () => {};
+
+/** One message: a user bubble (with photo, sending, failed) or the assistant's text and card. */
+export function MessageItem({ m, setCard = noop, addMsgs = noop, onRetry = noop }: { m: LocalMessage; setCard?: (c: Card) => void; addMsgs?: (a: ChatMessage[]) => void; onRetry?: () => void }) {
+  const s = t(chat, useLang());
   if (m.role === "user") {
     const photo = m.localPhoto ?? (m.photo ? `/api/photo/${m.photo}` : null);
     return (
       <div className="fadein flex flex-col items-end gap-1">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="我拍的照片" className="max-h-64 max-w-[70%] rounded-3xl object-cover" />
+          <img src={photo} alt={s.myPhoto} className="max-h-64 max-w-[70%] rounded-2xl object-cover" />
         )}
-        {m.text && <div className="max-w-[80%] whitespace-pre-wrap rounded-3xl bg-bubble px-4 py-2.5 text-on-bubble">{m.text}</div>}
-        {m.status === "sending" && <span className="text-caption text-text-2">发送中…</span>}
+        {m.text && <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2.5 text-text">{m.text}</div>}
+        {m.status === "sending" && <span className="text-caption text-text-2">{s.sending}</span>}
         {m.status === "failed" && (
-          <button onClick={onRetry} className="press text-caption text-danger">没发出去，点一下重试</button>
+          <button onClick={onRetry} className="press text-caption text-danger">{s.notSent}</button>
         )}
       </div>
     );

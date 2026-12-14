@@ -20,6 +20,20 @@ Checks:
 npx vitest run && npx eslint src && npx next build
 ```
 
+## Demo mode
+
+The public demo for the Product Design Show & Tell runs the same app with `DEMO_MODE=1`.
+
+```bash
+DEMO_MODE=1 PGLITE_DIR=./data/demo npm run dev   # its own database, never the real one
+```
+
+1. Open http://localhost:3000/demo. There is no login: it seeds two made-up people (`src/lib/demo/seed.ts`) and signs you in as the first.
+2. The grey bar at the top says the data is made up. It has "View as" to switch between the two people, and "Reset demo" to restore the starting data for everyone.
+3. The demo also resets itself on the first visit of each new day, and whenever `/api/cron/tick` runs. In demo mode the tick sends no reminders.
+4. **Safety.** Reset refuses to run if the database has any person who is not a demo person. Still, give the demo its own database.
+5. **Model limit.** Each visitor gets `DEMO_AI_PER_HOUR` model calls per hour (default 10; one address gets 3 times that), and the whole demo gets `DEMO_AI_PER_DAY` (default 300). Past the limit, or with no `GEMINI_API_KEY`, the fixed rules answer. The bar and the chat both say so.
+
 ## Put it online (Vercel + Supabase)
 
 1. **Database.** Create a Supabase project. Copy its "Transaction pooler" connection string into `DATABASE_URL`. The local PGlite store does not persist on Vercel. Tables are created from `drizzle/` on first start.

@@ -29,10 +29,10 @@ describe("intent routing", () => {
   });
   it("photos are always food logs", () => expect(route("", true).intent).toBe("log_food"));
   it("logs for the partner when asked", () => {
-    expect(forPartner("给Y记 一个苹果", "Y", "Yue")).toBe(true);
-    expect(forPartner("帮她记一下", "Y", null)).toBe(true);
-    expect(forPartner("Y 吃了牛肉面", "Y", null)).toBe(true);
-    expect(forPartner("一个苹果", "Y", null)).toBe(false);
+    expect(forPartner("给B记 一个苹果", "B", "Sam")).toBe(true);
+    expect(forPartner("帮她记一下", "B", null)).toBe(true);
+    expect(forPartner("B 吃了牛肉面", "B", null)).toBe(true);
+    expect(forPartner("一个苹果", "B", null)).toBe(false);
   });
   it("finds the meal", () => {
     expect(mealIn("昨晚 晚饭 牛肉面")).toBe("dinner");
@@ -78,6 +78,10 @@ describe("reminders", () => {
   });
   it("weekly summary on Monday", () => {
     expect(keys({ day: "2026-12-07", minutes: 9 * 60 + 10 })).toContain("week:2026-12-07");
+  });
+  it("runs the target rule weekly, on Monday only", () => {
+    expect(keys({ day: "2026-12-07", minutes: 9 * 60 + 10 })).toContain("targets:2026-12-07");
+    expect(keys({ minutes: 9 * 60 + 10 }).some((k) => k.startsWith("targets"))).toBe(false);
   });
   it("nudges once at 21:00 when the flame is not lit yet", () => {
     const at9 = { minutes: 21 * 60 + 10, mealsLogged: new Set<string>(), logsToday: 0 };

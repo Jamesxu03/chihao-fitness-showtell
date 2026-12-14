@@ -6,6 +6,8 @@
 import type { LoggedItem, ShoppingItem, WorkoutExercise } from "../db/schema";
 import type { Equipment, Slot, Tag } from "../recipes/data";
 import type { MealShare } from "./share";
+import type { MealKey } from "../i18n/words";
+import type { Est, Est2 } from "../sources";
 
 export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
 
@@ -15,7 +17,9 @@ export type FoodLogCard = {
   person: PersonRef;
   partner: PersonRef | null;
   title: string;
+  /** Localised label ("Lunch" / "午饭"); `mealKey` is the language-neutral key. Older cards lack it. */
   meal: string;
+  mealKey?: MealKey;
   items: LoggedItem[];
   kcal: number;
   protein: number;
@@ -39,7 +43,7 @@ export type RecipeOption = {
   minutes: number;
   equipment: Equipment;
   tags: Tag[];
-  /** e.g. "J 加一块三文鱼" — only when the recipe allows it. */
+  /** e.g. "A 加一块三文鱼" (a solo extra for one person) — only when the recipe allows it. */
   extra?: string;
 };
 
@@ -70,6 +74,8 @@ export type PortionCard = {
   salmon: { userId: number; initial: string; on: boolean } | null;
   status: "planned" | "cooking" | "logged";
   cookedId: number | null;
+  /** The food logs this card wrote for each person, so undo can take them back out. */
+  logIds?: number[];
   /** What each plate holds, so "吃完了，记下来" logs exactly this. */
   plateItems: { userId: number; items: { food: string; grams: number }[] }[];
   tonight: boolean;
@@ -124,6 +130,8 @@ export type SummaryCard = {
     rate: number | null;
     weeksToGoal: number | null;
     line: string;
+    /** Sources and rough ranges of the averages. Older cards lack it. */
+    avgEst?: Est2 | null;
   }[];
   next: string;
 };
@@ -136,7 +144,10 @@ export type StatusCard = {
   remaining: number;
   protein: number;
   proteinTarget: number;
-  meals: { meal: string; title: string; kcal: number }[];
+  /** Sources and rough ranges (older cards lack them). */
+  est?: { eaten: Est2; left: { kcal: Est; protein: Est } };
+  /** `meal` is the localised label, `key` the language-neutral one (older cards lack it). */
+  meals: { meal: string; key?: MealKey; title: string; kcal: number; logId?: number; est?: Est2 }[];
 };
 
 export type WorkoutCard = {
@@ -159,9 +170,23 @@ export type ConnectCard = {
   text: string;
 };
 
+/** A proposed change, as the screen shows it: what, why, and before → after, in the reader's language. */
+export type ProposalView = {
+  id: number; kind: "plan" | "targets" | "shopping"; actor: string;
+  /** "Proposed by a fixed rule" / "Proposed by Alex". */
+  by: string;
+  status: "open" | "applied" | "dismissed" | "undone" | string;
+  /** The event that applied it, for Undo. */
+  eventId: number | null;
+  title: string; why: string; rows: { label: string; before: string; after: string }[];
+};
+
+/** A change that waits for a yes (the week's plan, targets, the shopping list). */
+export type ProposalCard = { type: "proposal"; proposalId: number; lang: "en" | "zh"; view: ProposalView };
+
 export type Card =
   | FoodLogCard | RecipeOptionsCard | PortionCard | PlanCard | ShoppingCard
-  | WeightCard | SummaryCard | StatusCard | WorkoutCard | ConnectCard;
+  | WeightCard | SummaryCard | StatusCard | WorkoutCard | ConnectCard | ProposalCard;
 
 export type ChatMessage = {
   id: number;

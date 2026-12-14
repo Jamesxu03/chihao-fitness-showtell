@@ -1,5 +1,7 @@
 "use client";
 import type { Card, ChatMessage } from "./agent/cards";
+import { t } from "./i18n";
+import { common } from "./i18n/ui/common";
 
 export type { Card, ChatMessage };
 
@@ -23,9 +25,12 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
     throw new ApiError(401, "not signed in");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "出错了");
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? t(common, pageLang()).error);
   return data as T;
 }
+
+/** The page's language, as LangProvider set it on <html lang>. */
+const pageLang = () => (typeof document !== "undefined" && document.documentElement.lang.startsWith("zh") ? "zh" : "en");
 
 export async function runAction(messageId: number, action: Record<string, unknown> & { type: string }) {
   return api<{ card: Card; added: ChatMessage[] }>("/api/actions", { body: { messageId, action } });

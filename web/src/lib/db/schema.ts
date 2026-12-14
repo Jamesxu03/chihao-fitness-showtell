@@ -36,6 +36,8 @@ export type UserSettings = {
   /** Failed sign-ins in the current 15-minute window, and when that window began (ISO). */
   loginTries?: number;
   loginWindow?: string;
+  /** Set only on the made-up people of the public demo (DEMO_MODE). Reset refuses to touch anyone else. */
+  demo?: { seededDay: string };
 };
 
 export const sessions = pgTable("sessions", {
@@ -67,6 +69,12 @@ export type LoggedItem = {
   fat: number;
   /** "db" = matched in our food table; "generic" = category fallback, rough. */
   basis: "db" | "generic";
+  /**
+   * Where this item's numbers came from, when it differs from the log's own source:
+   * "label" for a packaged product read off its label, "typed" after a person corrected it.
+   * See src/lib/sources.ts and DESIGN.md (sources and rough ranges).
+   */
+  source?: "label" | "typed";
 };
 
 export const foodLogs = pgTable("food_logs", {
@@ -81,7 +89,11 @@ export const foodLogs = pgTable("food_logs", {
   protein: real("protein").notNull(),
   carbs: real("carbs").notNull(),
   fat: real("fat").notNull(),
-  source: text("source").notNull(), // photo | text | voice | recipe
+  source: text("source").notNull(), // photo | text | voice | recipe | label
+  /** Which path recognised the items: "rule" (fixed rules, the recipe split) or "model" (Gemini). Older logs lack it. */
+  handledBy: text("handled_by"),
+  /** What the person said or typed, as given, for the Why panel. */
+  said: text("said"),
   photoPath: text("photo_path"),
   recipeId: text("recipe_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -231,6 +243,64 @@ export const favourites = pgTable("favourites", {
   recipeId: text("recipe_id").primaryKey(),
   addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One row per model call in demo mode, for the per-visitor and daily limits. Survives a demo reset. */
+export const aiCalls = pgTable("ai_calls", {
+  id: serial("id").primaryKey(),
+  /** sha256 of the session token ("anon" without one). */
+  visitor: text("visitor").notNull(),
+  /** Client address from the proxy headers, when there is one. */
+  ip: text("ip"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("ai_calls_visitor_idx").on(t.visitor, t.createdAt),
+  index("ai_calls_ip_idx").on(t.ip, t.createdAt),
+  index("ai_calls_created_idx").on(t.createdAt),
+]);
+
+/**
+ * The activity log: one row per action, by a person, a fixed rule or the model.
+ * `before` and `after` hold what changed, language-neutral; the log page writes the sentence.
+ * A reversible row can be undone from the log; undoing writes its own row (`undoOf`).
+ */
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  /** "person:<id>", "rule" or "model". */
+  actor: text("actor").notNull(),
+  /** e.g. "food.log", "portion.cook", "food.correct", "proposal.apply". */
+  action: text("action").notNull(),
+  objectType: text("object_type").notNull(), // meal | dinner | plan | targets | shopping | recipe | workout | proposal
+  objectId: text("object_id").notNull(),
+  before: jsonb("before").$type<Record<string, unknown> | null>(),
+  after: jsonb("after").$type<Record<string, unknown> | null>(),
+  reversible: boolean("reversible").notNull().default(false),
+  /** Set when this row's change was taken back (from the log or from its card). */
+  undoneAt: timestamp("undone_at", { withTimezone: true }),
+  /** On an undo row: the row it undid. */
+  undoOf: integer("undo_of"),
+}, (t) => [index("events_at_idx").on(t.at), index("events_object_idx").on(t.objectType, t.objectId)]);
+
+/**
+ * Changes that affect both people or several days wait for a yes: the week's plan,
+ * a person's targets, the shopping list. Nothing changes until "Apply".
+ */
+export const proposals = pgTable("proposals", {
+  id: serial("id").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Who proposed it: "rule", "model" or "person:<id>". */
+  actor: text("actor").notNull(),
+  kind: text("kind").notNull(), // plan | targets | shopping
+  /** Whose targets, for kind "targets". */
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+  before: jsonb("before").$type<Record<string, unknown>>().notNull(),
+  after: jsonb("after").$type<Record<string, unknown>>().notNull(),
+  status: text("status").notNull().default("open"), // open | applied | dismissed | undone
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  decidedBy: text("decided_by"),
+  /** The event that applied it, so undo can find it. */
+  eventId: integer("event_id"),
+}, (t) => [index("proposals_status_idx").on(t.status, t.createdAt)]);
 
 /** Meal photos, downscaled on the phone (~150 KB), stored as base64 so it works on serverless hosts too. */
 export const photos = pgTable("photos", {

@@ -1,6 +1,9 @@
 import { json, toChat, withUser } from "@/lib/api";
 import { handleMessage } from "@/lib/agent";
 import { savePhoto } from "@/lib/agent/common";
+import { t } from "@/lib/i18n";
+import { apiText } from "@/lib/i18n/api";
+import { getLang } from "@/lib/i18n/server";
 
 const MAX_PHOTO = 6 * 1024 * 1024;
 
@@ -16,7 +19,7 @@ export async function POST(req: Request) {
       text = String(form.get("text") ?? "");
       const file = form.get("photo");
       if (file instanceof File && file.size > 0) {
-        if (file.size > MAX_PHOTO || !file.type.startsWith("image/")) return json({ error: "照片太大或格式不对" }, 400);
+        if (file.size > MAX_PHOTO || !file.type.startsWith("image/")) return json({ error: t(apiText, await getLang()).badPhoto }, 400);
         const buf = Buffer.from(await file.arrayBuffer());
         const id = await savePhoto(me.id, buf, file.type);
         photo = { id, data: buf.toString("base64"), mimeType: file.type };

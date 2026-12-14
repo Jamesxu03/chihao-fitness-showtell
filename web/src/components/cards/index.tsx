@@ -9,6 +9,7 @@ import { Plan, Shopping } from "./Plan";
 import { Status, Summary, Weight } from "./Progress";
 import { Workout } from "./Workout";
 import { Connect } from "./Connect";
+import { Proposal } from "./Proposal";
 
 export function CardView(p: CardProps<Card>) {
   const c = p.card;
@@ -23,6 +24,7 @@ export function CardView(p: CardProps<Card>) {
     case "status": return <Status {...(p as CardProps<C.StatusCard>)} />;
     case "workout": return <Workout {...(p as CardProps<C.WorkoutCard>)} />;
     case "connect": return <Connect {...(p as CardProps<C.ConnectCard>)} />;
+    case "proposal": return <Proposal {...(p as CardProps<C.ProposalCard>)} />;
     default: return null;
   }
 }

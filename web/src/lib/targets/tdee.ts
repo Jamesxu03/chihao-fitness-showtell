@@ -77,7 +77,7 @@ export function observedTdee(trend: DayWeight[], intake: IntakeDay[], windowDays
 
 export type Targets = { tdee: number; kcal: number; protein: number; carbs: number; fat: number; note: string };
 
-/** Goal rates: J gains ~0.25–0.5 kg/week, Y loses ~0.25–0.75 kg/week (PLAN.md §0). */
+/** Goal rates: the person gaining adds ~0.25–0.5 kg/week, the person losing drops ~0.25–0.75 kg/week (PLAN.md §0). */
 export const GOAL_RATE = { gain: 0.3, lose: -0.5 } as const;
 
 export function computeTargets(opts: {

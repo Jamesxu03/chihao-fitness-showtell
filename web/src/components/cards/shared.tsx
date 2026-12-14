@@ -2,6 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { runAction, type Card, type ChatMessage } from "@/lib/client";
 import { useToast } from "../ui";
+import { common } from "@/lib/i18n/ui/common";
+import { useT } from "../I18n";
 
 export type CardProps<C extends Card = Card> = {
   msgId: number;
@@ -14,6 +16,7 @@ export type CardProps<C extends Card = Card> = {
 export function useAction(p: CardProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const toast = useToast();
+  const failed = useT(common).failed;
   async function run(action: Record<string, unknown> & { type: string }, key = action.type) {
     setBusy(key);
     try {
@@ -22,7 +25,7 @@ export function useAction(p: CardProps) {
       if (r.added.length) p.onAdded(r.added);
       return r;
     } catch (e) {
-      toast({ text: (e as Error).message || "没成功，再试一次" });
+      toast({ text: (e as Error).message || failed });
       return null;
     } finally {
       setBusy(null);
@@ -31,17 +34,17 @@ export function useAction(p: CardProps) {
   return { run, busy };
 }
 
-/** Chat cards: lighter green, no border, radius 28 = 12 + 16 padding. */
+/** Chat cards: white with a thin grey border (DESIGN.md v3). */
 export function CardBox({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[28px] bg-chat-card p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-line bg-surface p-4 ${className}`}>{children}</div>;
 }
 
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="press flex min-h-11 w-full items-center justify-between gap-3 text-left">
       <span className="text-body">{label}</span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? "bg-primary" : "bg-control/40"}`}>
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-150 ${on ? "bg-text" : "bg-control"}`}>
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-bg shadow transition-transform duration-150 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
       </span>
     </button>
   );

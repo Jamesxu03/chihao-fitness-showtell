@@ -1,7 +1,7 @@
 /**
  * Breakfasts and lunches. Same shape as the dinners in data.ts: quantities are for
  * the two of us together, and the portion solver rescales each plate. All use food
- * Waitrose sells and nothing Y avoids. Our own simple combinations, no source link.
+ * Waitrose sells and nothing the person with exclusions avoids. Our own simple combinations, no source link.
  */
 import type { Recipe } from "./data";
 
@@ -47,7 +47,7 @@ export const BREAKFASTS: Recipe[] = [
     ],
     pantry: [],
     steps: ["酸奶分两碗", "铺树莓、燕麦和杏仁"],
-    keepsDays: 0, source: OWN, tip: "增肌的那碗多放燕麦，再加一根香蕉。",
+    keepsDays: 0, source: OWN, tip: "多的那碗多放燕麦，再加一根香蕉。",
   }),
   R({
     id: "spinach-mushroom-omelette", name: "菠菜蘑菇蛋饼", meta: "平底锅 10 分钟，配酸种面包", meals: ["breakfast"],
