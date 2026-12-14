@@ -5,7 +5,8 @@ import { allUsers, type User } from "../auth";
 import { activePlan, logsForDay } from "../service";
 import { addDays, daysBetween, fmtDay, localClock, localDay, weekdayOf, WEEKDAY_ZH } from "../time";
 import { household, say, type Reply } from "../agent/common";
-import { makePlan, plannedDinner, portionCard, recipeOptions, shoppingCard } from "../agent/dinner";
+import { plannedDinner, portionCard, recipeOptions, shoppingCard } from "../agent/dinner";
+import { planProposalReplies } from "../proposals";
 import { recipeText } from "../recipes/en";
 import { dict, t } from "../i18n";
 import { summaryCard } from "../agent/progress";
@@ -51,8 +52,8 @@ const s = dict({
     whatTonight: "Dinner's in an hour. What are we cooking tonight? Here are three ideas.",
     thaw: (name: string) => `${name} is on tomorrow: remember to move the meat from the freezer to the fridge.`,
     shopReady: (day: string) => `Waitrose on ${day}: the list is ready.`,
-    shopMade: (day: string) => `Waitrose on ${day}? I've made the list from the next 3 days' meals.`,
-    shopTodayPlan: "Waitrose today. Here are the next 3 days' meals first:",
+    shopMade: (day: string) => `Waitrose on ${day}? Here's a plan for the next 3 days; apply it and the list is made from it.`,
+    shopTodayPlan: "Waitrose today. Here's a plan for the next 3 days first; apply it to get the list:",
     shopTodayPush: "Waitrose today: the list is here",
     shopToday: "Waitrose today. It's sorted by aisle; tick things off as you go.",
     shopTodayTitle: (day: string) => `List for ${day}`,
@@ -72,8 +73,8 @@ const s = dict({
     whatTonight: "一个小时后吃晚饭，今晚做什么？我挑了三个。",
     thaw: (name) => `明天做${name}，记得把肉从冷冻拿到冷藏。`,
     shopReady: (day) => `${day}去 Waitrose，清单已经列好了。`,
-    shopMade: (day) => `${day}去 Waitrose？我按接下来 3 天的菜列好了清单。`,
-    shopTodayPlan: "今天去 Waitrose，先排了 3 天的菜：",
+    shopMade: (day) => `${day}去 Waitrose？这是接下来 3 天的计划，应用后就按它列清单。`,
+    shopTodayPlan: "今天去 Waitrose，先看看这 3 天的计划，应用后就有清单：",
     shopTodayPush: "今天去 Waitrose，清单在这里",
     shopToday: "今天去 Waitrose，按区域排好了，买一样勾一样。",
     shopTodayTitle: (day) => `${day}的清单`,
@@ -129,14 +130,15 @@ async function compose(u: User, d: Due, f: Awaited<ReturnType<typeof facts>>): P
         const x = w.shopReady(label);
         return { replies: [{ text: x, card: shoppingCard(plan, h.lang) }], push: x };
       }
-      const replies = await makePlan(h, 3, d.shopDay);
+      // A plan affects several days, so the rule proposes it and waits for a yes.
+      const replies = (await planProposalReplies(h, 3, d.shopDay, "rule")).map((r) => ({ ...r, text: null }));
       const x = w.shopMade(label);
       return { replies: [{ text: x }, ...replies], push: x };
     }
     case "shop_day": {
       const plan = await activePlan(f.day);
       if (!plan) {
-        const replies = await makePlan(h, 3, f.day);
+        const replies = (await planProposalReplies(h, 3, f.day, "rule")).map((r) => ({ ...r, text: null }));
         return { replies: [{ text: w.shopTodayPlan }, ...replies], push: w.shopTodayPush };
       }
       return { replies: [{ text: w.shopToday, card: shoppingCard(plan, h.lang, w.shopTodayTitle(fmtDay(f.day, h.lang))) }], push: w.shopTodayPush };

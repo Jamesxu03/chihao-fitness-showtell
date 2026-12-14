@@ -165,9 +165,21 @@ export type ConnectCard = {
   text: string;
 };
 
+/** A proposed change, as the screen shows it: what, why, and before → after, in the reader's language. */
+export type ProposalView = {
+  id: number; kind: "plan" | "targets" | "shopping"; actor: string;
+  status: "open" | "applied" | "dismissed" | "undone" | string;
+  /** The event that applied it, for Undo. */
+  eventId: number | null;
+  title: string; why: string; rows: { label: string; before: string; after: string }[];
+};
+
+/** A change that waits for a yes (the week's plan, targets, the shopping list). */
+export type ProposalCard = { type: "proposal"; proposalId: number; lang: "en" | "zh"; view: ProposalView };
+
 export type Card =
   | FoodLogCard | RecipeOptionsCard | PortionCard | PlanCard | ShoppingCard
-  | WeightCard | SummaryCard | StatusCard | WorkoutCard | ConnectCard;
+  | WeightCard | SummaryCard | StatusCard | WorkoutCard | ConnectCard | ProposalCard;
 
 export type ChatMessage = {
   id: number;

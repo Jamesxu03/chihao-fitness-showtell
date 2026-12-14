@@ -183,11 +183,20 @@ describe("demo path in English", () => {
     cardOf(await say(`Cook ${name}`), "portion");
   });
 
-  it("the week's plan and the shopping list", async () => {
-    const plan = cardOf(await say("Plan the week"), "plan");
-    await act(plan, { type: "plan.pick", recipeId: plan.card.days[0].recipeId });
-    const shop = cardOf(await say("Shopping list"), "shopping");
+  it("the week's plan and the shopping list, proposed first", async () => {
+    // A plan is proposed: before and after, Apply and Not now. It is made only on Apply.
+    const proposal = cardOf(await say("Plan the week"), "proposal");
+    expect(proposal.card.view.status).toBe("open");
+    const applied = await act(proposal, { type: "proposal.apply" });
+    const planMsg = applied.added.find((x) => x.card?.type === "plan") as ChatMessage & { card: Extract<Card, { type: "plan" }> };
+    expect(planMsg).toBeTruthy();
+    await act(planMsg, { type: "plan.pick", recipeId: planMsg.card.days[0].recipeId });
+    const shopping = await say("Shopping list");
+    const shop = cardOf(shopping, "shopping");
     await act(shop, { type: "shopping.check", key: shop.card.items[0].key });
+    // The list comes with the rule's proposal to add the favourites; say "Not now" to it.
+    const more = cardOf(shopping, "proposal");
+    await act(more, { type: "proposal.dismiss" });
   });
 
   it("a workout, in chat and on its own page", async () => {

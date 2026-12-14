@@ -6,6 +6,7 @@ import type { LoggedItem } from "./db/schema";
 import { computeTargets, trendSeries, weeklyRate, age, type Person } from "./targets/tdee";
 import { addDays, localDay, weekStart, mealAt, localClock, type Meal } from "./time";
 import { totals } from "./nutrition/estimate";
+import { record } from "./events";
 import type { Eater } from "./recipes/portion";
 import { MEAL_SHARE } from "./recipes/portion";
 import type { Slot } from "./recipes/data";
@@ -52,7 +53,9 @@ export async function targetsFor(u: User, today = localDay()) {
   const kg = trend.at(-1)?.kg ?? (await latestWeight(u.id))?.kg ?? u.startWeightKg;
   const t = computeTargets({ person: personOf(u, kg), trend, intake, previousTdee: prev[0]?.tdee ?? null });
   const row = { userId: u.id, weekStart: ws, ...t };
-  await db.insert(schema.targets).values(row).onConflictDoNothing();
+  const [made] = await db.insert(schema.targets).values(row).onConflictDoNothing().returning();
+  // A new week's targets come from a fixed rule (src/lib/targets/tdee.ts): on the record.
+  if (made) await record({ actor: "rule", action: "targets.set", objectType: "targets", objectId: `${u.id}:${ws}`, after: { userId: u.id, weekStart: ws, kcal: made.kcal, protein: made.protein } });
   return (await db.select().from(schema.targets).where(and(eq(schema.targets.userId, u.id), eq(schema.targets.weekStart, ws))).limit(1))[0];
 }
 
@@ -79,6 +82,8 @@ export async function dayStatus(u: User, day = localDay()) {
 
 export async function addFoodLog(u: User, v: {
   items: LoggedItem[]; title: string; source: string; photoPath?: string | null; meal?: Meal; day?: string; recipeId?: string;
+  /** "rule" or "model": which path recognised the items (see the Why panel). */
+  handledBy?: "rule" | "model"; said?: string | null;
 }) {
   const db = await getDb();
   const t = totals(v.items);
@@ -87,6 +92,7 @@ export async function addFoodLog(u: User, v: {
     userId: u.id, day: v.day ?? localDay(), meal: v.meal ?? mealAt(now.minutes), title: v.title,
     items: v.items, kcal: Math.round(t.kcal), protein: +t.protein.toFixed(1), carbs: +t.carbs.toFixed(1), fat: +t.fat.toFixed(1),
     source: v.source, photoPath: v.photoPath ?? null, recipeId: v.recipeId ?? null,
+    handledBy: v.handledBy ?? null, said: v.said ?? null,
   }).returning();
   return row;
 }

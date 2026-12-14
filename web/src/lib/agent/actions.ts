@@ -11,10 +11,12 @@ import { kcalText } from "../i18n/words";
 import { getLang } from "../i18n/server";
 import { addDays, localDay } from "../time";
 import type { LoggedItem } from "../db/schema";
-import type { Card, FoodLogCard, PortionCard, RecipeOptionsCard, ShoppingCard, WorkoutCard } from "./cards";
+import type { Card, FoodLogCard, PortionCard, ProposalCard, RecipeOptionsCard, ShoppingCard, WorkoutCard } from "./cards";
+import { applyProposal, dismissProposal, proposalById, ProposalError, undoApplied, viewProposal } from "../proposals";
 import { household, ref, say } from "./common";
 import { portionCard, recipeOptions, shoppingCard } from "./dinner";
-import { applyShare } from "./food";
+import { applyShare, mealSnapshot } from "./food";
+import { markRedone, markUndone, personActor, record, type NewEvent } from "../events";
 import { MAX_PEOPLE, type MealShare } from "./share";
 import { workoutCard } from "./workout";
 import { sessionAction, WorkoutError, type SessionAction } from "./workoutSession";
@@ -33,7 +35,9 @@ export type Action =
   | { type: "shopping.check"; key: string }
   | { type: "workout.set"; ex: number; set: number; reps?: number; kg?: number }
   | { type: "workout.edit"; ex: number; set: number; reps?: number; kg?: number }
-  | { type: "workout.finish" } | { type: "workout.skip" };
+  | { type: "workout.finish" } | { type: "workout.skip" }
+  /** A proposed change to the plan, targets or shopping list: nothing changes until apply. */
+  | { type: "proposal.apply" } | { type: "proposal.dismiss" } | { type: "proposal.undo" };
 
 export class ActionError extends Error {}
 
@@ -100,8 +104,23 @@ async function logPlates(c: PortionCard, people: User[]): Promise<number[]> {
   return ids;
 }
 
-/** Run a card action. Returns the updated card and any new assistant messages. */
-export async function runAction(me: User, messageId: number, a: Action) {
+/** A dinner's plates as logged (or as they would be), for the activity log. */
+const platesOf = (c: PortionCard) => c.plateItems.map((p) => {
+  const items = plateLogItems(p.items);
+  return { userId: p.userId, kcal: Math.round(items.reduce((a, i) => a + i.kcal, 0)), protein: Math.round(items.reduce((a, i) => a + i.protein, 0)) };
+});
+
+async function mealRow(logId: number) {
+  const db = await getDb();
+  return (await db.select().from(schema.foodLogs).where(eq(schema.foodLogs.id, logId)).limit(1))[0] ?? null;
+}
+
+/**
+ * Run a card action. Returns the updated card and any new assistant messages.
+ * `me` owns the card's message; `by` is who pressed the button, when that is someone else
+ * (Undo from the activity log on the other person's card). Each action that changes data writes an event.
+ */
+export async function runAction(me: User, messageId: number, a: Action, by: User = me) {
   const msg = await loadMessage(messageId, me.id);
   const card = msg.card as unknown as Card;
   const h = await household(me);
@@ -109,6 +128,8 @@ export async function runAction(me: User, messageId: number, a: Action) {
   const db = await getDb();
   let next: Card = card;
   let added: Awaited<ReturnType<typeof say>> = [];
+  const actor = personActor(by);
+  const events: Omit<NewEvent, "actor">[] = [];
 
   switch (a.type) {
     case "food.undo":
@@ -126,6 +147,15 @@ export async function runAction(me: User, messageId: number, a: Action) {
       }
       const s = await dayStatus(h.both.find((u) => u.id === c.person.userId) ?? me);
       next = { ...c, status: a.type === "food.undo" ? "undone" : "saved", remaining: s.remaining, partnerLog };
+      const row = await mealRow(c.logId);
+      const snap = row ? mealSnapshot(row) : { logId: c.logId, userId: c.person.userId, kcal: c.kcal };
+      if (a.type === "food.undo") {
+        const [undoOf] = await markUndone("meal", c.logId, ["food.log"]);
+        events.push({ action: "food.undo", objectType: "meal", objectId: c.logId, before: snap, undoOf });
+      } else {
+        await markRedone("meal", c.logId, ["food.log"]);
+        events.push({ action: "food.restore", objectType: "meal", objectId: c.logId, after: snap });
+      }
       break;
     }
     case "food.share": {
@@ -137,6 +167,12 @@ export async function runAction(me: User, messageId: number, a: Action) {
       const n = a.mode === "couple" ? 2 : a.mode === "solo" ? 1 : Math.min(MAX_PEOPLE, Math.max(2, Math.round(a.n ?? c.share?.n ?? 3)));
       const share: MealShare = { mode: a.mode, n, withPartner: a.mode === "couple" || (a.mode === "group" && Boolean(a.withPartner)) };
       next = await applyShare(c, share, who, other, h.lang);
+      const row = await mealRow(c.logId);
+      events.push({
+        action: "food.share", objectType: "meal", objectId: c.logId,
+        before: { share: c.share?.mode ?? "solo", n: c.share?.n ?? 1, kcal: c.kcal, title: row?.title ?? c.title, items: row ? mealSnapshot(row).items : [], recipeId: row?.recipeId ?? null },
+        after: { share: share.mode, n: share.n, kcal: (next as FoodLogCard).kcal, userId: who.id, partner: (next as FoodLogCard).partnerLog && other ? { userId: other.id, kcal: (next as FoodLogCard).partnerLog!.kcal } : null },
+      });
       break;
     }
     case "food.reassign": {
@@ -148,6 +184,8 @@ export async function runAction(me: User, messageId: number, a: Action) {
       const s = await dayStatus(to);
       const from = h.both.find((u) => u.id === c.person.userId)!;
       next = { ...c, person: ref(to), partner: ref(from), remaining: s.remaining };
+      const row = await mealRow(c.logId);
+      events.push({ action: "food.reassign", objectType: "meal", objectId: c.logId, before: { userId: from.id }, after: row ? mealSnapshot(row) : { userId: to.id, kcal: c.kcal } });
       break;
     }
     case "recipes.more":
@@ -198,6 +236,10 @@ export async function runAction(me: User, messageId: number, a: Action) {
       next = a.log
         ? { ...c, status: "logged", cookedId: row.id, logIds: await logPlates(c, h.both) }
         : { ...c, status: "cooking", cookedId: row.id };
+      events.push({
+        action: "portion.cook", objectType: "dinner", objectId: row.id, reversible: true,
+        after: { recipeId: c.recipeId, meal: c.meal ?? "dinner", messageId: msg.id, ownerId: me.id, logged: Boolean(a.log), plates: platesOf(c) },
+      });
       break;
     }
     case "portion.undo": {
@@ -208,6 +250,11 @@ export async function runAction(me: User, messageId: number, a: Action) {
       if (c.logIds?.length) await db.update(schema.foodLogs).set({ deletedAt: new Date() }).where(inArray(schema.foodLogs.id, c.logIds));
       if (c.cookedId) await db.delete(schema.cooked).where(eq(schema.cooked.id, c.cookedId));
       next = { ...c, status: "planned", cookedId: null, logIds: [] };
+      const [undoOf] = c.cookedId ? await markUndone("dinner", c.cookedId) : [];
+      events.push({
+        action: "portion.undo", objectType: "dinner", objectId: c.cookedId ?? 0, undoOf,
+        before: { recipeId: c.recipeId, meal: c.meal ?? "dinner", logged: c.status === "logged", plates: platesOf(c) },
+      });
       break;
     }
     case "portion.log": {
@@ -224,11 +271,16 @@ export async function runAction(me: User, messageId: number, a: Action) {
         lines.push(w.leftLine(u.initial, u.goal === "gain", Math.max(0, st.remaining)));
       }
       added = await say(me.id, [{ text: w.logged(slotLabel(c.meal ?? "dinner", h.lang), lines) }]);
+      events.push({
+        action: "portion.log", objectType: "dinner", objectId: (next as PortionCard).cookedId!, reversible: true,
+        after: { recipeId: c.recipeId, meal: c.meal ?? "dinner", messageId: msg.id, ownerId: me.id, logged: true, plates: platesOf(c) },
+      });
       break;
     }
     case "recipes.fav": {
-      await db.insert(schema.favourites).values({ recipeId: a.recipeId }).onConflictDoNothing();
+      const [fav] = await db.insert(schema.favourites).values({ recipeId: a.recipeId }).onConflictDoNothing().returning();
       added = await say(me.id, [{ text: w.fav }]);
+      if (fav) events.push({ action: "recipes.fav", objectType: "recipe", objectId: a.recipeId, reversible: true, after: { recipeId: a.recipeId } });
       break;
     }
     case "shopping.check": {
@@ -239,6 +291,32 @@ export async function runAction(me: User, messageId: number, a: Action) {
       const items = plan.shopping.map((i) => (i.key === a.key ? { ...i, checked: !i.checked } : i));
       await db.update(schema.mealPlans).set({ shopping: items }).where(eq(schema.mealPlans.id, c.planId));
       next = { ...shoppingCard({ ...plan, shopping: items }, h.lang, c.title) };
+      const it = plan.shopping.find((i) => i.key === a.key);
+      // Ticking an item off while shopping is cheap and reversible: act, then offer undo.
+      if (it) events.push({ action: "shopping.check", objectType: "shopping", objectId: `${plan.id}:${a.key}`, reversible: true, before: { checked: it.checked }, after: { checked: !it.checked, planId: plan.id, key: a.key, name: it.name } });
+      break;
+    }
+    case "proposal.apply":
+    case "proposal.dismiss":
+    case "proposal.undo": {
+      // These write their own events (see src/lib/proposals.ts).
+      const c = card as ProposalCard;
+      try {
+        if (a.type === "proposal.apply") {
+          const r = await applyProposal(c.proposalId, by);
+          if (r.replies.length) added = await say(me.id, r.replies);
+        } else if (a.type === "proposal.dismiss") await dismissProposal(c.proposalId, by);
+        else {
+          const p = await proposalById(c.proposalId);
+          if (!p?.eventId) throw new ActionError(w.undone);
+          await undoApplied(p.eventId, by);
+        }
+      } catch (e) {
+        if (e instanceof ProposalError) throw new ActionError(e.message);
+        throw e;
+      }
+      const p = await proposalById(c.proposalId);
+      next = { ...c, view: p ? await viewProposal(p, c.lang) : c.view };
       break;
     }
     case "workout.set":
@@ -256,11 +334,15 @@ export async function runAction(me: User, messageId: number, a: Action) {
       }
       const row = (await db.select().from(schema.workouts).where(eq(schema.workouts.id, c.workoutId)).limit(1))[0];
       next = workoutCard(row, me, c.readiness, h.lang);
+      if (a.type === "workout.finish" || a.type === "workout.skip") {
+        events.push({ action: a.type, objectType: "workout", objectId: row.id, after: { userId: me.id, templateId: row.templateId, title: row.title, status: row.status } });
+      }
       // The finish message was already saved by the session; hand it to the chat.
       added = (await db.select().from(schema.messages).where(and(eq(schema.messages.userId, me.id), gt(schema.messages.id, before[0]?.id ?? 0))).orderBy(schema.messages.id)) as typeof added;
       break;
     }
   }
   const updated = await updateCard(msg.id, me.id, next as never);
+  for (const e of events) await record({ ...e, actor });
   return { card: updated?.card ?? next, added };
 }

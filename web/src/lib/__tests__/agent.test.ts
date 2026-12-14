@@ -105,7 +105,11 @@ describe("chat agent", () => {
   });
 
   it("makes a 7-day plan and a Waitrose list", async () => {
-    const rs = await send(A, "出个一周的计划");
+    // A plan affects several days: it comes back as a proposal, and is made only on "apply".
+    const asked = await send(A, "出个一周的计划");
+    expect(cardOf<C.PlanCard>(asked, "plan")).toBeFalsy();
+    const prop = cardOf<C.ProposalCard>(asked, "proposal")!;
+    const rs = (await runAction(A, prop.id, { type: "proposal.apply" })).added.map((m) => ({ ...m, card: m.card as never }));
     const plan = cardOf<C.PlanCard>(rs, "plan")!;
     expect(plan.card.days).toHaveLength(7);
     const shop = cardOf<C.ShoppingCard>(rs, "shopping")!;

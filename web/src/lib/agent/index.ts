@@ -8,7 +8,8 @@ import { addMessage, dayStatus } from "../service";
 import { household, say, remainingLine, excludesZh, type Household, type Reply } from "./common";
 import { route, equipmentIn, slotIn, tagIn, type Routed } from "./route";
 import { logFood } from "./food";
-import { makePlan, portionCard, shoppingList, suggestDinner } from "./dinner";
+import { portionCard, shoppingList, suggestDinner } from "./dinner";
+import { planProposalReplies, proposalCard, proposeShopping } from "../proposals";
 import { logWeight, status, summary } from "./progress";
 import { startWorkout } from "./workout";
 
@@ -96,8 +97,8 @@ async function dispatch(h: Household, r: Routed, input: Incoming): Promise<Reply
     }
     case "log_weight": return logWeight(h, r.kg, input.text);
     case "suggest_dinner": return suggestDinner(h, r);
-    case "plan": return makePlan(h, r.days);
-    case "shopping": return shoppingList(h);
+    case "plan": return planProposalReplies(h, r.days);
+    case "shopping": return shopping(h);
     case "workout": return startWorkout(h, r.requested, r.skip);
     case "summary": return summary(h, r.period);
     case "status": return status(h, input.text);
@@ -105,6 +106,13 @@ async function dispatch(h: Household, r: Routed, input: Incoming): Promise<Reply
     case "help": return [{ text: w.help }];
     case "unknown": return understand(h, input);
   }
+}
+
+/** The list, then (when a rule has one) a proposed change to it, which waits for a yes. */
+async function shopping(h: Household): Promise<Reply[]> {
+  const replies = await shoppingList(h);
+  const p = replies.some((r) => r.card?.type === "shopping") ? await proposeShopping() : null;
+  return p ? [...replies, { card: await proposalCard(p, h.lang) }] : replies;
 }
 
 /** Not matched by the rules: ask Gemini what it is, or answer briefly. */
@@ -117,8 +125,8 @@ async function understand(h: Household, input: Incoming): Promise<Reply[]> {
     case "log_food": return logFood(h, input);
     case "log_weight": return c.weightKg ? logWeight(h, c.weightKg, input.text) : [{ text: w.askWeight }];
     case "suggest_dinner": return suggestDinner(h, { equipment: equipmentIn(input.text), tag: tagIn(input.text), tonight: true, meal: slotIn(input.text) });
-    case "plan": return makePlan(h, (c.days ?? 3) >= 5 ? 7 : 3);
-    case "shopping": return shoppingList(h);
+    case "plan": return planProposalReplies(h, (c.days ?? 3) >= 5 ? 7 : 3);
+    case "shopping": return shopping(h);
     case "workout": return startWorkout(h, c.focus);
     case "summary": return summary(h, "week");
     case "status": return status(h, input.text);

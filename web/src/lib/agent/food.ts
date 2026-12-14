@@ -16,6 +16,7 @@ import type { User } from "../auth";
 import type { FoodLogCard } from "./cards";
 import { ref, type Household, type Reply } from "./common";
 import { forPartner, mealIn, yesterdayIn } from "./route";
+import { record } from "../events";
 
 const s = dict({
   en: {
@@ -56,6 +57,8 @@ export async function logFood(
   let fraction = 1;
   let aiTitle = "";
   let limited = false;
+  /** Which path recognised the foods: the fixed rules, or the model. */
+  let handledBy: "rule" | "model" = "rule";
 
   if (input.photo) {
     const gate = await takeModelCall();
@@ -65,7 +68,7 @@ export async function logFood(
     try {
       const g = await analyzeMeal({ text, image: { data: input.photo.data, mimeType: input.photo.mimeType }, lang: h.lang });
       if (!g.isFood) return [{ text: w.notFood }];
-      raw = g.items; fraction = g.fraction; aiTitle = g.title;
+      raw = g.items; fraction = g.fraction; aiTitle = g.title; handledBy = "model";
     } catch {
       return [{ text: w.photoFailed }];
     }
@@ -79,7 +82,7 @@ export async function logFood(
       if (gate.ok) {
         try {
           const g = await analyzeMeal({ text, lang: h.lang });
-          if (g.isFood && g.items.length) { raw = g.items; fraction = g.fraction; aiTitle = g.title; }
+          if (g.isFood && g.items.length) { raw = g.items; fraction = g.fraction; aiTitle = g.title; handledBy = "model"; }
         } catch { /* keep the rule-based result */ }
       }
     }
@@ -96,7 +99,7 @@ export async function logFood(
   // Stored in Chinese as before; the card shows the visitor's language.
   const part = (lang: Lang) => (fraction < 1 ? t(s, lang).partly(fraction) : "");
   const title = aiTitle || titleFor(whole) + part("zh");
-  const row = await addFoodLog(who, { items: whole, title, source: input.source, photoPath: input.photo?.id ?? null, meal, day });
+  const row = await addFoodLog(who, { items: whole, title, source: input.source, photoPath: input.photo?.id ?? null, meal, day, handledBy, said: text || null });
   const shown = localItems(whole, h.lang);
   const base: FoodLogCard = {
     type: "food_log", logId: row.id, person: ref(who), partner: other ? ref(other) : null,
@@ -105,7 +108,26 @@ export async function logFood(
     remaining: 0, rough: whole.some((i) => i.basis === "generic"), photo: input.photo?.id ?? null, status: "saved",
     whole: shown, wholeKcal: row.kcal, share: SOLO, partnerLog: null,
   };
-  return [{ card: await applyShare(base, share, who, other, h.lang) }];
+  const card = await applyShare(base, share, who, other, h.lang);
+  // On the record: the rule or the model read it, for this person (and the partner, when shared).
+  await record({
+    actor: handledBy, action: "food.log", objectType: "meal", objectId: row.id, reversible: true,
+    after: {
+      ...mealSnapshot({ ...row, items: storedItems(card.items), kcal: card.kcal, protein: card.protein }),
+      by: h.me.id, photo: Boolean(input.photo), share: share.mode,
+      partner: card.partnerLog && other ? { userId: other.id, logId: card.partnerLog.logId, kcal: card.partnerLog.kcal } : null,
+    },
+  });
+  return [{ card }];
+}
+
+/** What the activity log keeps about a meal: language-neutral, so it can be written in either language later. */
+export function mealSnapshot(l: { id: number; userId: number; title: string; items: LoggedItem[]; kcal: number; protein: number; source: string; recipeId?: string | null; meal: string; said?: string | null }) {
+  return {
+    logId: l.id, userId: l.userId, title: l.title, recipeId: l.recipeId ?? null, meal: l.meal, source: l.source, said: l.said ?? null,
+    items: l.items.map((i) => ({ foodId: i.foodId, name: i.name, grams: i.grams, kcal: i.kcal, protein: i.protein, basis: i.basis, ...(i.source ? { source: i.source } : {}) })),
+    kcal: Math.round(l.kcal), protein: Math.round(l.protein),
+  };
 }
 
 /**
@@ -129,7 +151,10 @@ export async function applyShare(card: FoodLogCard, share: MealShare, who: User,
     const theirs = scaleItems(whole, f.partner);
     const pr = card.partnerLog?.logId
       ? await setFoodLogItems(card.partnerLog.logId, theirs)
-      : await addFoodLog(other, { items: theirs, title: mainRow.title, source: mainRow.source, photoPath: mainRow.photoPath, meal: mainRow.meal as Meal, day });
+      : await addFoodLog(other, {
+        items: theirs, title: mainRow.title, source: mainRow.source, photoPath: mainRow.photoPath, meal: mainRow.meal as Meal, day,
+        handledBy: (mainRow.handledBy as "rule" | "model" | null) ?? undefined, said: mainRow.said,
+      });
     const ps = await dayStatus(other, day);
     partnerLog = { logId: pr.id, kcal: pr.kcal, protein: Math.round(pr.protein), remaining: ps.remaining };
   } else if (card.partnerLog?.logId) {

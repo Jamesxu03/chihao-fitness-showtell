@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { AuthError, requireUser, type User } from "./auth";
 import { ActionError } from "./agent/actions";
+import { ProposalError } from "./proposals";
 
 export const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 
@@ -18,7 +19,7 @@ export async function withUser(fn: (u: User) => Promise<Response>): Promise<Resp
 
 export function errorResponse(e: unknown): Response {
   if (e instanceof AuthError) return json({ error: "not signed in" }, 401);
-  if (e instanceof ActionError) return json({ error: e.message }, 400);
+  if (e instanceof ActionError || e instanceof ProposalError) return json({ error: e.message }, 400);
   if (e instanceof SyntaxError || (e as { name?: string })?.name === "ZodError") return json({ error: "bad request" }, 400);
   console.error(e);
   return json({ error: "server error" }, 500);

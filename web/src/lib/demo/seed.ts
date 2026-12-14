@@ -12,6 +12,10 @@ import { splitRecipe, type Eater } from "../recipes/portion";
 import { addDays, localDay, TZ, type Meal } from "../time";
 import { household } from "../agent/common";
 import { makePlan } from "../agent/dinner";
+import { mealSnapshot } from "../agent/food";
+import { record } from "../events";
+import { proposeShopping, proposeTargets } from "../proposals";
+import { targetsFor } from "../service";
 
 /**
  * The public demo's starting state: two made-up people with opposite goals, 14 days of
@@ -79,36 +83,45 @@ export function item(foodId: string, grams: number): LoggedItem {
   };
 }
 
-type Plate = { items: [string, number][]; source: "text" | "photo" | "voice" };
+type Plate = { items: [string, number][]; source: "text" | "photo" | "voice"; said?: string };
+
+/** Packaged foods: in a typed log their numbers come off the product label. */
+const LABELLED = new Set(["skyr", "greek_yogurt_0", "greek_yogurt_full"]);
+
+/** A plate's items; typed packaged foods carry the label as their source. */
+const plateItems = (p: Plate): LoggedItem[] => p.items.map(([f, g]) => ({ ...item(f, g), ...(p.source === "text" && LABELLED.has(f) ? { source: "label" as const } : {}) }));
+
+/** What a person might have typed or said for a plate (made up, in English). */
+const saidFor = (p: Plate) => (p.source === "photo" ? null : p.said ?? null);
 
 /** Breakfasts and lunches, per person. Alex (A) eats more; Sam's (B) have no pork or seafood. */
 const BREAKFAST: Record<"A" | "B", Plate[]> = {
   A: [
-    { items: [["oats", 80], ["milk_semi", 250], ["banana", 120], ["greek_yogurt_0", 150]], source: "text" },
+    { items: [["oats", 80], ["milk_semi", 250], ["banana", 120], ["greek_yogurt_0", 150]], source: "text", said: "porridge with milk, a banana and a pot of 0% greek yogurt" },
     { items: [["egg", 150], ["sourdough", 100], ["avocado", 70], ["orange", 130]], source: "photo" },
-    { items: [["greek_yogurt_full", 250], ["blueberries", 100], ["oats", 50], ["banana", 120]], source: "voice" },
+    { items: [["greek_yogurt_full", 250], ["blueberries", 100], ["oats", 50], ["banana", 120]], source: "voice", said: "big bowl of greek yogurt with blueberries, oats and a banana" },
   ],
   B: [
-    { items: [["skyr", 150], ["raspberries", 80], ["oats", 30]], source: "text" },
+    { items: [["skyr", 150], ["raspberries", 80], ["oats", 30]], source: "text", said: "a pot of skyr with raspberries and a few oats" },
     { items: [["egg", 100], ["bread_wholemeal", 40], ["spinach", 60]], source: "photo" },
-    { items: [["greek_yogurt_0", 170], ["strawberries", 100], ["kiwi", 70]], source: "text" },
+    { items: [["greek_yogurt_0", 170], ["strawberries", 100], ["kiwi", 70]], source: "text", said: "0% greek yogurt, strawberries and a kiwi" },
   ],
 };
 const LUNCH: Record<"A" | "B", Plate[]> = {
   A: [
     { items: [["chicken_breast_cooked", 180], ["rice_cooked", 280], ["broccoli", 100], ["olive_oil", 8]], source: "photo" },
-    { items: [["beef_mince_cooked", 150], ["pasta_cooked", 300], ["passata", 150], ["parmesan", 15]], source: "text" },
+    { items: [["beef_mince_cooked", 150], ["pasta_cooked", 300], ["passata", 150], ["parmesan", 15]], source: "text", said: "beef mince pasta with passata and parmesan" },
     { items: [["wrap", 130], ["chicken_thigh_cooked", 150], ["mixed_salad", 60], ["cheddar", 30]], source: "photo" },
   ],
   B: [
     { items: [["chicken_breast_cooked", 120], ["mixed_salad", 120], ["chickpeas", 80], ["olive_oil", 6]], source: "photo" },
-    { items: [["turkey_mince", 100], ["brown_rice_cooked", 120], ["tenderstem", 100]], source: "text" },
-    { items: [["red_lentils", 60], ["carrot", 80], ["bread_wholemeal", 40]], source: "text" },
+    { items: [["turkey_mince", 100], ["brown_rice_cooked", 120], ["tenderstem", 100]], source: "text", said: "turkey mince, brown rice and tenderstem" },
+    { items: [["red_lentils", 60], ["carrot", 80], ["bread_wholemeal", 40]], source: "text", said: "lentil soup with carrots and a slice of wholemeal bread" },
   ],
 };
 const SNACK: Record<"A" | "B", Plate> = {
-  A: { items: [["banana", 120], ["greek_yogurt_full", 170]], source: "text" },
-  B: { items: [["apple", 150]], source: "text" },
+  A: { items: [["banana", 120], ["greek_yogurt_full", 170]], source: "text", said: "a banana and a greek yogurt" },
+  B: { items: [["apple", 150]], source: "text", said: "an apple" },
 };
 
 /** Typical dinner sizes used to split the past dinners (today's real targets come from the app). */
@@ -162,7 +175,7 @@ async function doReset(now: Date): Promise<User[]> {
   const today = localDay(now);
 
   for (const t of [
-    schema.messages, schema.foodLogs, schema.weights, schema.targets, schema.mealPlans, schema.workouts,
+    schema.events, schema.proposals, schema.messages, schema.foodLogs, schema.weights, schema.targets, schema.mealPlans, schema.workouts,
     schema.wearableDaily, schema.oauthTokens, schema.pushSubs, schema.remindersSent, schema.products,
     schema.cooked, schema.favourites, schema.photos,
   ]) await db.delete(t);
@@ -189,14 +202,15 @@ async function doReset(now: Date): Promise<User[]> {
   const [a, b] = people;
   const who = { A: a, B: b } as const;
 
-  // Weights: A trends up about 0.3 kg a week, B down about 0.5 kg a week, with daily noise and a few missed days.
+  // Weights: A gains only about 0.1 kg a week (the plan is 0.3, so the weekly rule proposes more food),
+  // B loses about 0.5 kg a week, on plan. Daily noise and a few missed days.
   const r = rng(7);
   const weights: (typeof schema.weights.$inferInsert)[] = [];
   for (let i = DAYS - 1; i >= 0; i--) {
     const day = addDays(today, -i);
     const n = DAYS - 1 - i;
     if (i !== 0 && n % 5 === 3) continue;
-    weights.push({ userId: a.id, day, kg: +(DEMO_PEOPLE[0].startWeightKg + n * 0.045 + (r() - 0.5) * 0.5).toFixed(1), source: "scale" });
+    weights.push({ userId: a.id, day, kg: +(DEMO_PEOPLE[0].startWeightKg + n * 0.015 + (r() - 0.5) * 0.5).toFixed(1), source: "scale" });
     if (n % 4 !== 2) weights.push({ userId: b.id, day, kg: +(DEMO_PEOPLE[1].startWeightKg - n * 0.07 + (r() - 0.5) * 0.5).toFixed(1), source: "scale" });
   }
   await db.insert(schema.weights).values(weights);
@@ -226,12 +240,14 @@ async function doReset(now: Date): Promise<User[]> {
   const dinners = pastDinners(DEMO_PEOPLE[1].excludes as unknown as string[]);
   const logs: (typeof schema.foodLogs.$inferInsert)[] = [];
   const cooked: (typeof schema.cooked.$inferInsert)[] = [];
-  const log = (u: User, day: string, meal: Meal, time: string, items: LoggedItem[], source: string, recipeId: string | null = null, title?: string) => {
+  const log = (u: User, day: string, meal: Meal, time: string, items: LoggedItem[], source: string, recipeId: string | null = null, title?: string, said: string | null = null) => {
     const t = items.reduce((s, x) => ({ kcal: s.kcal + x.kcal, p: s.p + x.protein, c: s.c + x.carbs, f: s.f + x.fat }), { kcal: 0, p: 0, c: 0, f: 0 });
     const at = londonTime(day, time);
     logs.push({
       userId: u.id, day, meal, title: title ?? titleFor(items), items, kcal: Math.round(t.kcal), protein: +t.p.toFixed(1),
       carbs: +t.c.toFixed(1), fat: +t.f.toFixed(1), source, recipeId, createdAt: at > now ? new Date(now.getTime() - 60_000) : at,
+      // A photo needed the model; typed and said meals, and recipe plates, the fixed rules.
+      handledBy: source === "photo" ? "model" : "rule", said,
     });
   };
   const eaters: Eater[] = (["A", "B"] as const).map((k) => ({
@@ -244,15 +260,15 @@ async function doReset(now: Date): Promise<User[]> {
     const n = DAYS - 1 - i;
     for (const k of ["A", "B"] as const) {
       const bf = BREAKFAST[k][n % 3];
-      log(who[k], day, "breakfast", n % 2 ? "07:52" : "08:14", bf.items.map(([f, g]) => item(f, g)), bf.source);
+      log(who[k], day, "breakfast", n % 2 ? "07:52" : "08:14", plateItems(bf), bf.source, null, undefined, saidFor(bf));
       if (i === 0 && k === "A" && leftover) {
         log(a, day, "lunch", "12:41", leftover.itemsA, "recipe", leftover.recipe.id, leftover.recipe.name);
       } else {
         const ln = LUNCH[k][(n + (k === "B" ? 1 : 0)) % 3];
-        log(who[k], day, "lunch", "12:36", ln.items.map(([f, g]) => item(f, g)), ln.source);
+        log(who[k], day, "lunch", "12:36", plateItems(ln), ln.source, null, undefined, saidFor(ln));
       }
       if (i > 0 && n % 3 === (k === "A" ? 1 : 2)) {
-        log(who[k], day, "snack", "16:05", SNACK[k].items.map(([f, g]) => item(f, g)), SNACK[k].source);
+        log(who[k], day, "snack", "16:05", plateItems(SNACK[k]), SNACK[k].source, null, undefined, saidFor(SNACK[k]));
       }
     }
     if (i === 0) break;
@@ -271,17 +287,91 @@ async function doReset(now: Date): Promise<User[]> {
       createdAt: londonTime(day, "18:20"),
     });
   }
-  await db.insert(schema.foodLogs).values(logs);
-  await db.insert(schema.cooked).values(cooked);
+  // Yesterday Alex corrected the model's guess at lunch: the rice was less than the photo suggested.
+  const yesterday = addDays(today, -1);
+  const fixed = logs.find((l) => l.userId === a.id && l.day === yesterday && l.meal === "lunch" && l.source === "photo");
+  let fixedBefore: LoggedItem[] | null = null;
+  if (fixed) {
+    const i = fixed.items.findIndex((x) => x.foodId === "rice_cooked");
+    if (i >= 0) {
+      fixedBefore = fixed.items.map((x) => ({ ...x }));
+      fixedBefore[i] = item("rice_cooked", fixed.items[i].grams + 80);
+      fixed.items = fixed.items.map((x, j) => (j === i ? { ...x, source: "typed" as const } : x));
+    }
+  }
+  const savedLogs = await db.insert(schema.foodLogs).values(logs).returning();
+  const savedCooked = await db.insert(schema.cooked).values(cooked).returning();
 
   // The shelf: products for the shopping list, with nutrition from our food table. Two favourites.
   await db.insert(schema.products).values(FOODS.filter((f) => f.waitrose && !f.dish).map((f) => ({
     id: f.id, name: f.waitrose!, section: f.section, foodId: f.id,
     kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat,
-    favourite: f.id === "chicken_thigh" || f.id === "skyr", source: "seed",
+    // Favourites on the shelf. Oats and bananas are not on next week's list, so a rule proposes adding them.
+    favourite: f.id === "chicken_thigh" || f.id === "oats" || f.id === "banana", source: "seed",
   })));
 
   // Next week's plan starts tomorrow, so tonight is still a decision.
   await makePlan(await household(a), 7, addDays(today, 1), PLAN_SEED);
+  await seedEvents({ now, today, people, logs: savedLogs, cooked: savedCooked, fixedBefore });
   return people;
+}
+
+/**
+ * A few past rows for the activity log, so it isn't empty on the first visit. All made up, and
+ * all about the seeded data above: the week's targets set by the rule, yesterday's and today's
+ * meals as the rules or the model read them, yesterday's dinner, one correction, and two
+ * changes the rules propose and that wait for a yes.
+ */
+async function seedEvents(x: {
+  now: Date; today: string; people: User[];
+  logs: (typeof schema.foodLogs.$inferSelect)[]; cooked: (typeof schema.cooked.$inferSelect)[]; fixedBefore: LoggedItem[] | null;
+}) {
+  const db = await getDb();
+  const { now, today, people } = x;
+  const [a, b] = people;
+  const at = (day: string, hhmm: string) => { const d = londonTime(day, hhmm); return d > now ? new Date(now.getTime() - 60_000) : d; };
+  const yesterday = addDays(today, -1);
+
+  // The rule sets this week's targets (it runs on the first read of a new week); dated Monday morning.
+  for (const u of people) await targetsFor(u, today);
+  const monday = addDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
+  await db.update(schema.events).set({ at: at(monday, "06:00") }).where(eq(schema.events.action, "targets.set"));
+
+  for (const l of x.logs.filter((l) => l.day === yesterday || l.day === today).sort((p, q) => +p.createdAt - +q.createdAt)) {
+    if (l.recipeId && l.meal === "dinner") continue; // the cooked dinner is one row below
+    const leftover = Boolean(l.recipeId);
+    const wasFixed = Boolean(x.fixedBefore && l.userId === a.id && l.day === yesterday && l.meal === "lunch" && l.source === "photo");
+    // The model's reading as it was, before the correction below.
+    const read = wasFixed ? { ...l, items: x.fixedBefore!, kcal: x.fixedBefore!.reduce((s, i) => s + i.kcal, 0), protein: x.fixedBefore!.reduce((s, i) => s + i.protein, 0) } : l;
+    await record({
+      actor: leftover ? `person:${l.userId}` : (l.handledBy as "rule" | "model"), action: "food.log", objectType: "meal", objectId: l.id,
+      reversible: true, at: l.createdAt,
+      after: { ...mealSnapshot(read), by: l.userId, photo: l.source === "photo", share: "solo", partner: null },
+    });
+    if (wasFixed) {
+      await record({
+        actor: `person:${a.id}`, action: "food.correct", objectType: "meal", objectId: l.id, reversible: true,
+        at: new Date(l.createdAt.getTime() + 4 * 60_000),
+        before: { ...mealSnapshot({ ...l, items: x.fixedBefore, kcal: x.fixedBefore.reduce((s, i) => s + i.kcal, 0), protein: x.fixedBefore.reduce((s, i) => s + i.protein, 0) }), index: l.items.findIndex((i) => i.source === "typed") },
+        after: { ...mealSnapshot(l), index: l.items.findIndex((i) => i.source === "typed") },
+      });
+    }
+  }
+
+  // Yesterday's dinner: Sam cooked it for both. No card to undo it from any more.
+  const last = x.cooked.find((c) => c.day === yesterday);
+  if (last) {
+    const plates = x.logs.filter((l) => l.day === yesterday && l.meal === "dinner").map((l) => ({ userId: l.userId, kcal: Math.round(l.kcal), protein: Math.round(l.protein) }));
+    await record({ actor: `person:${b.id}`, action: "portion.cook", objectType: "dinner", objectId: last.id, at: at(yesterday, "19:20"), after: { recipeId: last.recipeId, meal: "dinner", logged: true, plates } });
+  }
+
+  // Two rules propose changes this morning; they wait for a yes.
+  const before = (await db.select({ id: schema.proposals.id }).from(schema.proposals)).length;
+  for (const u of people) await proposeTargets(u, "rule");
+  await proposeShopping("rule");
+  if ((await db.select({ id: schema.proposals.id }).from(schema.proposals)).length > before) {
+    const when = at(today, "07:00");
+    await db.update(schema.proposals).set({ createdAt: when });
+    await db.update(schema.events).set({ at: when }).where(eq(schema.events.action, "proposal.create"));
+  }
 }
