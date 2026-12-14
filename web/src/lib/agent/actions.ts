@@ -75,6 +75,16 @@ async function loadMessage(id: number, userId: number) {
   return r[0];
 }
 
+/** A plate's foods as logged items, exactly as they will be written (and so counted). */
+export function plateLogItems(items: { food: string; grams: number }[]): LoggedItem[] {
+  return items.map((i) => {
+    const f = FOOD_BY_ID[i.food];
+    const k = i.grams / 100;
+    // The name is stored in Chinese and shown in the reader's language.
+    return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
+  });
+}
+
 /** Log each plate on a portion card for its person, as this meal. Returns the new log ids. */
 async function logPlates(c: PortionCard, people: User[]): Promise<number[]> {
   const r = RECIPE_BY_ID[c.recipeId];
@@ -82,12 +92,7 @@ async function logPlates(c: PortionCard, people: User[]): Promise<number[]> {
   for (const p of c.plateItems) {
     const u = people.find((x) => x.id === p.userId);
     if (!u) continue;
-    const items: LoggedItem[] = p.items.map((i) => {
-      const f = FOOD_BY_ID[i.food];
-      const k = i.grams / 100;
-      // The name is stored in Chinese and shown in the reader's language.
-      return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
-    });
+    const items = plateLogItems(p.items);
     // The title is stored in Chinese like every other log; logTitle() shows it from the recipe id.
     const row = await addFoodLog(u, { items, title: r?.name ?? c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });
     ids.push(row.id);
