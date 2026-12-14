@@ -32,8 +32,8 @@ export function ProposalBox({ v, busy, onDo, primary = true }: { v: ProposalView
           {v.rows.map((r) => (
             <tr key={r.label} className="border-t border-line">
               <td className="py-1.5 pr-2 text-caption text-text-2">{r.label}</td>
-              <td className="py-1.5 pl-3 text-text-2">{r.before}</td>
-              <td className={`py-1.5 pl-3 ${r.before !== r.after ? "font-bold" : "text-text-2"}`}>{r.after}</td>
+              <td className={`py-1.5 pl-3 text-text-2 ${r.before.length < 16 ? "whitespace-nowrap" : ""}`}>{r.before}</td>
+              <td className={`py-1.5 pl-3 ${r.after.length < 16 ? "whitespace-nowrap" : ""} ${r.before !== r.after ? "font-bold" : "text-text-2"}`}>{r.after}</td>
             </tr>
           ))}
         </tbody>
