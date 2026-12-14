@@ -2,7 +2,7 @@
 
 These are the items under "James decides" in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md), plus facts that only James knows. Nothing here has been guessed. Answer inline and the next run picks them up.
 
-**Status, 14 Dec 2026 (after Phase 6):** questions 1 to 12 are answered and applied. Question 13 is new from Phase 5 and open; it says what was done meanwhile, so nothing is waiting on it.
+**Status, 14 Dec 2026 (after Phase 6):** questions 1 to 12 are answered and applied. Questions 13 and 14 are new from Phases 5 and 6 and open; each says what was done meanwhile, so nothing is waiting on them.
 
 ## 1. Personal details in the planning documents (Phase 0)
 
@@ -183,4 +183,10 @@ Phase 5 removed the full-screen streak celebration, the confetti and the flame o
 Should the real app keep them (they were built to keep you both logging), or follow the demo and drop them too? The switch is one flag each: `demo` in `/api/streak` and in the workout view.
 
 *Meanwhile:* kept in the real app, never shown in the demo. The sparkles around the flame were removed everywhere, because their animation is gone from the stylesheet.
+
+## 14. The two runs in one folder, for docs/ai-process.md (Phase 6, 14 Dec 2026)
+
+You asked for [docs/ai-process.md](docs/ai-process.md) to include "two runs started in the same folder at once", with the commit that fixed it. The history does not show which commits came from which run, and I did not want to guess. Which commit, if any, cleaned up after it, and what went wrong (for example, one run overwriting the other's edit)?
+
+*Meanwhile:* the page says it happened, says the history does not mark it, and points here.
 
