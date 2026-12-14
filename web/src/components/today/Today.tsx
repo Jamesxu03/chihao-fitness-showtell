@@ -12,6 +12,9 @@ import { gramsText, kcalText, mealLabel, words, type MealKey } from "@/lib/i18n/
 import { today as T } from "@/lib/i18n/ui/today";
 import { streak as S } from "@/lib/i18n/ui/streak";
 import { common, kcalUnit, mealKeyOf } from "@/lib/i18n/ui/common";
+import { trust } from "@/lib/i18n/ui/trust";
+import { Src } from "../trust/Src";
+import { WhySheet } from "../trust/Why";
 
 const SLOTS = ["breakfast", "lunch", "dinner"] as const;
 /** After this time an unlogged meal reads "not logged, add it" instead of "not decided yet". */
@@ -19,8 +22,9 @@ const SLOT_END: Record<string, string> = { breakfast: "10:30", lunch: "14:30", d
 
 const say = (t: string) => `/?say=${encodeURIComponent(t)}`;
 
-function Row({ href, children }: { href?: string; children: React.ReactNode }) {
+function Row({ href, onClick, label, children }: { href?: string; onClick?: () => void; label?: string; children: React.ReactNode }) {
   const cls = "flex min-h-16 items-center gap-3 px-4 py-3";
+  if (onClick) return <button type="button" onClick={onClick} aria-label={label} className={`press w-full text-left ${cls}`}>{children}<Chevron /></button>;
   return href ? <Link href={href} className={`press ${cls}`}>{children}<Chevron /></Link> : <div className={cls}>{children}</div>;
 }
 
@@ -88,12 +92,14 @@ export function Today() {
 
   if (err && !d) return <main className="px-5 pt-16 text-center text-text-2">{t(T, lang).noServer}</main>;
   if (!d) return <main className="space-y-4 px-5 pt-6"><div className="skeleton h-44 w-full rounded-[20px]" /><div className="skeleton h-14 w-48" /><div className="skeleton h-4 w-full" /><div className="skeleton h-20 w-full rounded-[20px]" /></main>;
-  return <TodayView d={d} />;
+  return <TodayView d={d} onChanged={() => api<TodayData>("/api/today").then(setD).catch(() => {})} />;
 }
 
 /** The loaded Today screen, from data alone. */
-export function TodayView({ d }: { d: TodayData }) {
+export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => void }) {
   const lang = useLang();
+  const [why, setWhy] = useState<number | null>(null);
+  const whyLabel = t(trust, lang).why;
   const s = t(T, lang);
   const sep = t(words, lang).listSep;
   const line = t(common, lang).mealLine;
@@ -116,6 +122,7 @@ export function TodayView({ d }: { d: TodayData }) {
       <section style={{ ["--i" as string]: 1 }}>
         <p className="font-bold text-text-2">{over ? s.over(me.person.initial) : gain ? s.leftToEat(me.person.initial) : s.canStillEat(me.person.initial)}</p>
         <p className="mt-0.5 leading-none"><span className={`num text-display font-black ${over ? "text-flame" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">{kcalUnit(lang)}</span></p>
+        <Src e={me.est.left.kcal} className="mt-1" />
         <div className="bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ ["--fill" as string]: over ? "var(--flame)" : "var(--primary)" }}>
           <i style={{ width: `${Math.max(pct ? 6 : 0, pct)}%` }} />
         </div>
@@ -130,6 +137,7 @@ export function TodayView({ d }: { d: TodayData }) {
             <div className="bar mt-1.5" style={{ ["--fill" as string]: "var(--grape)", height: 8 }}><i style={{ width: `${protPct}%` }} /></div>
           </div>
         </div>
+        <Src e={me.est.eaten} className="mt-1" />
         {over && <p className="mt-2 text-caption font-bold text-text-2">{s.overNote}</p>}
       </section>
 
@@ -140,22 +148,22 @@ export function TodayView({ d }: { d: TodayData }) {
           const eaten = me.meals.filter((m) => keyOf(m) === key);
           const planned = key === "dinner" ? d.dinner : d[key];
           const time = d.times[key];
-          const kcal = eaten.reduce((a, m) => a + m.kcal, 0);
           if (eaten.length) {
-            const photo = eaten.find((m) => m.photo)?.photo;
-            return (
-              <Row key={key}>
-                {photo ? (
+            // One row per logged meal; each opens its Why panel.
+            return eaten.map((m) => (
+              <Row key={m.id} onClick={() => setWhy(m.id)} label={`${whyLabel} ${line(name, m.title)}`}>
+                {m.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/photo/${photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
+                  <img src={`/api/photo/${m.photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
                 ) : <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{line(name, eaten.map((m) => m.title).join(sep))}</span>
-                  <span className="block text-caption font-bold text-grape">{s.protein(g(eaten.reduce((a, m) => a + m.protein, 0)))}</span>
+                  <span className="block truncate font-bold">{line(name, m.title)}</span>
+                  <span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span>
+                  <Src e={m.est} />
                 </span>
-                <span className="num font-black">{fmt(kcal)}</span>
+                <span className="num font-black">{fmt(m.kcal)}</span>
               </Row>
-            );
+            ));
           }
           const past = nowHm > (SLOT_END[key] ?? "24:00");
           if (planned) {
@@ -184,9 +192,9 @@ export function TodayView({ d }: { d: TodayData }) {
         {me.meals.filter((m) => !(SLOTS as readonly string[]).includes(keyOf(m) ?? "")).map((m) => {
           const k = keyOf(m);
           return (
-            <Row key={m.id}>
+            <Row key={m.id} onClick={() => setWhy(m.id)} label={`${whyLabel} ${line(k ? mealLabel(k, lang) : m.meal, m.title)}`}>
               <IconTile tone={k ? MEAL_TONE[k] : "bg-surface-2 text-text-2"}>{k ? one[k] : m.meal.slice(0, 1)}</IconTile>
-              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span><Src e={m.est} /></span>
               <span className="num font-black">{fmt(m.kcal)}</span>
             </Row>
           );
@@ -243,6 +251,7 @@ export function TodayView({ d }: { d: TodayData }) {
                   ? s.partnerOver(d.partner.person.initial, kcalText(-d.partner.remaining, lang))
                   : s.partnerLeft(d.partner.person.initial, d.partner.person.goal === "gain", kcalText(Math.max(0, d.partner.remaining), lang))}
               </span>
+              <Src e={d.partner.est.left.kcal} />
               <span className="block text-caption font-bold text-text-2">
                 {s.partnerMeals(d.partner.meals.length)}{d.partner.workout?.status === "done" ? s.partnerTrained(d.partner.workout.title) : ""}
               </span>
@@ -251,6 +260,7 @@ export function TodayView({ d }: { d: TodayData }) {
           </Row>
         </section>
       )}
+      <WhySheet id={why} onClose={() => setWhy(null)} onChanged={onChanged} />
     </main>
   );
 }

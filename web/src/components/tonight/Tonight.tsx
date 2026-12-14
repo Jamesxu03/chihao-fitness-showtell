@@ -10,6 +10,10 @@ import { gramsText, kcalText, words } from "@/lib/i18n/words";
 import { tonight as T } from "@/lib/i18n/ui/tonight";
 import { cards as C } from "@/lib/i18n/ui/cards";
 import { common } from "@/lib/i18n/ui/common";
+import { trust } from "@/lib/i18n/ui/trust";
+import { Src, SrcPct } from "../trust/Src";
+import { WhyPanel } from "../trust/Why";
+import { ProposalBox, type Decision } from "../trust/Proposal";
 
 type Person = TonightData["people"][number];
 type Option = TonightData["options"][number];
@@ -20,6 +24,8 @@ export type Sel =
   | { kind: "leftovers" }
   | { kind: "shelf" }
   | { kind: "decided" }
+  /** A logged meal's Why panel. */
+  | { kind: "meal"; id: number; userId: number }
   | null;
 
 /** The Tonight screen: loads its data, then renders TonightView. */
@@ -109,6 +115,7 @@ function PersonInputs({ p, open }: { p: Person; open: (s: Sel) => void }) {
       <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${leftLine(p, lang)}`)}>
         <span className="num block font-bold">{leftLine(p, lang)}</span>
         <span className="num block text-caption text-text-2">{p.proteinLeft > 0 ? s.proteinToGo(gramsText(p.proteinLeft, lang)) : s.proteinMet}</span>
+        <Src e={p.est.left} />
       </InputRow>
       <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${s.exclusions}`)}>
         <span className="block text-caption">{p.excludes.length ? s.doesntEat(p.excludes.join(t(words, lang).listSep)) : s.eatsAll}</span>
@@ -198,7 +205,7 @@ function OptionCard({ o, d, on, pick }: { o: Option; d: TonightData; on: boolean
         {chosen && <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-caption font-bold text-success">{s.picked}</span>}
       </span>
       <span className="mt-3 block pl-7"><Reasons o={o} /></span>
-      {!d.decided && <span className="mt-3 block border-t border-line pl-7 pt-3"><Effects o={o} people={d.people} /></span>}
+      {!d.decided && <span className="mt-3 block border-t border-line pl-7 pt-3"><Effects o={o} people={d.people} /><SrcPct src="recipe" className="mt-1" /></span>}
     </button>
   );
 }
@@ -248,6 +255,7 @@ function OptionDetail({ o, d, busy, cook }: { o: Option; d: TonightData; busy: b
                 <span className="block">{leftLine(p, lang)} <span aria-hidden>→</span></span>
                 <span className="block font-bold">{s.after(p.person.goal === "gain", e.remainingAfter, k)}</span>
                 <span className="block text-caption text-text-2">{s.proteinAfter(e.proteinLeftAfter)}</span>
+                <Src e={e.afterEst} />
               </span>
             </li>
           );
@@ -280,9 +288,9 @@ function DecidedDetail({ d, busy, undo }: { d: TonightData; busy: boolean; undo:
       <H3>{s.nowLeft}</H3>
       <ul className="mt-2 space-y-2">
         {d.people.map((p) => (
-          <li key={p.person.userId} className="flex items-center gap-2">
+          <li key={p.person.userId} className="flex items-start gap-2">
             <Avatar initial={p.person.initial} color={p.person.color} size={24} />
-            <span className="num">{leftLine(p, lang)}</span>
+            <span className="num">{leftLine(p, lang)}<Src e={p.est.left} /></span>
           </li>
         ))}
       </ul>
@@ -295,9 +303,10 @@ function DecidedDetail({ d, busy, undo }: { d: TonightData; busy: boolean; undo:
   );
 }
 
-function PersonDetail({ p }: { p: Person }) {
+function PersonDetail({ p, d, open, decide, busy }: { p: Person; d: TonightData; open: (s: Sel) => void; decide: (id: number, x: Decision) => void; busy: Decision | null }) {
   const lang = useLang();
   const s = t(T, lang);
+  const props = d.proposals.filter((x) => x.userId === p.person.userId);
   const r = p.readiness;
   const readings = [
     r.recovery != null && [s.readings.recovery, `${Math.round(r.recovery)}${s.units.pct}`],
@@ -311,15 +320,26 @@ function PersonDetail({ p }: { p: Person }) {
       <PanelTitle>{p.name}</PanelTitle>
       <H3>{s.today}</H3>
       <p className="num mt-2 font-bold">{leftLine(p, lang)}</p>
-      <p className="num text-caption text-text-2">{s.target(kcalText(p.target, lang), gramsText(p.proteinTarget, lang))}</p>
+      <Src e={p.est.left} />
+      <p className="num mt-1 text-caption text-text-2">{s.target(kcalText(p.target, lang), gramsText(p.proteinTarget, lang))}</p>
       <p className="num text-caption text-text-2">{s.eaten(kcalText(p.eaten, lang), gramsText(p.protein, lang))}</p>
+      <Src e={p.est.eaten} />
+      {props.map((x) => (
+        <div key={x.view.id} className="mt-3 rounded-2xl border-2 border-line p-3">
+          <ProposalBox v={x.view} busy={busy} onDo={(a) => decide(x.view.id, a)} primary={false} />
+        </div>
+      ))}
       <H3>{s.mealsToday}</H3>
       {p.meals.length ? (
         <ul className="mt-1 divide-y divide-line">
           {p.meals.map((m) => (
-            <li key={m.id} className="flex items-baseline gap-3 py-2">
-              <span className="min-w-0 flex-1"><span className="block text-caption text-text-2">{m.meal}</span><span className="block">{m.title}</span></span>
-              <span className="num shrink-0 text-right">{kcalText(m.kcal, lang)}<span className="block text-caption text-text-2">{gramsText(m.protein, lang)}</span></span>
+            <li key={m.id}>
+              <button type="button" onClick={() => open({ kind: "meal", id: m.id, userId: p.person.userId })} aria-label={`${t(trust, lang).why} ${m.meal}: ${m.title}`}
+                className="press flex w-full items-baseline gap-3 py-2 text-left hover:bg-surface-2">
+                <span className="min-w-0 flex-1"><span className="block text-caption text-text-2">{m.meal}</span><span className="block">{m.title}</span><Src e={m.est} /></span>
+                <span className="num shrink-0 text-right">{kcalText(m.kcal, lang)}<span className="block text-caption text-text-2">{gramsText(m.protein, lang)}</span></span>
+                <Chevron />
+              </button>
             </li>
           ))}
         </ul>
@@ -390,7 +410,22 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
   const toast = useToast();
   const [sel, setSel] = useState<Sel>(initial);
   const [busy, setBusy] = useState(false);
+  const [deciding, setDeciding] = useState<Decision | null>(null);
   const failed = t(common, lang).failed;
+  const reload = () => api<TonightData>("/api/tonight").then((x) => onData?.(x)).catch(() => {});
+  /** Apply, "Not now" or undo a proposed change to someone's targets; then the numbers reload. */
+  const decide = async (id: number, x: Decision) => {
+    setDeciding(x);
+    try {
+      await api(`/api/proposals/${id}`, { body: { do: x } });
+      await reload();
+      if (x === "apply") toast({ text: t(trust, lang).appliedToast });
+    } catch (e) {
+      toast({ text: (e as Error).message || failed });
+    } finally {
+      setDeciding(null);
+    }
+  };
 
   const panel = useRef<HTMLElement>(null);
   // Keyboard and screen-reader users land in the panel when they pick something.
@@ -432,7 +467,15 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
   const person = sel?.kind === "person" ? d.people.find((p) => p.person.userId === sel.userId) ?? null : null;
   const shown: ReactNode =
     option ? <OptionDetail o={option} d={d} busy={busy} cook={() => cook(option)} />
-      : person ? <PersonDetail p={person} />
+      : person ? <PersonDetail p={person} d={d} open={setSel} decide={decide} busy={deciding} />
+        : sel?.kind === "meal" ? (
+          <>
+            <button type="button" onClick={() => setSel({ kind: "person", userId: sel.userId })} className="press -ml-1 mb-1 h-11 rounded-lg px-1 font-bold text-sky">
+              ‹ {d.people.find((x) => x.person.userId === sel.userId)?.name}
+            </button>
+            <WhyPanel key={sel.id} id={sel.id} onChanged={reload} />
+          </>
+        )
         : sel?.kind === "leftovers" ? <LeftoversDetail d={d} />
           : sel?.kind === "shelf" ? <ShelfDetail d={d} />
             : (sel?.kind === "decided" || !sel) && d.decided ? <DecidedDetail d={d} busy={busy} undo={undo} />

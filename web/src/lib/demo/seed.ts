@@ -352,7 +352,7 @@ async function seedEvents(x: {
       await record({
         actor: `person:${a.id}`, action: "food.correct", objectType: "meal", objectId: l.id, reversible: true,
         at: new Date(l.createdAt.getTime() + 4 * 60_000),
-        before: { ...mealSnapshot({ ...l, items: x.fixedBefore, kcal: x.fixedBefore.reduce((s, i) => s + i.kcal, 0), protein: x.fixedBefore.reduce((s, i) => s + i.protein, 0) }), index: l.items.findIndex((i) => i.source === "typed") },
+        before: { ...mealSnapshot({ ...l, items: x.fixedBefore!, kcal: x.fixedBefore!.reduce((s, i) => s + i.kcal, 0), protein: x.fixedBefore!.reduce((s, i) => s + i.protein, 0) }), index: l.items.findIndex((i) => i.source === "typed") },
         after: { ...mealSnapshot(l), index: l.items.findIndex((i) => i.source === "typed") },
       });
     }

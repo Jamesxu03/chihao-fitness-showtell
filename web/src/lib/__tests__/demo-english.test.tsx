@@ -68,6 +68,14 @@ import { POST as postAction } from "@/app/api/actions/route";
 import { POST as viewAs } from "@/app/api/demo/view-as/route";
 import { GET as getWorkout, POST as postWorkout } from "@/app/api/workouts/[id]/route";
 import { GET as demoDoor } from "@/app/demo/route";
+import { GET as getActivity } from "@/app/api/activity/route";
+import { POST as undoFromLog } from "@/app/api/activity/undo/route";
+import { GET as getMeal, POST as correctMeal } from "@/app/api/meals/[id]/route";
+import { POST as decideProposal } from "@/app/api/proposals/[id]/route";
+import { ActivityView } from "@/components/activity/Activity";
+import { WhyView } from "@/components/trust/Why";
+import type { Activity } from "../activity";
+import type { Why } from "../meals";
 
 /** Every string in a JSON value that has a Chinese character, with where it was. */
 function chineseIn(v: unknown, path = "$"): string[] {
@@ -92,6 +100,7 @@ type ActionOut = { card: Card; added: ChatMessage[] };
 const seen = {
   json: [] as { what: string; body: unknown }[], messages: [] as ChatMessage[], today: [] as unknown[],
   me: [] as unknown[], streak: null as unknown, workouts: [] as unknown[], tonight: [] as Tonight[],
+  activity: [] as Activity[], why: [] as Why[],
 };
 const keep = <T,>(what: string, body: T): T => { seen.json.push({ what, body }); return body; };
 
@@ -138,6 +147,32 @@ describe("demo path in English", () => {
     const undone = keep("tonight undo", await call<{ tonight: Tonight }>(undoTonight(post({ messageId: cooked.messageId }))));
     expect(undone.tonight.decided).toBeNull();
     expect(undone.tonight.people.map((p) => p.remaining)).toEqual(first.people.map((p) => p.remaining));
+  });
+
+  it("the activity log, the Why panel and a proposal", async () => {
+    // The log is not empty on the first visit, and two changes wait for a yes.
+    const first = keep("activity", await call<Activity>(getActivity()));
+    expect(first.rows.length).toBeGreaterThan(5);
+    expect(first.proposals.length).toBeGreaterThan(0);
+    seen.activity.push(first);
+    // The Why panel for a meal the model read from a photo, then a correction.
+    const photoRow = first.rows.find((r) => r.actor.kind === "model" && r.mealId != null)!;
+    expect(photoRow).toBeTruthy();
+    const ctx = { params: Promise.resolve({ id: String(photoRow.mealId) }) };
+    const why = keep("why", await call<Why>(getMeal(new Request("http://demo.test/x"), ctx)));
+    expect(why.handledBy).toBe("model");
+    seen.why.push(why);
+    const fixed = keep("why corrected", await call<Why>(correctMeal(post({ index: 0, grams: why.items[0].grams + 20 }), ctx)));
+    expect(fixed.total.kcal.v).toBeGreaterThan(why.total.kcal.v);
+    seen.why.push(fixed);
+    // A proposal: "Not now" to one, Apply the other, then undo it from the log.
+    const [p1, p2] = first.proposals;
+    keep("proposal dismiss", await call(decideProposal(post({ do: "dismiss" }), { params: Promise.resolve({ id: String(p1.id) }) })));
+    if (p2) keep("proposal apply", await call(decideProposal(post({ do: "apply" }), { params: Promise.resolve({ id: String(p2.id) }) })));
+    const after = keep("activity after", await call<Activity>(getActivity()));
+    seen.activity.push(after);
+    const undoable = after.rows.find((r) => r.reversible && !r.undone)!;
+    seen.activity.push(keep("activity undo", await call<Activity>(undoFromLog(post({ eventId: undoable.id })))));
   });
 
   it("Today, the header data and the chat history", async () => {
@@ -255,7 +290,10 @@ describe("demo path in English", () => {
         null, { kind: "decided" }, { kind: "leftovers" }, { kind: "shelf" },
         ...d.options.map((o) => ({ kind: "option", id: o.id })),
         ...d.people.map((p) => ({ kind: "person", userId: p.person.userId })),
+        ...d.people.flatMap((p) => p.meals.slice(0, 1).map((m) => ({ kind: "meal", id: m.id, userId: p.person.userId }))),
       ] as Sel[]).map((sel) => ({ what: `tonight ${i} ${sel ? JSON.stringify(sel) : "(nothing picked)"}`, node: <ToastProvider><TonightView d={d} initial={sel} /></ToastProvider> }))),
+      ...seen.activity.map((d, i) => ({ what: `activity ${i}`, node: <ToastProvider><ActivityView d={d} /></ToastProvider> })),
+      ...seen.why.map((d, i) => ({ what: `why panel ${i}`, node: <ToastProvider><WhyView d={d} /></ToastProvider> })),
       { what: "chat, empty", node: <ChatEmpty /> },
       ...[8, 12, 18, 21].map((h) => ({ what: `quick replies ${h}h`, node: <ChipsRow chips={quickChips(lang, new Date(noon.getTime() + (h - 12) * 3600_000))} /> })),
       { what: "default quick replies", node: <ChipsRow chips={defaultChips(lang)} /> },
@@ -304,6 +342,29 @@ describe("demo path in English", () => {
     expect(why).toBeGreaterThan(cook);
     // The button sits in the flow, not stuck over the table.
     expect(panel.slice(0, cook)).not.toMatch(/sticky bottom-0/);
+  });
+
+  it("every calorie number on Tonight, Today, the log and the Why panel carries a source and a rough range", () => {
+    const tonightHtml = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "person", userId: seen.tonight[0].people[0].person.userId }} /></ToastProvider>);
+    expect(tonightHtml).toMatch(/(photo estimate|typed|recipe|product label|generic table|mixed sources) · rough range [\d,]+–[\d,]+ kcal/);
+    const option = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "option", id: seen.tonight[0].options[0].id }} /></ToastProvider>);
+    expect(option).toContain("Rough range");
+    expect(option).toContain("recipe · rough range ±10%");
+    const today = html("en", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
+    expect(today.match(/rough range/g)?.length ?? 0).toBeGreaterThan(3);
+    const why = html("en", <ToastProvider><WhyView d={seen.why[0]} /></ToastProvider>);
+    expect(why).toContain("Gemini, the model, read the photo");
+    expect(why).toContain("Food table:");
+    expect(why.match(/rough range/g)?.length).toBeGreaterThan(seen.why[0].items.length);
+    const log = html("en", <ToastProvider><ActivityView d={seen.activity[0]} /></ToastProvider>);
+    expect(log).toContain("Waiting for a yes");
+    expect(log).toContain(">Apply<");
+    expect(log).toContain(">Not now<");
+    expect(log).toContain(">Undo<");
+    // The header has four places: Tonight, Chat, Today and Activity.
+    const shell = html("en", <Shell><p>page</p></Shell>);
+    expect(shell.match(/<nav[^>]*>.*?<\/nav>/)![0].match(/<a /g)).toHaveLength(4);
+    expect(shell).toContain(">Activity<");
   });
 
   it("the home-screen name in English is Eat well, train well", async () => {

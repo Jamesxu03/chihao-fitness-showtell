@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import type { User } from "./auth";
 import type { LoggedItem } from "./db/schema";
@@ -276,6 +276,18 @@ async function rowOf(e: EventRow, h: Household, lang: Lang, byId: Map<number, Ev
     text, change, est, mealId,
     reversible: e.reversible, undone: Boolean(e.undoneAt), isUndo: e.undoOf != null,
   };
+}
+
+/** One meal's rows, oldest first, for the Why panel's "On the record". */
+export async function mealRows(me: User, logId: number, lang: Lang): Promise<ActivityRow[]> {
+  const h = await household(me, lang);
+  const db = await getDb();
+  const rows = await db.select().from(schema.events)
+    .where(and(eq(schema.events.objectType, "meal"), eq(schema.events.objectId, String(logId)))).orderBy(schema.events.id);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const out: ActivityRow[] = [];
+  for (const e of rows) out.push(await rowOf(e, h, lang, byId));
+  return out;
 }
 
 /** The activity page: changes waiting for a yes, then every action, newest first. */

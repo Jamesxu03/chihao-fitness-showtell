@@ -51,6 +51,9 @@ const s = dict({
       : "You asked for a plan. Applying it sets these dinners and builds the shopping list.",
     noDinner: "Not planned",
     shoppingList: "Shopping list",
+    byRule: "Proposed by a fixed rule",
+    byModel: "Proposed by the model",
+    byPerson: (name: string) => `Proposed by ${name}`,
     stale: "This proposal was already decided.",
     gone: "The plan this was for is gone.",
     and: " and ",
@@ -70,6 +73,9 @@ const s = dict({
     planWhy: (replaces) => replaces ? "你要了一个计划。应用后会替换这几天原来的安排，并重新生成购物清单。" : "你要了一个计划。应用后会定下这几天的晚饭，并生成购物清单。",
     noDinner: "没安排",
     shoppingList: "购物清单",
+    byRule: "固定规则提议",
+    byModel: "模型提议",
+    byPerson: (name) => `${name}提议`,
     stale: "这个提议已经处理过了。",
     gone: "这个提议对应的计划已经没有了。",
     and: "和",
@@ -267,7 +273,9 @@ export async function viewProposal(p: ProposalRow, lang: Lang, people?: User[]):
   const w = t(s, lang);
   const users = people ?? await allUsers();
   const nameOf = (id: number | null) => users.find((u) => u.id === id)?.name ?? "";
-  const base = { id: p.id, kind: p.kind as ProposalKind, actor: p.actor, status: p.status, eventId: p.eventId };
+  const pid = p.actor.startsWith("person:") ? Number(p.actor.slice(7)) : null;
+  const by = pid ? w.byPerson(nameOf(pid)) : p.actor === "model" ? w.byModel : w.byRule;
+  const base = { id: p.id, kind: p.kind as ProposalKind, actor: p.actor, by, status: p.status, eventId: p.eventId };
   if (p.kind === "targets") {
     const b = p.before as unknown as Macros;
     const a = p.after as unknown as Macros & { rate: number; goalRate: number };

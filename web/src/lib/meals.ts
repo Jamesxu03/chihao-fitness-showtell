@@ -59,10 +59,8 @@ export async function whyFor(me: User, id: number, lang?: Lang) {
   const l = await mealById(id);
   if (!l || !h.both.some((u) => u.id === l.userId)) throw new ActionError(t(s, L).notFound);
   const u = h.both.find((x) => x.id === l.userId)!;
-  const db = await getDb();
-  const corrections = await db.select().from(schema.events)
-    .where(and(eq(schema.events.objectType, "meal"), eq(schema.events.objectId, String(l.id))))
-    .orderBy(schema.events.id);
+  // Loaded late: the activity log module imports this one.
+  const { mealRows } = await import("./activity");
   // Older logs have no handledBy: a recipe split and the seed are rules; a photo needed the model.
   const handledBy: "rule" | "model" = (l.handledBy as "rule" | "model" | null) ?? (l.source === "photo" ? "model" : "rule");
   return {
@@ -84,8 +82,8 @@ export async function whyFor(me: User, id: number, lang?: Lang) {
       source: itemSource(i, l.source) as SourceKey, est: itemsEst([i], l.source), match: matchOf(i, L),
     })),
     total: itemsEst(l.items, l.source),
-    /** Ids of this meal's events, for "on the record" in the panel. */
-    events: corrections.map((e) => ({ id: e.id, action: e.action, at: e.at.toISOString(), actor: e.actor })),
+    /** This meal's rows of the activity log, oldest first: "On the record". */
+    events: await mealRows(me, l.id, L),
     /** Food names for the correction field's suggestions. */
     foods: FOODS.map((f) => (L === "en" ? f.en : f.zh)),
   };
