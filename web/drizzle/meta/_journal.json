@@ -15,6 +15,13 @@
       "when": 1797261091696,
       "tag": "0001_demo_ai_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797266739510,
+      "tag": "0002_trust",
+      "breakpoints": true
     }
   ]
 }
