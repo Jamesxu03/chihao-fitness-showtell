@@ -1,7 +1,7 @@
 /**
  * Where a calorie or protein number came from, and its rough range.
  *
- * The range rule is written in DESIGN.md ("Sources and rough ranges"). It is a rule of thumb
+ * The range rule is written in DESIGN.md, section 14 ("rough range"). It is a rule of thumb
  * by source, not a measured accuracy, and the interface always calls it a "rough range".
  * Safe to import from both server and client code.
  */

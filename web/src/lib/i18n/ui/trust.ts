@@ -6,7 +6,7 @@ type Src = SourceKey | "mixed" | "none";
 
 export const trust = dict({
   en: {
-    // Sources and rough ranges (DESIGN.md: "Sources and rough ranges")
+    // Sources and rough ranges (DESIGN.md, section 14)
     src: { photo: "photo estimate", typed: "typed", recipe: "recipe", label: "product label", table: "generic table", mixed: "mixed sources", none: "nothing logged yet" } as Record<Src, string>,
     range: (lo: string, hi: string) => `rough range ${lo}–${hi}`,
     rangePct: (pct: number) => `rough range ±${pct}%`,
