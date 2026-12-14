@@ -2,6 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { runAction, type Card, type ChatMessage } from "@/lib/client";
 import { useToast } from "../ui";
+import { common } from "@/lib/i18n/ui/common";
+import { useT } from "../I18n";
 
 export type CardProps<C extends Card = Card> = {
   msgId: number;
@@ -14,6 +16,7 @@ export type CardProps<C extends Card = Card> = {
 export function useAction(p: CardProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const toast = useToast();
+  const failed = useT(common).failed;
   async function run(action: Record<string, unknown> & { type: string }, key = action.type) {
     setBusy(key);
     try {
@@ -22,7 +25,7 @@ export function useAction(p: CardProps) {
       if (r.added.length) p.onAdded(r.added);
       return r;
     } catch (e) {
-      toast({ text: (e as Error).message || "没成功，再试一次" });
+      toast({ text: (e as Error).message || failed });
       return null;
     } finally {
       setBusy(null);

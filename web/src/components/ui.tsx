@@ -1,5 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from "react";
+import { common } from "@/lib/i18n/ui/common";
+import { useT } from "./I18n";
 
 type Tone = "primary" | "sky" | "flame" | "grape" | "him" | "her";
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost"; tone?: Tone; size?: "md" | "lg" | "card"; loading?: boolean };
@@ -28,7 +30,7 @@ export function Button({ variant = "secondary", tone = "primary", size = "card",
 }
 
 export function Spinner({ className = "" }: { className?: string }) {
-  return <span className={`inline-block h-4 w-4 rounded-full border-2 border-current border-r-transparent animate-spin ${className}`} aria-label="加载中" />;
+  return <span className={`inline-block h-4 w-4 rounded-full border-2 border-current border-r-transparent animate-spin ${className}`} aria-label={useT(common).loading} />;
 }
 
 /** Quick replies and filter chips: pill, 36 high, 44 touch area via padding. */
@@ -64,7 +66,7 @@ export function Chevron() {
   return <span className="text-text-2" aria-hidden>›</span>;
 }
 
-// ── Toast: "✓ 已记下 · 撤销", slides up, fades after 10 s ─────────────────────
+// ── Toast: "✓ Logged · Undo", slides up, fades after 10 s ─────────────────────
 type ToastT = { id: number; text: string; action?: { label: string; run: () => void } };
 const ToastCtx = createContext<(t: Omit<ToastT, "id">) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);

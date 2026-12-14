@@ -4,27 +4,13 @@ import { api } from "@/lib/client";
 import type { Streak } from "@/lib/streak/compute";
 import { Button } from "../ui";
 import { Flame, Ticker, WeekRow } from "./Flame";
+import { streak as S } from "@/lib/i18n/ui/streak";
+import { useT } from "../I18n";
 
 type StreakResp = { me: Streak; couple: Streak | null; partner: { initial: string; color: "him" | "her"; litToday: boolean } | null };
 
 const KEY = "flame-celebrated";
 const CONFETTI = ["var(--flame)", "var(--flame-2)", "var(--primary)", "var(--sky)", "var(--grape)", "var(--berry)"];
-
-const LINES = [
-  "一顿一顿来，火苗就一直亮着。",
-  "今天的份已经到手了。",
-  "记下来就算数，不用完美。",
-  "又是一天，稳稳的。",
-  "小小一步，连起来就很长。",
-];
-const MILESTONE_LINES: Record<number, string> = {
-  3: "三天了，习惯开始成形。",
-  7: "整整一周！还赚到一个冻结，漏一天也不怕。",
-  14: "两周不间断，已经比大多数人走得远。",
-  30: "一个月！这已经是你的日常了。",
-  50: "五十天，火苗越烧越旺。",
-  100: "一百天。真的很了不起。",
-};
 
 /**
  * After a log: if this is the first thing that lit today, show the full-screen flame
@@ -49,9 +35,11 @@ export function useStreakCelebration() {
 
 function StreakCelebration({ data, onDone }: { data: StreakResp; onDone: () => void }) {
   const s = data.me;
+  const L = useT(S);
   const [leaving, setLeaving] = useState(false);
   const milestone = s.milestone;
-  const line = milestone ? (MILESTONE_LINES[milestone] ?? `${milestone} 天里程碑！`) : LINES[s.count % LINES.length];
+  const line = milestone ? (L.milestones[milestone] ?? L.milestone(milestone)) : L.lines[s.count % L.lines.length];
+  const [nb, na] = s.next ? L.toNext(s.next.inDays, s.next.at) : ["", ""];
   const done = () => { setLeaving(true); setTimeout(onDone, 220); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && done();
@@ -61,7 +49,7 @@ function StreakCelebration({ data, onDone }: { data: StreakResp; onDone: () => v
   }, []);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`连续 ${s.count} 天`}
+    <div role="dialog" aria-modal="true" aria-label={L.streakOf(s.count)}
       className={`fixed inset-0 z-[60] flex flex-col bg-bg transition-opacity duration-200 ${leaving ? "opacity-0" : "fadein"}`}>
       {milestone && <Confetti />}
       <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col items-center px-6 pt-[14vh] text-center">
@@ -72,25 +60,25 @@ function StreakCelebration({ data, onDone }: { data: StreakResp; onDone: () => v
         <p className="mt-2 leading-none text-flame">
           <Ticker from={Math.max(0, s.before)} to={s.count} className="text-[88px] font-black" />
         </p>
-        <p className="rise mt-1 text-[22px] font-black text-flame" style={{ animationDelay: "500ms" }}>{milestone ? `${milestone} 天里程碑！` : "天连续"}</p>
+        <p className="rise mt-1 text-[22px] font-black text-flame" style={{ animationDelay: "500ms" }}>{milestone ? L.milestone(milestone) : L.dayStreak}</p>
         <p className="rise mt-3 font-bold text-text-2" style={{ animationDelay: "650ms" }}>{line}</p>
 
         <div className="rise tile mt-8 w-full p-4" style={{ animationDelay: "780ms" }}>
           <WeekRow week={s.week} celebrate />
           <p className="mt-3 text-caption font-bold text-text-2">
-            {s.next ? <>再 <span className="num font-black text-flame">{s.next.inDays}</span> 天到 {s.next.at} 天</> : "已经走得很远了"}
-            {s.freezes > 0 && <span className="text-sky"> · 冻结 ×{s.freezes}</span>}
+            {s.next ? <>{nb}<span className="num font-black text-flame">{s.next.inDays}</span>{na}</> : L.farAlready}
+            {s.freezes > 0 && <span className="text-sky"> · {L.freezes(s.freezes)}</span>}
           </p>
         </div>
 
         {data.couple && data.partner && (
           <p className="rise mt-4 text-caption font-bold text-text-2" style={{ animationDelay: "900ms" }}>
-            {data.couple.litToday ? <>两个人一起 <span className="num font-black text-flame">{data.couple.count}</span> 天</> : `${data.partner.initial} 今天还没记，叫一下？`}
+            {data.couple.litToday ? <>{L.together(data.couple.count)[0]}<span className="num font-black text-flame">{data.couple.count}</span>{L.together(data.couple.count)[1]}</> : L.partnerNotYet(data.partner.initial)}
           </p>
         )}
       </div>
       <div className="safe-bottom mx-auto w-full max-w-[480px] px-6 pb-4">
-        <Button variant="primary" tone="flame" size="lg" className="rise w-full" style={{ animationDelay: "1000ms" }} onClick={done} autoFocus>继续</Button>
+        <Button variant="primary" tone="flame" size="lg" className="rise w-full" style={{ animationDelay: "1000ms" }} onClick={done} autoFocus>{L.continue}</Button>
       </div>
     </div>
   );

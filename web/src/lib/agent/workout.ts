@@ -2,7 +2,8 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "../db";
 import type { User } from "../auth";
-import { buildWorkout, nextTemplate, templatesFor, EXERCISES, type History, type Readiness } from "../training/program";
+import { adjustedText, buildWorkout, localExercises, nextTemplate, templatesFor, templateTitle, EXERCISES, type History, type Readiness } from "../training/program";
+import { dict, t, type Lang } from "../i18n";
 import { readiness as readinessOf } from "../wearables/readiness";
 import { addDays, localDay } from "../time";
 import type { WorkoutCard } from "./cards";
@@ -10,31 +11,50 @@ import { ref, type Household, type Reply } from "./common";
 
 type WorkoutRow = typeof schema.workouts.$inferSelect;
 
-export async function readinessFor(userId: number, day = localDay()): Promise<Readiness> {
+const s = dict({
+  en: {
+    done: (sets: number, volume: string | null, mins: number | null) =>
+      `Done: ${sets} ${sets === 1 ? "set" : "sets"}${volume ? `, ${volume} kg lifted in total` : ""}${mins ? `, in ${mins} min` : ""}.`,
+    rest: (title: string) => `OK, rest today. Next time: ${title}.`,
+    unfinished: "Today's workout isn't finished yet. Carry on:",
+    intro: (title: string, minutes: number, last: string | null) => `Today: ${title}, about ${minutes} min${last ? `. Last session was ${last}` : ""}.`,
+    today: "today", yesterday: "yesterday", ago: (n: number) => `${n} days ago`, longAgo: "over two weeks ago",
+  },
+  zh: {
+    done: (sets, volume, mins) => `做完了 ${sets} 组${volume ? `，总重量 ${volume} kg` : ""}${mins ? `，用时 ${mins} 分钟` : ""}。`,
+    rest: (title) => `好，今天休息。下次练「${title}」。`,
+    unfinished: "今天的训练还没结束，接着练：",
+    intro: (title, minutes, last) => `今天练「${title}」，大约 ${minutes} 分钟${last ? `，上次练是${last}` : ""}。`,
+    today: "今天", yesterday: "昨天", ago: (n) => `${n} 天前`, longAgo: "两周多以前",
+  },
+});
+
+export async function readinessFor(userId: number, day = localDay(), lang: Lang = "zh"): Promise<Readiness> {
   const db = await getDb();
   const rows = await db.select().from(schema.wearableDaily)
     .where(eq(schema.wearableDaily.userId, userId)).orderBy(desc(schema.wearableDaily.day)).limit(30);
   const hist = rows.reverse();
   // Prefer WHOOP recovery when both exist for today.
   const today = rows.filter((r) => r.day === day).sort((a) => (a.source === "whoop" ? -1 : 1))[0];
-  return readinessOf(today ?? undefined, hist);
+  return readinessOf(today ?? undefined, hist, lang);
 }
 
-export function workoutCard(w: WorkoutRow, u: User, readiness: string | null): WorkoutCard {
-  const t = templatesFor(u.goal as "gain" | "lose").find((x) => x.id === w.templateId);
+/** The card for a stored workout. Stored text is Chinese; titles, names, hints and notes are shown in `lang`. */
+export function workoutCard(w: WorkoutRow, u: User, readiness: string | null, lang: Lang = "zh"): WorkoutCard {
+  const tpl = templatesFor(u.goal as "gain" | "lose").find((x) => x.id === w.templateId);
   return {
-    type: "workout", workoutId: w.id, person: ref(u), title: w.title, minutes: t?.minutes ?? 45,
-    readiness, adjusted: w.adjusted, exercises: w.exercises,
+    type: "workout", workoutId: w.id, person: ref(u), title: templateTitle(w.templateId, w.title, lang), minutes: tpl?.minutes ?? 45,
+    readiness, adjusted: adjustedText(w.adjusted, lang), exercises: localExercises(w.exercises, lang),
     restUntil: w.restUntil ? w.restUntil.toISOString() : null,
-    status: w.status as WorkoutCard["status"], summary: w.status === "done" ? doneSummary(w) : null,
+    status: w.status as WorkoutCard["status"], summary: w.status === "done" ? doneSummary(w, lang) : null,
   };
 }
 
-export function doneSummary(w: WorkoutRow): string {
-  const sets = w.exercises.flatMap((e) => e.sets.filter((s) => s.done).map((s) => ({ ...s, ex: e })));
-  const volume = sets.reduce((v, s) => v + s.kg * (s.actualReps ?? s.reps), 0);
+export function doneSummary(w: WorkoutRow, lang: Lang = "zh"): string {
+  const sets = w.exercises.flatMap((e) => e.sets.filter((x) => x.done).map((x) => ({ ...x, ex: e })));
+  const volume = sets.reduce((v, x) => v + x.kg * (x.actualReps ?? x.reps), 0);
   const mins = w.finishedAt ? Math.max(1, Math.round((w.finishedAt.getTime() - w.createdAt.getTime()) / 60000)) : null;
-  return `做完了 ${sets.length} 组${volume > 0 ? `，总重量 ${Math.round(volume).toLocaleString("en-GB")} kg` : ""}${mins && mins < 240 ? `，用时 ${mins} 分钟` : ""}。`;
+  return t(s, lang).done(sets.length, volume > 0 ? Math.round(volume).toLocaleString("en-GB") : null, mins && mins < 240 ? mins : null);
 }
 
 async function history(userId: number): Promise<{ last: WorkoutRow | null; hist: History }> {
@@ -51,6 +71,7 @@ async function history(userId: number): Promise<{ last: WorkoutRow | null; hist:
 
 export async function startWorkout(h: Household, requested?: string, skip?: boolean): Promise<Reply[]> {
   const u = h.me;
+  const w = t(s, h.lang);
   const db = await getDb();
   const today = localDay();
   const active = (await db.select().from(schema.workouts)
@@ -61,32 +82,32 @@ export async function startWorkout(h: Household, requested?: string, skip?: bool
   if (skip) {
     if (active && active.status === "active") await db.update(schema.workouts).set({ status: "skipped" }).where(eq(schema.workouts.id, active.id));
     const next = nextTemplate(u.goal as "gain" | "lose", last?.templateId ?? null);
-    return [{ text: `好，今天休息。下次练「${next.title}」。` }];
+    return [{ text: w.rest(templateTitle(next.id, next.title, h.lang)) }];
   }
   if (active && active.status === "active" && !requested) {
-    const r = await readinessFor(u.id);
-    return [{ text: "今天的训练还没结束，接着练：", card: workoutCard(active, u, r.text || null) }];
+    const r = await readinessFor(u.id, today, h.lang);
+    return [{ text: w.unfinished, card: workoutCard(active, u, r.text || null, h.lang) }];
   }
   const goal = u.goal as "gain" | "lose";
-  const t = requested === "快走" && goal === "lose"
+  const tpl = requested === "快走" && goal === "lose"
     ? templatesFor("lose").find((x) => x.id === "walk")!
     : nextTemplate(goal, last?.templateId ?? null, requested);
-  const r = await readinessFor(u.id);
-  const built = buildWorkout(t, u.sex as "male" | "female", hist, r);
-  const [w] = await db.insert(schema.workouts).values({
-    userId: u.id, day: today, templateId: t.id, title: t.title, exercises: built.exercises, adjusted: built.adjusted,
+  const r = await readinessFor(u.id, today, h.lang);
+  const built = buildWorkout(tpl, u.sex as "male" | "female", hist, r);
+  const [row] = await db.insert(schema.workouts).values({
+    userId: u.id, day: today, templateId: tpl.id, title: tpl.title, exercises: built.exercises, adjusted: built.adjusted,
   }).returning();
-  const lastWhen = last ? daysAgo(last.day) : null;
-  const intro = `今天练「${t.title}」，大约 ${t.minutes} 分钟${lastWhen ? `，上次练是${lastWhen}` : ""}。`;
-  return [{ text: intro, card: workoutCard(w, u, r.text || null) }];
+  const lastWhen = last ? daysAgo(last.day, h.lang) : null;
+  return [{ text: w.intro(templateTitle(tpl.id, tpl.title, h.lang), tpl.minutes, lastWhen), card: workoutCard(row, u, r.text || null, h.lang) }];
 }
 
-function daysAgo(day: string): string {
+function daysAgo(day: string, lang: Lang): string {
+  const w = t(s, lang);
   const today = localDay();
-  if (day === today) return "今天";
-  if (day === addDays(today, -1)) return "昨天";
-  for (let i = 2; i <= 14; i++) if (day === addDays(today, -i)) return `${i} 天前`;
-  return "两周多以前";
+  if (day === today) return w.today;
+  if (day === addDays(today, -1)) return w.yesterday;
+  for (let i = 2; i <= 14; i++) if (day === addDays(today, -i)) return w.ago(i);
+  return w.longAgo;
 }
 
 export { EXERCISES };

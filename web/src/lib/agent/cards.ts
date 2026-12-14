@@ -6,6 +6,7 @@
 import type { LoggedItem, ShoppingItem, WorkoutExercise } from "../db/schema";
 import type { Equipment, Slot, Tag } from "../recipes/data";
 import type { MealShare } from "./share";
+import type { MealKey } from "../i18n/words";
 
 export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
 
@@ -15,7 +16,9 @@ export type FoodLogCard = {
   person: PersonRef;
   partner: PersonRef | null;
   title: string;
+  /** Localised label ("Lunch" / "午饭"); `mealKey` is the language-neutral key. Older cards lack it. */
   meal: string;
+  mealKey?: MealKey;
   items: LoggedItem[];
   kcal: number;
   protein: number;
@@ -136,7 +139,8 @@ export type StatusCard = {
   remaining: number;
   protein: number;
   proteinTarget: number;
-  meals: { meal: string; title: string; kcal: number }[];
+  /** `meal` is the localised label, `key` the language-neutral one (older cards lack it). */
+  meals: { meal: string; key?: MealKey; title: string; kcal: number }[];
 };
 
 export type WorkoutCard = {

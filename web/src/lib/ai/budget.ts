@@ -5,6 +5,8 @@ import { getDb, schema } from "../db";
 import { sessionKey } from "../auth";
 import { demoMode } from "../demo/mode";
 import { aiAvailable } from "./gemini";
+import { dict, t, type Lang } from "../i18n";
+import { defaultLang } from "../i18n/server";
 
 /**
  * Protects the model key in the public demo. Every model call first takes one unit here.
@@ -61,5 +63,16 @@ export async function modelStatus(): Promise<ModelStatus> {
   return left > 0 ? { mode: "model", left } : { mode: "rules", reason: "limit" };
 }
 
+const NOTE = dict({
+  en: "The demo has used up its AI allowance for now, so only the fixed rules are on.",
+  zh: "这次演示的 AI 用量到上限了，现在只用固定规则。",
+});
+
 /** Said in chat when a model step was skipped because of the demo limit. */
-export const LIMIT_NOTE = "这次演示的 AI 用量到上限了，现在只用固定规则。";
+export const limitNote = (lang: Lang) => t(NOTE, lang);
+
+/**
+ * The note in the default language, read when used (English once DEMO_MODE is on).
+ * Kept for older callers and tests; new code uses limitNote(lang).
+ */
+export const LIMIT_NOTE = { toString: () => limitNote(defaultLang()) } as unknown as string;

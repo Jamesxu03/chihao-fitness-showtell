@@ -4,12 +4,16 @@ import { getDb, schema } from "../db";
 import type { User } from "../auth";
 import { addFoodLog, dayStatus, updateCard } from "../service";
 import { FOOD_BY_ID } from "../nutrition/foods";
-import { RECIPE_BY_ID, SLOT_ZH, type Equipment, type Slot, type Tag } from "../recipes/data";
+import { RECIPE_BY_ID, type Equipment, type Slot, type Tag } from "../recipes/data";
+import { slotLabel } from "../recipes/en";
+import { dict, t } from "../i18n";
+import { kcalText } from "../i18n/words";
+import { getLang } from "../i18n/server";
 import { addDays, localDay } from "../time";
 import type { LoggedItem } from "../db/schema";
 import type { Card, FoodLogCard, PortionCard, RecipeOptionsCard, ShoppingCard, WorkoutCard } from "./cards";
 import { household, ref, say } from "./common";
-import { portionCard, recipeOptions } from "./dinner";
+import { portionCard, recipeOptions, shoppingCard } from "./dinner";
 import { applyShare } from "./food";
 import { MAX_PEOPLE, type MealShare } from "./share";
 import { workoutCard } from "./workout";
@@ -31,10 +35,39 @@ export type Action =
 
 export class ActionError extends Error {}
 
+const s = dict({
+  en: {
+    notFound: "That card isn't there any more.",
+    undone: "That was already undone.",
+    badShare: "That way of sharing isn't one I know.",
+    bothLogged: "It's logged for both of you already, so there's nothing to move.",
+    noPartner: "There's no one else to move it to.",
+    noRecipe: "I couldn't find that recipe.",
+    portions: (name: string) => `${name}: portions for two.`,
+    leftLine: (who: string, gain: boolean, n: number) => (gain ? `${who} has ${kcalText(n, "en")} left to eat` : `${who} can still eat ${kcalText(n, "en")}`),
+    logged: (meal: string, lines: string[]) => `${meal} is logged for both of you. ${lines.join("; ")}.`,
+    fav: "Saved. I'll suggest this one more often.",
+    noPlan: "That shopping list's plan is gone.",
+  },
+  zh: {
+    notFound: "card not found",
+    undone: "已经撤销了",
+    badShare: "bad share",
+    bothLogged: "两个人都记了，不用换",
+    noPartner: "no partner",
+    noRecipe: "unknown recipe",
+    portions: (name) => `${name}，两个人的份量：`,
+    leftLine: (who, gain, n) => `${who} ${gain ? "还要吃" : "还能吃"} ${n} 大卡`,
+    logged: (meal, lines) => `两个人的${meal}都记上了。${lines.join("，")}。`,
+    fav: "收藏了，以后会多推荐这道。",
+    noPlan: "plan not found",
+  },
+});
+
 async function loadMessage(id: number, userId: number) {
   const db = await getDb();
   const r = await db.select().from(schema.messages).where(and(eq(schema.messages.id, id), eq(schema.messages.userId, userId))).limit(1);
-  if (!r[0]?.card) throw new ActionError("card not found");
+  if (!r[0]?.card) throw new ActionError(t(s, await getLang()).notFound);
   return r[0];
 }
 
@@ -43,6 +76,7 @@ export async function runAction(me: User, messageId: number, a: Action) {
   const msg = await loadMessage(messageId, me.id);
   const card = msg.card as unknown as Card;
   const h = await household(me);
+  const w = t(s, h.lang);
   const db = await getDb();
   let next: Card = card;
   let added: Awaited<ReturnType<typeof say>> = [];
@@ -67,20 +101,20 @@ export async function runAction(me: User, messageId: number, a: Action) {
     }
     case "food.share": {
       const c = card as FoodLogCard;
-      if (c.status === "undone") throw new ActionError("已经撤销了");
-      if (!["solo", "couple", "group"].includes(a.mode)) throw new ActionError("bad share");
+      if (c.status === "undone") throw new ActionError(w.undone);
+      if (!["solo", "couple", "group"].includes(a.mode)) throw new ActionError(w.badShare);
       const who = h.both.find((u) => u.id === c.person.userId) ?? me;
       const other = h.both.find((u) => u.id !== who.id) ?? null;
       const n = a.mode === "couple" ? 2 : a.mode === "solo" ? 1 : Math.min(MAX_PEOPLE, Math.max(2, Math.round(a.n ?? c.share?.n ?? 3)));
       const share: MealShare = { mode: a.mode, n, withPartner: a.mode === "couple" || (a.mode === "group" && Boolean(a.withPartner)) };
-      next = await applyShare(c, share, who, other);
+      next = await applyShare(c, share, who, other, h.lang);
       break;
     }
     case "food.reassign": {
       const c = card as FoodLogCard;
-      if (c.partnerLog) throw new ActionError("两个人都记了，不用换");
+      if (c.partnerLog) throw new ActionError(w.bothLogged);
       const to = h.both.find((u) => u.id !== c.person.userId);
-      if (!to) throw new ActionError("no partner");
+      if (!to) throw new ActionError(w.noPartner);
       await db.update(schema.foodLogs).set({ userId: to.id }).where(eq(schema.foodLogs.id, c.logId));
       const s = await dayStatus(to);
       const from = h.both.find((u) => u.id === c.person.userId)!;
@@ -104,9 +138,9 @@ export async function runAction(me: User, messageId: number, a: Action) {
       const opt = card.type === "recipe_options" ? (card as RecipeOptionsCard) : null;
       const meal = opt?.meal ?? (a.type === "plan.pick" && a.meal && ["breakfast", "lunch", "dinner"].includes(a.meal) ? a.meal : undefined);
       const pc = await portionCard(h, a.recipeId, { tonight: opt ? opt.tonight : true, meal });
-      if (!pc) throw new ActionError("unknown recipe");
+      if (!pc) throw new ActionError(w.noRecipe);
       if (card.type === "recipe_options") next = { ...(card as RecipeOptionsCard), picked: a.recipeId };
-      added = await say(me.id, [{ text: `${pc.name}，两个人的份量：`, card: pc }]);
+      added = await say(me.id, [{ text: w.portions(pc.name), card: pc }]);
       break;
     }
     case "portion.lunches":
@@ -118,7 +152,7 @@ export async function runAction(me: User, messageId: number, a: Action) {
         salmonOn: a.type === "portion.salmon" ? a.on : Boolean(c.salmon?.on),
         status: c.status, cookedId: c.cookedId, meal: c.meal ?? "dinner",
       });
-      if (!upd) throw new ActionError("unknown recipe");
+      if (!upd) throw new ActionError(w.noRecipe);
       next = upd;
       break;
     }
@@ -136,15 +170,17 @@ export async function runAction(me: User, messageId: number, a: Action) {
     }
     case "portion.log": {
       const c = card as PortionCard;
+      const r = RECIPE_BY_ID[c.recipeId];
       for (const p of c.plateItems) {
         const u = h.both.find((x) => x.id === p.userId);
         if (!u) continue;
         const items: LoggedItem[] = p.items.map((i) => {
           const f = FOOD_BY_ID[i.food];
           const k = i.grams / 100;
-          return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
+          return { foodId: i.food, name: f?.zh ?? i.food, // stored in Chinese, shown localised grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
         });
-        await addFoodLog(u, { items, title: c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });
+        // The title is stored in Chinese like every other log; logTitle() shows it from the recipe id.
+        await addFoodLog(u, { items, title: r?.name ?? c.name, source: "recipe", meal: c.meal ?? "dinner", recipeId: c.recipeId });
       }
       if (!c.cookedId) {
         const [row] = await db.insert(schema.cooked).values({ recipeId: c.recipeId, day: localDay(), split: c.plateItems }).returning();
@@ -152,22 +188,25 @@ export async function runAction(me: User, messageId: number, a: Action) {
       } else next = { ...c, status: "logged" };
       const lines = [];
       for (const u of h.both) {
-        const s = await dayStatus(u);
-        lines.push(`${u.initial} ${u.goal === "gain" ? "还要吃" : "还能吃"} ${Math.max(0, s.remaining)} 大卡`);
+        const st = await dayStatus(u);
+        lines.push(w.leftLine(u.initial, u.goal === "gain", Math.max(0, st.remaining)));
       }
-      added = await say(me.id, [{ text: `两个人的${SLOT_ZH[c.meal ?? "dinner"]}都记上了。${lines.join("，")}。` }]);
+      added = await say(me.id, [{ text: w.logged(slotLabel(c.meal ?? "dinner", h.lang), lines) }]);
       break;
     }
     case "recipes.fav": {
       await db.insert(schema.favourites).values({ recipeId: a.recipeId }).onConflictDoNothing();
-      added = await say(me.id, [{ text: "收藏了，以后会多推荐这道。" }]);
+      added = await say(me.id, [{ text: w.fav }]);
       break;
     }
     case "shopping.check": {
+      // Toggle on the stored (Chinese) list, then show it in this language.
       const c = card as ShoppingCard;
-      const items = c.items.map((i) => (i.key === a.key ? { ...i, checked: !i.checked } : i));
+      const [plan] = await db.select().from(schema.mealPlans).where(eq(schema.mealPlans.id, c.planId)).limit(1);
+      if (!plan) throw new ActionError(w.noPlan);
+      const items = plan.shopping.map((i) => (i.key === a.key ? { ...i, checked: !i.checked } : i));
       await db.update(schema.mealPlans).set({ shopping: items }).where(eq(schema.mealPlans.id, c.planId));
-      next = { ...c, items };
+      next = { ...shoppingCard({ ...plan, shopping: items }, h.lang, c.title) };
       break;
     }
     case "workout.set":
@@ -178,13 +217,13 @@ export async function runAction(me: User, messageId: number, a: Action) {
       const map = { "workout.set": "set", "workout.edit": "edit", "workout.finish": "finish", "workout.skip": "skip" } as const;
       const before = await db.select({ id: schema.messages.id }).from(schema.messages).where(eq(schema.messages.userId, me.id)).orderBy(desc(schema.messages.id)).limit(1);
       try {
-        await sessionAction(me, c.workoutId, { ...a, type: map[a.type] } as SessionAction);
+        await sessionAction(me, c.workoutId, { ...a, type: map[a.type] } as SessionAction, h.lang);
       } catch (e) {
         if (e instanceof WorkoutError) throw new ActionError(e.message);
         throw e;
       }
-      const w = (await db.select().from(schema.workouts).where(eq(schema.workouts.id, c.workoutId)).limit(1))[0];
-      next = workoutCard(w, me, c.readiness);
+      const row = (await db.select().from(schema.workouts).where(eq(schema.workouts.id, c.workoutId)).limit(1))[0];
+      next = workoutCard(row, me, c.readiness, h.lang);
       // The finish message was already saved by the session; hand it to the chat.
       added = (await db.select().from(schema.messages).where(and(eq(schema.messages.userId, me.id), gt(schema.messages.id, before[0]?.id ?? 0))).orderBy(schema.messages.id)) as typeof added;
       break;

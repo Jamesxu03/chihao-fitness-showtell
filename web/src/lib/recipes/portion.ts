@@ -1,5 +1,15 @@
 import { FOOD_BY_ID } from "../nutrition/foods";
 import type { Recipe, Role } from "./data";
+import type { Lang } from "../i18n";
+
+/** A food's short name for tables: "牛小排" without the （…） note; "Beef short ribs" without ", dry". */
+export function shortFoodName(id: string, lang: Lang = "zh"): string {
+  const f = FOOD_BY_ID[id];
+  if (!f) return id;
+  if (lang === "zh") return f.zh.replace(/（.*?）/, "");
+  const en = f.en.replace(/,.*$/, "");
+  return en.charAt(0).toUpperCase() + en.slice(1);
+}
 
 /**
  * "一锅两吃": one pot, two portions.
@@ -101,21 +111,24 @@ export function plateFor(recipe: Recipe, e: Eater): Plate {
   };
 }
 
-export function splitRecipe(recipe: Recipe, eaters: Eater[], opts: { extraLunches?: boolean } = {}): Split {
+export function splitRecipe(recipe: Recipe, eaters: Eater[], opts: { extraLunches?: boolean; lang?: Lang } = {}): Split {
+  const lang = opts.lang ?? "zh";
   const plates = eaters.map((e) => plateFor(recipe, e));
   const rows: Split["rows"] = [];
   const gramsOf = (p: Plate, food: string) => p.items.find((i) => i.food === food)?.grams ?? 0;
 
   for (const i of recipe.ingredients.filter((x) => x.role === "protein" || x.role === "carb")) {
-    rows.push({ label: FOOD_BY_ID[i.food]?.zh.replace(/（.*?）/, "") ?? i.food, grams: plates.map((p) => gramsOf(p, i.food)) });
+    rows.push({ label: shortFoodName(i.food, lang), grams: plates.map((p) => gramsOf(p, i.food)) });
   }
   const veg = recipe.ingredients.filter((x) => x.role === "veg");
   if (veg.length) {
     const names = veg
       .sort((a, b) => b.grams - a.grams)
       .slice(0, 2)
-      .map((v) => FOOD_BY_ID[v.food]?.zh.replace(/（.*?）/, "") ?? v.food);
-    const label = names.join("") .length <= 6 ? names.join("") : names[0] + "等蔬菜";
+      .map((v) => shortFoodName(v.food, lang));
+    const label = lang === "en"
+      ? (names.length > 1 && names.join(" and ").length <= 24 ? `${names[0]} and ${names[1].toLowerCase()}` : names.length > 1 ? `${names[0]} and other veg` : names[0])
+      : names.join("").length <= 6 ? names.join("") : names[0] + "等蔬菜";
     rows.push({ label, grams: plates.map((p) => veg.reduce((s, v) => s + gramsOf(p, v.food), 0)) });
   }
 

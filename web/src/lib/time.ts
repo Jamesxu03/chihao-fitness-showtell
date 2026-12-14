@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 /** All "days" in the app are local to London, where they live. */
 export const TZ = "Europe/London";
 
@@ -66,6 +68,19 @@ export function fmtDayZh(day: string): string {
   const [, m, d] = day.split("-").map(Number);
   return `${m}月${d}日 ${WEEKDAY_ZH[weekdayOf(day)]}`;
 }
+
+const WEEKDAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Mon 15 Dec" / "12月15日 周一". */
+export function fmtDay(day: string, lang: Lang): string {
+  if (lang === "zh") return fmtDayZh(day);
+  const [, m, d] = day.split("-").map(Number);
+  return `${WEEKDAY_EN[weekdayOf(day)]} ${d} ${MONTH_EN[m - 1]}`;
+}
+
+/** A plan day's label: "Mon 15 Dec" in English, just "周一" in Chinese. */
+export const weekdayLabel = (day: string, lang: Lang) => (lang === "en" ? fmtDay(day, "en") : WEEKDAY_ZH[weekdayOf(day)]);
 
 export function fmtNum(n: number): string {
   return Math.round(n).toLocaleString("en-GB");

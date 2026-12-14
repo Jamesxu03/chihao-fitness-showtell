@@ -2,6 +2,7 @@ import "server-only";
 import { GoogleGenAI, Type } from "@google/genai";
 import { FOODS } from "../nutrition/foods";
 import type { RawItem } from "../nutrition/estimate";
+import type { Lang } from "../i18n";
 
 /**
  * Gemini does the understanding (photo → foods + grams, voice → text, free text →
@@ -22,21 +23,30 @@ function ai(): GoogleGenAI {
 }
 
 const FOOD_NAMES = FOODS.map((f) => f.zh).join("、");
+const FOOD_NAMES_EN = FOODS.map((f) => f.en).join("; ");
 
 export type MealGuess = { isFood: boolean; title: string; items: RawItem[]; fraction: number };
 
-export async function analyzeMeal(input: { text?: string; image?: { data: string; mimeType: string } }): Promise<MealGuess> {
+export async function analyzeMeal(input: { text?: string; image?: { data: string; mimeType: string }; lang?: Lang }): Promise<MealGuess> {
   const parts: { text?: string; inlineData?: { data: string; mimeType: string } }[] = [];
   if (input.image) parts.push({ inlineData: input.image });
+  // In English the names come back in English: matched ones are shown from our table, the rest as returned.
   parts.push({
-    text: [
+    text: (input.lang === "en" ? [
+      "You log meals. Name every food in this meal and estimate the weight eaten (grams, cooked weight as eaten).",
+      "Pick names from this list where you can: " + FOOD_NAMES_EN + ". For anything not on the list, write a short plain English name and give a category (meat/veg/starch/dish/sweet/snack/drink/fruit/dairy).",
+      "If the person says they ate half or left some, give the share eaten as fraction (0–1) and write the whole portion in items.",
+      "If several people shared it (a whole table in the photo, or the person says how many), write the whole table's amounts in items; don't divide by the number of people, the app does that.",
+      "If the photo isn't food, isFood=false. title: 2–5 English words summing up the meal.",
+      input.text ? `They said: "${input.text}"` : "",
+    ] : [
       "你是饮食记录助手。识别这顿饭里的每样食物，估计吃下去的重量（克，按入口时的熟重）。",
       "名字尽量从这个列表里选：" + FOOD_NAMES + "。列表里没有的写简短的通用中文名，并给 category（meat/veg/starch/dish/sweet/snack/drink/fruit/dairy）。",
       "如果用户说了吃了一半、剩了一些，用 fraction 表示吃掉的比例（0–1），items 写整份的量。",
       "如果是几个人一起吃（照片是一整桌，或者用户说了几个人），items 写整桌的总量，不要自己除以人数，app 会分。",
       "如果照片里不是食物，isFood=false。title 用 2–8 个字概括这顿饭。",
       input.text ? `用户说：「${input.text}」` : "",
-    ].join("\n"),
+    ]).join("\n"),
   });
   const res = await ai().models.generateContent({
     model: model(),
@@ -72,10 +82,13 @@ export async function analyzeMeal(input: { text?: string; image?: { data: string
   };
 }
 
-export async function transcribe(audio: { data: string; mimeType: string }): Promise<string> {
+export async function transcribe(audio: { data: string; mimeType: string }, lang: Lang = "zh"): Promise<string> {
+  const ask = lang === "en"
+    ? "Transcribe this voice note word for word in English (keep any other language as spoken). Output only the transcript."
+    : "把这段语音逐字转写成简体中文（夹杂的英文保持原样）。只输出转写的文字。";
   const res = await ai().models.generateContent({
     model: model(),
-    contents: [{ role: "user", parts: [{ inlineData: audio }, { text: "把这段语音逐字转写成简体中文（夹杂的英文保持原样）。只输出转写的文字。" }] }],
+    contents: [{ role: "user", parts: [{ inlineData: audio }, { text: ask }] }],
     config: { temperature: 0 },
   });
   return (res.text ?? "").trim();
@@ -107,10 +120,13 @@ export async function classify(text: string): Promise<{ intent: Intent; weightKg
   return { intent: INTENTS.includes(j.intent) ? j.intent : "chat", weightKg: j.weightKg, days: j.days, focus: j.focus };
 }
 
-export async function shortReply(text: string, context: string): Promise<string> {
+export async function shortReply(text: string, context: string, lang: Lang = "zh"): Promise<string> {
+  const ask = lang === "en"
+    ? `${context}\n\nThey said: "${text}"\nReply in plain British English, one or two sentences: short, friendly, specific. Don't make up numbers; if you don't have the data, say you don't know.`
+    : `${context}\n\n用户说：「${text}」\n用简体中文回一到两句，短、友好、具体。不要编造数字，没有的数据就说不知道。`;
   const res = await ai().models.generateContent({
     model: model(),
-    contents: [{ role: "user", parts: [{ text: `${context}\n\n用户说：「${text}」\n用简体中文回一到两句，短、友好、具体。不要编造数字，没有的数据就说不知道。` }] }],
+    contents: [{ role: "user", parts: [{ text: ask }] }],
     // No maxOutputTokens: thinking models spend the cap on thinking and return an empty answer.
     config: { temperature: 0.6 },
   });

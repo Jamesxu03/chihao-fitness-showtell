@@ -63,3 +63,17 @@ Not done, and not to be done without you:
 ## 6. Making the repository public
 
 Not done. It depends on question 1.
+
+## 7. Real-life details that the English demo still shows (Phase 2, 14 Dec 2026)
+
+Phase 2 translated the demo path but did not change *what* it says. Three items from your personal-details list in question 1 still appear on the demo screens, in both languages. Should each one stay as it is, or be made generic for the demo only?
+
+| Detail | Where a reviewer sees it | Generic option |
+|---|---|---|
+| **Waitrose** (your main supermarket) | Today (the line about how many items on the Waitrose list are left), the shopping list card, the help text, recipe sources ("Waitrose"), product names on the shelf. | "the supermarket" in the interface text. The recipe source links to waitrose.com would stay, because they credit the recipe. |
+| **Short ribs** (your favourite product) | A quick reply under the chat ("Short ribs" / 牛小排), and 17 of the 49 recipes. The text no longer says "your favourite" (I removed that). | Replace that quick reply with "Something quick". The recipes would stay. |
+| **London** | It's not shown as text, but every day and time in the demo is London time. | Leave it. The demo needs one time zone, and it doesn't identify anyone. |
+
+## 8. The app's English name
+
+The interface needs a name in English mode, and Chinese characters cannot appear there. I used **"Eat well, train well"**, the translation in the README, as the browser tab title. The home-screen name in `public/manifest.webmanifest` is still 吃好练好. Keep this name, or choose another?

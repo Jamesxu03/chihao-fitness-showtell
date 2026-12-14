@@ -1,23 +1,55 @@
 import "server-only";
 import { analyzeMeal } from "../ai/gemini";
-import { LIMIT_NOTE, takeModelCall } from "../ai/budget";
+import { limitNote, takeModelCall } from "../ai/budget";
 import { itemFromRaw, matchFood, parseMealText, scaleItems, titleFor, type RawItem } from "../nutrition/estimate";
+import { FOOD_BY_ID } from "../nutrition/foods";
+import { dict, t, type Lang } from "../i18n";
+import { mealLabel, type MealKey } from "../i18n/words";
+import { localItems, titleOf } from "../i18n/food";
 import { addFoodLog, dayStatus, setFoodLogItems, targetsFor } from "../service";
 import { getDb, schema } from "../db";
 import { eq } from "drizzle-orm";
 import type { LoggedItem } from "../db/schema";
 import { SOLO, shareFactors, shareFromText, type MealShare } from "./share";
-import { addDays, localDay, MEAL_ZH, type Meal } from "../time";
+import { addDays, localDay, type Meal } from "../time";
 import type { User } from "../auth";
 import type { FoodLogCard } from "./cards";
 import { ref, type Household, type Reply } from "./common";
 import { forPartner, mealIn, yesterdayIn } from "./route";
+
+const s = dict({
+  en: {
+    photoLimit: "Photos need the AI to be recognised.",
+    noKey: "Gemini isn't connected yet, so photos can't be recognised.",
+    sayIt: "Just say what you had in a sentence, for example \"a bowl of beef rice\".",
+    notFood: "That doesn't look like food. Take another photo, or just say what you had.",
+    photoFailed: "Couldn't read the photo; the connection may be poor. You can also just say what you had.",
+    notRecognised: "I couldn't tell what you had. Try saying it another way, for example \"two eggs and toast\" or \"a bowl of noodles\".",
+    partly: (f: number) => ` (ate ${f === 0.5 ? "half" : "some"})`,
+    sep: " ",
+  },
+  zh: {
+    photoLimit: "照片要靠 AI 才认得出来。",
+    noKey: "还没接上 Gemini，照片认不出来。",
+    sayIt: "用一句话说吃了什么就行，比如「牛肉饭一碗」。",
+    notFood: "这张好像不是吃的？再拍一张，或者直接说吃了什么。",
+    photoFailed: "照片没认出来，网络可能不太好。说一句吃了什么也行。",
+    notRecognised: "没认出吃了什么。换个说法试试，比如「两个鸡蛋一片吐司」或者「牛肉面一碗」。",
+    partly: (f) => `（吃了${f === 0.5 ? "一半" : "一部分"}）`,
+    sep: "",
+  },
+});
+
+/** Items as stored: names from the food table in Chinese, whatever language the card shows. */
+const storedItems = (items: LoggedItem[]): LoggedItem[] =>
+  items.map((i) => (i.foodId && FOOD_BY_ID[i.foodId] ? { ...i, name: FOOD_BY_ID[i.foodId].zh } : i));
 
 export async function logFood(
   h: Household,
   input: { text: string; photo?: { id: string; data: string; mimeType: string } | null; source: "photo" | "text" | "voice" },
 ): Promise<Reply[]> {
   const text = input.text.trim();
+  const w = t(s, h.lang);
   const who: User = h.partner && forPartner(text, h.partner.initial, h.partner.name) ? h.partner : h.me;
 
   let raw: RawItem[] = [];
@@ -28,14 +60,14 @@ export async function logFood(
   if (input.photo) {
     const gate = await takeModelCall();
     if (!gate.ok) {
-      return [{ text: (gate.reason === "limit" ? LIMIT_NOTE + "照片要靠 AI 才认得出来。" : "还没接上 Gemini，照片认不出来。") + "用一句话说吃了什么就行，比如「牛肉饭一碗」。" }];
+      return [{ text: (gate.reason === "limit" ? limitNote(h.lang) + w.sep + w.photoLimit : w.noKey) + w.sep + w.sayIt }];
     }
     try {
-      const g = await analyzeMeal({ text, image: { data: input.photo.data, mimeType: input.photo.mimeType } });
-      if (!g.isFood) return [{ text: "这张好像不是吃的？再拍一张，或者直接说吃了什么。" }];
+      const g = await analyzeMeal({ text, image: { data: input.photo.data, mimeType: input.photo.mimeType }, lang: h.lang });
+      if (!g.isFood) return [{ text: w.notFood }];
       raw = g.items; fraction = g.fraction; aiTitle = g.title;
     } catch {
-      return [{ text: "照片没认出来，网络可能不太好。说一句吃了什么也行。" }];
+      return [{ text: w.photoFailed }];
     }
   } else {
     const parsed = parseMealText(text);
@@ -46,14 +78,14 @@ export async function logFood(
       limited = !gate.ok && gate.reason === "limit";
       if (gate.ok) {
         try {
-          const g = await analyzeMeal({ text });
+          const g = await analyzeMeal({ text, lang: h.lang });
           if (g.isFood && g.items.length) { raw = g.items; fraction = g.fraction; aiTitle = g.title; }
         } catch { /* keep the rule-based result */ }
       }
     }
   }
   if (raw.length === 0) {
-    return [{ text: (limited ? LIMIT_NOTE : "") + "没认出吃了什么。换个说法试试，比如「两个鸡蛋一片吐司」或者「牛肉面一碗」。" }];
+    return [{ text: (limited ? limitNote(h.lang) + w.sep : "") + w.notRecognised }];
   }
 
   const whole = scaleItems(raw.map(itemFromRaw), fraction);
@@ -61,23 +93,27 @@ export async function logFood(
   const day = yesterdayIn(text) ? addDays(localDay(), -1) : localDay();
   const other = who.id === h.me.id ? h.partner : h.me;
   const share = shareFromText(text) ?? SOLO;
-  const title = aiTitle || titleFor(whole) + (fraction < 1 ? `（吃了${fraction === 0.5 ? "一半" : "一部分"}）` : "");
+  // Stored in Chinese as before; the card shows the visitor's language.
+  const part = (lang: Lang) => (fraction < 1 ? t(s, lang).partly(fraction) : "");
+  const title = aiTitle || titleFor(whole) + part("zh");
   const row = await addFoodLog(who, { items: whole, title, source: input.source, photoPath: input.photo?.id ?? null, meal, day });
+  const shown = localItems(whole, h.lang);
   const base: FoodLogCard = {
     type: "food_log", logId: row.id, person: ref(who), partner: other ? ref(other) : null,
-    title: row.title, meal: MEAL_ZH[row.meal as Meal], items: whole, kcal: row.kcal, protein: Math.round(row.protein),
+    title: h.lang === "zh" || aiTitle ? row.title : titleOf(whole, h.lang) + part(h.lang),
+    meal: mealLabel(row.meal, h.lang), mealKey: row.meal as MealKey, items: shown, kcal: row.kcal, protein: Math.round(row.protein),
     remaining: 0, rough: whole.some((i) => i.basis === "generic"), photo: input.photo?.id ?? null, status: "saved",
-    whole, wholeKcal: row.kcal, share: SOLO, partnerLog: null,
+    whole: shown, wholeKcal: row.kcal, share: SOLO, partnerLog: null,
   };
-  return [{ card: await applyShare(base, share, who, other) }];
+  return [{ card: await applyShare(base, share, who, other, h.lang) }];
 }
 
 /**
  * Splits the card's whole meal between the people who ate it and writes their logs:
  * updates the main log, adds, updates or removes the partner's log. Returns the new card.
  */
-export async function applyShare(card: FoodLogCard, share: MealShare, who: User, other: User | null): Promise<FoodLogCard> {
-  const whole: LoggedItem[] = card.whole ?? card.items;
+export async function applyShare(card: FoodLogCard, share: MealShare, who: User, other: User | null, lang: Lang = "zh"): Promise<FoodLogCard> {
+  const whole: LoggedItem[] = storedItems(card.whole ?? card.items);
   const db = await getDb();
   const [mainRow] = await db.select().from(schema.foodLogs).where(eq(schema.foodLogs.id, card.logId)).limit(1);
   if (!mainRow) return card;
@@ -99,11 +135,11 @@ export async function applyShare(card: FoodLogCard, share: MealShare, who: User,
   } else if (card.partnerLog?.logId) {
     await db.update(schema.foodLogs).set({ deletedAt: new Date() }).where(eq(schema.foodLogs.id, card.partnerLog.logId));
   }
-  const s = await dayStatus(who, day);
+  const st = await dayStatus(who, day);
   const wholeKcal = Math.round(whole.reduce((a, i) => a + i.kcal, 0));
   return {
-    ...card, items, kcal: row.kcal, protein: Math.round(row.protein), remaining: s.remaining,
-    whole, wholeKcal, share, partnerLog, status: "saved",
+    ...card, items: localItems(items, lang), kcal: row.kcal, protein: Math.round(row.protein), remaining: st.remaining,
+    whole: localItems(whole, lang), wholeKcal, share, partnerLog, status: "saved",
   };
 }
 
@@ -114,6 +150,9 @@ const FILLER = new RegExp([
   "\\d+(?:\\.\\d+)?\\s*(?:g|克|kg|公斤|ml|毫升)?",
   "[半一两二三四五六七八九十几]?(?:个|只|片|根|碗|块|杯|勺|瓣|张|颗|包|罐|瓶|球|份|盘|口)",
   "[的了啊呀吧呢，。！!?？~\\s]",
+  // English: "I had two slices of toast for breakfast".
+  "\\b(?:i|we|she|he|just|had|have|ate|eaten|drank|for|of|a|an|the|some|my|our|today|yesterday|last|night|this|morning|breakfast|lunch|dinner|snack"
+    + "|one|two|three|four|five|six|seven|eight|nine|ten|half|slices?|pieces?|cups?|glass(?:es)?|mugs?|bowls?|tins?|cans?|bottles?|jars?|spoons?|scoops?|portions?|servings?|plates?|small|big|large|little|bit|ml)\\b",
 ].join("|"), "gi");
 
 /**
@@ -126,10 +165,14 @@ function unmatchedWords(text: string, raw: RawItem[], people: (User | null)[]): 
   const names = people.flatMap((u) => (u ? [u.name, u.initial] : [])).filter(Boolean).sort((a, b) => b.length - a.length);
   return pieces.some((seg) => {
     let rest = seg.toLowerCase();
-    for (const n of names) rest = rest.split(n.toLowerCase()).join("");
+    // Latin names as whole words only, so the initial "A" doesn't eat the a's in "banana".
+    for (const n of names) {
+      const e = n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      rest = rest.replace(new RegExp(/^[a-z]/i.test(n) ? `\\b${e}\\b` : e, "g"), "");
+    }
     const food = matchFood(seg);
     if (food) {
-      const words = [food.zh, ...food.aliases].map((w) => w.toLowerCase()).filter((w) => w && rest.includes(w)).sort((a, b) => b.length - a.length);
+      const words = [food.zh, food.en, ...food.aliases].map((w) => w.toLowerCase()).filter((w) => w && rest.includes(w)).sort((a, b) => b.length - a.length);
       if (words[0]) rest = rest.split(words[0]).join("");
     }
     rest = rest.replace(FILLER, "");

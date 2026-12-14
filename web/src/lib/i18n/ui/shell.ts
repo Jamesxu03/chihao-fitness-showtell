@@ -1,0 +1,18 @@
+import { dict } from "..";
+
+export const shell = dict({
+  en: {
+    chat: "Chat",
+    today: "Today",
+    settings: "Settings",
+    streak: "Streak",
+    streakOf: (n: number, lit: boolean) => `${n}-day streak${lit ? "" : ", today not lit yet"}`,
+  },
+  zh: {
+    chat: "聊天",
+    today: "今日",
+    settings: "设置",
+    streak: "连续天数",
+    streakOf: (n, lit) => `连续 ${n} 天${lit ? "" : "，今天还没点亮"}`,
+  },
+});

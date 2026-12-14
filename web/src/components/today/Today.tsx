@@ -6,13 +6,15 @@ import type { Today as TodayData } from "@/lib/today";
 import { Avatar, Chevron } from "../ui";
 import { TrendChart } from "../cards/Progress";
 import { Flame, Freezes, WeekRow } from "../streak/Flame";
+import { useLang } from "../I18n";
+import { t } from "@/lib/i18n";
+import { gramsText, kcalText, mealLabel, words, type MealKey } from "@/lib/i18n/words";
+import { today as T } from "@/lib/i18n/ui/today";
+import { streak as S } from "@/lib/i18n/ui/streak";
+import { common, kcalUnit, mealKeyOf } from "@/lib/i18n/ui/common";
 
-const SLOTS = [
-  { key: "breakfast", zh: "早饭", one: "早" },
-  { key: "lunch", zh: "午饭", one: "午" },
-  { key: "dinner", zh: "晚饭", one: "晚" },
-] as const;
-/** After this time an unlogged meal reads "没记，补一下" instead of "还没定". */
+const SLOTS = ["breakfast", "lunch", "dinner"] as const;
+/** After this time an unlogged meal reads "not logged, add it" instead of "not decided yet". */
 const SLOT_END: Record<string, string> = { breakfast: "10:30", lunch: "14:30", dinner: "21:00" };
 
 const say = (t: string) => `/?say=${encodeURIComponent(t)}`;
@@ -22,7 +24,7 @@ function Row({ href, children }: { href?: string; children: React.ReactNode }) {
   return href ? <Link href={href} className={`press ${cls}`}>{children}<Chevron /></Link> : <div className={cls}>{children}</div>;
 }
 
-const MEAL_TONE: Record<string, string> = { 早饭: "bg-sun text-[#7a5a00]", 午饭: "bg-primary text-white", 晚饭: "bg-grape text-white", 加餐: "bg-flame text-white" };
+const MEAL_TONE: Record<MealKey, string> = { breakfast: "bg-sun text-[#7a5a00]", lunch: "bg-primary text-white", dinner: "bg-grape text-white", snack: "bg-flame text-white" };
 
 /** Coloured rounded square with a short glyph, like an app icon. */
 function IconTile({ tone, children }: { tone: string; children: React.ReactNode }) {
@@ -31,6 +33,10 @@ function IconTile({ tone, children }: { tone: string; children: React.ReactNode 
 
 function StreakCard({ d }: { d: TodayData }) {
   const s = d.me.streak;
+  const lang = useLang();
+  const tt = t(T, lang), ts = t(S, lang);
+  const [nb, na] = s.next ? (s.count === 0 ? ts.firstGoal(s.next.at) : ts.toNext(s.next.inDays, s.next.at)) : ["", ""];
+  const [cb, ca] = ts.together(d.couple?.count ?? 0);
   const late = new Date().getHours() >= 21;
   const prevMilestone = s.next ? [0, 3, 7, 14, 30, 50, 100, 150, 200, 365, 500].filter((m) => m < s.next!.at).at(-1) ?? 0 : 0;
   const toNext = s.next ? Math.round(((s.count - prevMilestone) / Math.max(1, s.next.at - prevMilestone)) * 100) : 100;
@@ -39,9 +45,9 @@ function StreakCard({ d }: { d: TodayData }) {
       <div className="flex items-center gap-4">
         <Flame size={52} state={s.litToday ? "lit" : "unlit"} />
         <div className="min-w-0 flex-1">
-          <p className="leading-none"><span className={`num text-[44px] font-black ${s.litToday ? "text-flame" : "text-text"}`}>{s.count}</span><span className="ml-1.5 font-extrabold text-text-2">天连续</span></p>
+          <p className="leading-none"><span className={`num text-[44px] font-black ${s.litToday ? "text-flame" : "text-text"}`}>{s.count}</span><span className="ml-1.5 font-extrabold text-text-2">{ts.dayStreak}</span></p>
           <p className={`mt-1.5 text-caption font-bold ${s.litToday ? "text-text-2" : late && s.count > 0 ? "text-berry" : "text-flame"}`}>
-            {s.litToday ? "今天的火苗点亮了" : late && s.count > 0 ? "火苗快灭了，说一句吃了什么就能保住" : s.count > 0 ? "记一顿就能点亮今天" : "记一顿，点亮第一天"}
+            {s.litToday ? tt.litToday : late && s.count > 0 ? tt.aboutToGoOut : s.count > 0 ? tt.logToLight : tt.logFirst}
           </p>
         </div>
         <Freezes n={s.freezes} />
@@ -50,15 +56,15 @@ function StreakCard({ d }: { d: TodayData }) {
       {s.next && (
         <div className="mt-4 flex items-center gap-3">
           <div className="bar flex-1" style={{ ["--fill" as string]: "var(--flame)", height: 12 }}><i style={{ width: `${Math.max(6, toNext)}%` }} /></div>
-          <span className="shrink-0 text-caption font-extrabold text-text-2">{s.count === 0 ? <>第一个目标：连续 <span className="num text-flame">{s.next.at}</span> 天</> : <>再 <span className="num text-flame">{s.next.inDays}</span> 天到 {s.next.at} 天</>}</span>
+          <span className="shrink-0 text-caption font-extrabold text-text-2">{nb}<span className="num text-flame">{s.count === 0 ? s.next.at : s.next.inDays}</span>{na}</span>
         </div>
       )}
       {d.couple && d.partner && (
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-flame-soft px-3 py-2.5">
           <span className="flex -space-x-2"><Avatar initial={d.me.person.initial} color={d.me.person.color} size={26} /><Avatar initial={d.partner.person.initial} color={d.partner.person.color} size={26} /></span>
           <span className="flex-1 text-caption font-bold">
-            两个人一起 <span className="num font-black text-flame">{d.couple.count}</span> 天
-            {!d.couple.litToday && <span className="text-text-2">{d.me.streak.litToday ? `，等 ${d.partner.person.initial} 记一顿` : d.partner.streak.litToday ? `，${d.partner.person.initial} 已经记了，就差你` : ""}</span>}
+            {cb}<span className="num font-black text-flame">{d.couple.count}</span>{ca}
+            {!d.couple.litToday && <span className="text-text-2">{d.me.streak.litToday ? tt.waitFor(d.partner.person.initial) : d.partner.streak.litToday ? tt.partnerLogged(d.partner.person.initial, d.me.person.initial) : ""}</span>}
           </span>
           <Flame size={18} state={d.couple.litToday ? "lit" : "unlit"} animate={false} />
         </div>
@@ -69,6 +75,7 @@ function StreakCard({ d }: { d: TodayData }) {
 
 /** Today: the flame, one big number, the next thing, then the details. Readable in 3 seconds. */
 export function Today() {
+  const lang = useLang();
   const [d, setD] = useState<TodayData | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
@@ -79,10 +86,21 @@ export function Today() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  if (err && !d) return <main className="px-5 pt-16 text-center text-text-2">连不上服务器，下拉刷新试试。</main>;
+  if (err && !d) return <main className="px-5 pt-16 text-center text-text-2">{t(T, lang).noServer}</main>;
   if (!d) return <main className="space-y-4 px-5 pt-6"><div className="skeleton h-44 w-full rounded-[20px]" /><div className="skeleton h-14 w-48" /><div className="skeleton h-4 w-full" /><div className="skeleton h-20 w-full rounded-[20px]" /></main>;
+  return <TodayView d={d} />;
+}
 
+/** The loaded Today screen, from data alone. */
+export function TodayView({ d }: { d: TodayData }) {
+  const lang = useLang();
+  const s = t(T, lang);
+  const sep = t(words, lang).listSep;
+  const line = t(common, lang).mealLine;
+  const one = t(common, lang).mealOne;
+  const g = (n: number) => gramsText(n, lang);
   const me = d.me;
+  const keyOf = (m: TodayData["me"]["meals"][number]) => mealKeyOf(m.meal, m.key);
   const gain = me.person.goal === "gain";
   const pct = Math.min(100, Math.round((me.eaten / Math.max(1, me.target)) * 100));
   const over = me.remaining < -50;
@@ -96,29 +114,30 @@ export function Today() {
 
       {/* The one hero number: what's left today. */}
       <section style={{ ["--i" as string]: 1 }}>
-        <p className="font-bold text-text-2">{over ? `${me.person.initial} 今天多吃了` : gain ? `${me.person.initial} 今天还要吃` : `${me.person.initial} 今天还能吃`}</p>
-        <p className="mt-0.5 leading-none"><span className={`num text-display font-black ${over ? "text-flame" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">大卡</span></p>
+        <p className="font-bold text-text-2">{over ? s.over(me.person.initial) : gain ? s.leftToEat(me.person.initial) : s.canStillEat(me.person.initial)}</p>
+        <p className="mt-0.5 leading-none"><span className={`num text-display font-black ${over ? "text-flame" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">{kcalUnit(lang)}</span></p>
         <div className="bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ ["--fill" as string]: over ? "var(--flame)" : "var(--primary)" }}>
           <i style={{ width: `${Math.max(pct ? 6 : 0, pct)}%` }} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="tile px-3 py-2.5">
-            <p className="text-caption font-bold text-text-2">已吃 / 目标</p>
+            <p className="text-caption font-bold text-text-2">{s.eatenTarget}</p>
             <p className="num font-black">{fmt(me.eaten)} <span className="text-text-2">/ {fmt(me.target)}</span></p>
           </div>
           <div className="tile px-3 py-2.5">
-            <p className="text-caption font-bold text-text-2">蛋白质</p>
-            <p className="num font-black text-grape">{me.protein}<span className="text-text-2"> / {me.proteinTarget} 克</span></p>
+            <p className="text-caption font-bold text-text-2">{t(words, lang).protein}</p>
+            <p className="num font-black text-grape">{me.protein}<span className="text-text-2"> / {g(me.proteinTarget)}</span></p>
             <div className="bar mt-1.5" style={{ ["--fill" as string]: "var(--grape)", height: 8 }}><i style={{ width: `${protPct}%` }} /></div>
           </div>
         </div>
-        {over && <p className="mt-2 text-caption font-bold text-text-2">明天照常就好，火苗不受影响。</p>}
+        {over && <p className="mt-2 text-caption font-bold text-text-2">{s.overNote}</p>}
       </section>
 
-      {/* 三餐: each meal says what was eaten, or what's planned, or one tap to decide. */}
-      <section style={{ ["--i" as string]: 2 }} className="tile divide-y-2 divide-line overflow-hidden" aria-label="今天三餐">
-        {SLOTS.map(({ key, zh, one }) => {
-          const eaten = me.meals.filter((m) => m.meal === zh);
+      {/* The three meals: each says what was eaten, or what's planned, or one tap to decide. */}
+      <section style={{ ["--i" as string]: 2 }} className="tile divide-y-2 divide-line overflow-hidden" aria-label={s.mealsLabel}>
+        {SLOTS.map((key) => {
+          const name = mealLabel(key, lang);
+          const eaten = me.meals.filter((m) => keyOf(m) === key);
           const planned = key === "dinner" ? d.dinner : d[key];
           const time = d.times[key];
           const kcal = eaten.reduce((a, m) => a + m.kcal, 0);
@@ -129,10 +148,10 @@ export function Today() {
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/api/photo/${photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
-                ) : <IconTile tone={MEAL_TONE[zh]}>{one}</IconTile>}
+                ) : <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{zh}：{eaten.map((m) => m.title).join("、")}</span>
-                  <span className="block text-caption font-bold text-grape">蛋白质 {eaten.reduce((a, m) => a + m.protein, 0)} 克</span>
+                  <span className="block truncate font-bold">{line(name, eaten.map((m) => m.title).join(sep))}</span>
+                  <span className="block text-caption font-bold text-grape">{s.protein(g(eaten.reduce((a, m) => a + m.protein, 0)))}</span>
                 </span>
                 <span className="num font-black">{fmt(kcal)}</span>
               </Row>
@@ -141,73 +160,76 @@ export function Today() {
           const past = nowHm > (SLOT_END[key] ?? "24:00");
           if (planned) {
             const p = planned as { name: string; meta: string; leftover?: boolean; cooked?: boolean };
-            const text = key === "dinner" && p.cooked ? `今晚做了${p.name}` : p.leftover ? `${time} 吃昨天多做的${p.name}` : `${time} ${key === "dinner" ? "做" : "吃"}${p.name}`;
+            const text = key === "dinner" && p.cooked ? s.cookedTonight(p.name) : p.leftover ? s.leftover(time, p.name) : s.planned(time, p.name, key === "dinner");
             return (
-              <Row key={key} href={key === "dinner" && p.cooked ? "/" : say(`做${p.name}`)}>
-                <IconTile tone={`${MEAL_TONE[zh]} opacity-60`}>{one}</IconTile>
+              <Row key={key} href={key === "dinner" && p.cooked ? "/" : say(s.cook(p.name))}>
+                <IconTile tone={`${MEAL_TONE[key]} opacity-60`}>{one[key]}</IconTile>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{text}</span>
-                  <span className="block text-caption font-bold text-text-2">{past ? "吃了吗？吃了就说一声" : p.leftover ? "热一下就行" : p.meta}</span>
+                  <span className="block text-caption font-bold text-text-2">{past ? s.eatenYet : p.leftover ? s.heatUp : p.meta}</span>
                 </span>
               </Row>
             );
           }
           return (
-            <Row key={key} href={past ? "/" : say(key === "dinner" ? (late ? "明天吃什么" : "今晚吃什么") : `${zh}吃什么`)}>
-              <IconTile tone="border-2 border-dashed border-line text-text-2">{one}</IconTile>
+            <Row key={key} href={past ? "/" : say(key === "dinner" && late ? s.ask.tomorrow : s.ask[key])}>
+              <IconTile tone="border-2 border-dashed border-line text-text-2">{one[key]}</IconTile>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold text-text-2">{past ? `${zh}没记，补一下` : key === "dinner" && late ? "明天晚饭还没定" : `${zh}还没定`}</span>
-                <span className="block text-caption font-bold text-text-2">{past ? "拍张照或说一句就行" : "点一下，给三个选择"}</span>
+                <span className="block font-bold text-text-2">{past ? s.notLogged(name) : key === "dinner" && late ? s.tomorrowOpen : s.notDecided(name)}</span>
+                <span className="block text-caption font-bold text-text-2">{past ? s.photoOrLine : s.threeIdeas}</span>
               </span>
             </Row>
           );
         })}
-        {me.meals.filter((m) => !["早饭", "午饭", "晚饭"].includes(m.meal)).map((m) => (
-          <Row key={m.id}>
-            <IconTile tone={MEAL_TONE[m.meal] ?? "bg-surface-2 text-text-2"}>{m.meal.slice(0, 1)}</IconTile>
-            <span className="min-w-0 flex-1"><span className="block truncate font-bold">{m.meal}：{m.title}</span><span className="block text-caption font-bold text-grape">蛋白质 {m.protein} 克</span></span>
-            <span className="num font-black">{fmt(m.kcal)}</span>
-          </Row>
-        ))}
+        {me.meals.filter((m) => !(SLOTS as readonly string[]).includes(keyOf(m) ?? "")).map((m) => {
+          const k = keyOf(m);
+          return (
+            <Row key={m.id}>
+              <IconTile tone={k ? MEAL_TONE[k] : "bg-surface-2 text-text-2"}>{k ? one[k] : m.meal.slice(0, 1)}</IconTile>
+              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span></span>
+              <span className="num font-black">{fmt(m.kcal)}</span>
+            </Row>
+          );
+        })}
       </section>
 
       <section style={{ ["--i" as string]: 4 }} className="tile divide-y-2 divide-line overflow-hidden">
         {me.workout ? (
-          <Row href={say("开始练")}>
-            <IconTile tone={me.workout.status === "done" ? "bg-primary text-white" : "bg-sky text-white"}>{me.workout.status === "done" ? "✓" : "练"}</IconTile>
+          <Row href={say(s.startWorkout)}>
+            <IconTile tone={me.workout.status === "done" ? "bg-primary text-white" : "bg-sky text-white"}>{me.workout.status === "done" ? "✓" : s.tile.workout}</IconTile>
             <span className="min-w-0 flex-1">
-              <span className="block font-bold">{me.workout.status === "done" ? `今天练完了「${me.workout.title}」` : me.workout.status === "skipped" ? "今天休息" : `今天练「${me.workout.title}」`}</span>
+              <span className="block font-bold">{me.workout.status === "done" ? s.workoutDone(me.workout.title) : me.workout.status === "skipped" ? s.restDay : s.workoutToday(me.workout.title)}</span>
               {me.readiness.text && <span className="block text-caption font-bold text-text-2">{me.readiness.text}</span>}
             </span>
           </Row>
         ) : (
-          <Row><IconTile tone="bg-sky-soft text-sky">休</IconTile><span className="flex-1 font-bold">今天休息{me.readiness.text ? `，${me.readiness.text.replace(/，?按计划练|，?正常练，别冲重量/, "")}` : ""}</span></Row>
+          <Row><IconTile tone="bg-sky-soft text-sky">{s.tile.rest}</IconTile><span className="flex-1 font-bold">{s.restWith(me.readiness.text || null)}</span></Row>
         )}
         <div className="px-4 py-3">
           {me.weight.kg != null ? (
             <>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-bold">体重 <span className="num font-black">{me.weight.kg.toFixed(1)}</span> kg</span>
+                <span className="font-bold">{s.weight}<span className="num font-black">{me.weight.kg.toFixed(1)}</span> kg</span>
                 <span className="num text-caption font-bold text-text-2">
-                  {me.weight.rate != null ? `每周 ${me.weight.rate > 0 ? "+" : ""}${me.weight.rate.toFixed(1)} kg` : `目标 ${me.weight.goalKg.toFixed(1)}`}
+                  {me.weight.rate != null ? s.perWeek(`${me.weight.rate > 0 ? "+" : ""}${me.weight.rate.toFixed(1)}`) : s.goal(me.weight.goalKg.toFixed(1))}
                 </span>
               </div>
               {me.etaWeeks != null && (
                 <p className="mt-1 inline-flex rounded-full bg-primary-soft px-2.5 py-0.5 text-caption font-extrabold text-primary-shade">
-                  {me.etaWeeks === 0 ? `到目标 ${me.weight.goalKg.toFixed(1)} kg 了` : `照这个速度，约 ${me.etaWeeks} 周到 ${me.weight.goalKg.toFixed(1)} kg`}
+                  {me.etaWeeks === 0 ? s.goalReached(me.weight.goalKg.toFixed(1)) : s.eta(me.etaWeeks, me.weight.goalKg.toFixed(1))}
                 </p>
               )}
               <div className="mt-2"><TrendChart points={me.weight.points} goalKg={me.weight.goalKg} height={56} /></div>
             </>
           ) : (
-            <Link href="/" className="font-bold text-text-2">早上空腹称一下，在聊天里说个数就行。</Link>
+            <Link href="/" className="font-bold text-text-2">{s.weighIn}</Link>
           )}
         </div>
         {d.shopping && d.shopping.left > 0 && (
-          <Row href={say("购物清单")}><IconTile tone="bg-primary-soft text-primary-shade">买</IconTile><span className="flex-1 font-bold">Waitrose 清单还有 {d.shopping.left} 样没买</span></Row>
+          <Row href={say(s.shoppingList)}><IconTile tone="bg-primary-soft text-primary-shade">{s.tile.shop}</IconTile><span className="flex-1 font-bold">{s.shopLeft(d.shopping.left)}</span></Row>
         )}
         {d.leftovers.length > 0 && (
-          <Row><IconTile tone="bg-sky-soft text-sky">冰</IconTile><span className="flex-1 font-bold text-text-2">冰箱里还有{d.leftovers.map((l) => l.name).join("、")}</span></Row>
+          <Row><IconTile tone="bg-sky-soft text-sky">{s.tile.fridge}</IconTile><span className="flex-1 font-bold text-text-2">{s.fridge(d.leftovers.map((l) => l.name).join(sep))}</span></Row>
         )}
       </section>
 
@@ -218,11 +240,11 @@ export function Today() {
             <span className="min-w-0 flex-1">
               <span className="block font-bold">
                 {d.partner.remaining < -50
-                  ? `${d.partner.person.initial} 今天多了 ${fmt(-d.partner.remaining)} 大卡`
-                  : `${d.partner.person.initial} 今天${d.partner.person.goal === "gain" ? "还要吃" : "还能吃"} ${fmt(Math.max(0, d.partner.remaining))} 大卡`}
+                  ? s.partnerOver(d.partner.person.initial, kcalText(-d.partner.remaining, lang))
+                  : s.partnerLeft(d.partner.person.initial, d.partner.person.goal === "gain", kcalText(Math.max(0, d.partner.remaining), lang))}
               </span>
               <span className="block text-caption font-bold text-text-2">
-                记了 {d.partner.meals.length} 顿{d.partner.workout?.status === "done" ? `，练完了「${d.partner.workout.title}」` : ""}
+                {s.partnerMeals(d.partner.meals.length)}{d.partner.workout?.status === "done" ? s.partnerTrained(d.partner.workout.title) : ""}
               </span>
             </span>
             <span className="flex items-center gap-1"><Flame size={20} state={d.partner.streak.litToday ? "lit" : "unlit"} animate={false} /><span className={`num font-black ${d.partner.streak.litToday ? "text-flame" : "text-text-2"}`}>{d.partner.streak.count}</span></span>

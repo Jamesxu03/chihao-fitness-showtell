@@ -1,4 +1,5 @@
 import type { WorkoutExercise, WorkoutSet } from "../db/schema";
+import type { Lang } from "../i18n";
 
 /**
  * Training like Hevy, but decided for you:
@@ -42,6 +43,18 @@ export const EXERCISES: Record<string, Exercise> = Object.fromEntries(
   ] as const).map(([id, name, kind, increment, m, f]) => [id, { id, name, kind, increment, start: { male: m, female: f } }]),
 );
 
+const EXERCISE_EN: Record<string, string> = {
+  squat: "Barbell squat", rdl: "Romanian deadlift", leg_press: "Leg press", lunge: "Dumbbell lunge", hip_thrust: "Hip thrust",
+  leg_curl: "Leg curl", calf_raise: "Calf raise", bench: "Barbell bench press", incline_db: "Incline dumbbell press",
+  ohp: "Standing overhead press", db_shoulder: "Seated dumbbell shoulder press", row: "Barbell row", lat_pulldown: "Lat pulldown",
+  cable_row: "Seated cable row", pullup: "Pull-up (assisted)", lateral_raise: "Dumbbell lateral raise", curl: "Dumbbell curl",
+  triceps: "Cable triceps pushdown", goblet: "Goblet squat", db_rdl: "Dumbbell Romanian deadlift", plank: "Plank (seconds)",
+  walk: "Brisk walk (minutes)",
+};
+
+/** An exercise's name in this language (stored workouts keep the Chinese name). */
+export const exerciseName = (id: string, stored: string, lang: Lang) => (lang === "en" ? EXERCISE_EN[id] ?? stored : stored);
+
 export type Slot = { exerciseId: string; sets: number; repRange: [number, number]; restSec: number };
 export type Template = { id: string; title: string; minutes: number; slots: Slot[] };
 
@@ -61,6 +74,14 @@ export const LOSE_TEMPLATES: Template[] = [
   { id: "full_b", title: "全身训练 B", minutes: 45, slots: [S("db_rdl", 3, 8, 12), S("incline_db", 3, 8, 12, 90), S("lunge", 3, 8, 12), S("cable_row", 3, 10, 12, 90), S("lateral_raise", 2, 12, 15, 60)] },
   { id: "walk", title: "快走", minutes: 40, slots: [S("walk", 1, 30, 45, 0)] },
 ];
+
+const TEMPLATE_EN: Record<string, string> = {
+  upper_a: "Upper body A", lower_a: "Legs A", upper_b: "Upper body B", lower_b: "Legs B",
+  full_a: "Full body A", full_b: "Full body B", walk: "Brisk walk",
+};
+
+/** A template's title in this language; `stored` is the title saved on the workout (Chinese). */
+export const templateTitle = (id: string, stored: string, lang: Lang) => (lang === "en" ? TEMPLATE_EN[id] ?? stored : stored);
 
 /** Which days are training days by default (0 = Sunday). */
 export const SCHEDULE = { gain: [1, 2, 4, 5], lose: [1, 3, 5] } as const;
@@ -118,6 +139,35 @@ export function prescribe(slot: Slot, sex: "male" | "female", last?: WorkoutSet[
   return { kg: lastKg, reps, hint: `上次 ${lastKg} kg × ${bestReps || lo}，这次试 ${lastKg} kg × ${reps}` };
 }
 
+// Hints are stored in Chinese (as written by prescribe/buildWorkout) and put into English when shown.
+const HINT_EN: [RegExp, (...m: string[]) => string][] = [
+  [/^上次最多 (\S+)，这次试 (\S+)/, (a, b) => `Last time ${a} at most; try ${b} today`],
+  [/^先做 (\S+)/, (a) => `Start with ${a}`],
+  [/^第一次，先用 (\S+) kg × (\S+) 找感觉/, (a, b) => `First time: start at ${a} kg × ${b} to get the feel`],
+  [/^上次 (\S+) kg × (\S+) 都做到了，这次加到 (\S+) kg × (\S+)/, (a, b, c, d) => `Hit ${a} kg × ${b} on every set last time; up to ${c} kg × ${d} today`],
+  [/^上次 (\S+) kg × (\S+)，这次试 (\S+) kg × (\S+)/, (a, b, c, d) => `Last time ${a} kg × ${b}; try ${c} kg × ${d} today`],
+];
+const LOW_DAY = "（今天状态差，减一组、轻一点）";
+const ADJUSTED_ZH = "今天恢复不好，每个动作少一组、重量降一成。";
+
+export function hintText(hint: string, lang: Lang): string {
+  if (lang === "zh" || !hint) return hint;
+  const low = hint.endsWith(LOW_DAY);
+  const base = low ? hint.slice(0, -LOW_DAY.length) : hint;
+  for (const [re, en] of HINT_EN) {
+    const m = base.match(re);
+    if (m) return en(...m.slice(1)) + (low ? " (low recovery today: one set fewer, a bit lighter)" : "");
+  }
+  return hint;
+}
+
+export const adjustedText = (adjusted: string | null, lang: Lang) =>
+  lang === "en" && adjusted === ADJUSTED_ZH ? "Recovery is poor today: one set fewer on each exercise and 10% less weight." : adjusted;
+
+/** A stored workout's exercises in this language: names and hints. */
+export const localExercises = <T extends WorkoutExercise>(xs: T[], lang: Lang): T[] =>
+  lang === "zh" ? xs : xs.map((e) => ({ ...e, name: exerciseName(e.exerciseId, e.name, lang), hint: hintText(e.hint, lang) }));
+
 export type Readiness = { level: "good" | "ok" | "low" | "unknown"; text: string };
 
 /** Build today's workout from a template, history and readiness. */
@@ -131,11 +181,11 @@ export function buildWorkout(t: Template, sex: "male" | "female", history: Histo
     return {
       exerciseId: slot.exerciseId,
       name: EXERCISES[slot.exerciseId].name,
-      hint: trim ? `${p.hint}（今天状态差，减一组、轻一点）` : p.hint,
+      hint: trim ? p.hint + LOW_DAY : p.hint,
       repRange: slot.repRange,
       restSec: slot.restSec,
       sets: Array.from({ length: n }, () => ({ kg, reps: p.reps, done: false })),
     };
   });
-  return { exercises, adjusted: trim ? "今天恢复不好，每个动作少一组、重量降一成。" : null };
+  return { exercises, adjusted: trim ? ADJUSTED_ZH : null };
 }
