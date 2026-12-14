@@ -190,3 +190,5 @@ You asked for [docs/ai-process.md](docs/ai-process.md) to include "two runs star
 
 *Meanwhile:* the page says it happened, says the history does not mark it, and points here.
 
+**Answered (James, 14 Dec 2026):** no commit cleaned up after it, because nothing needed cleaning up. The second run saw the first one still working, stopped before editing anything and asked which to keep; James kept the first. docs/ai-process.md now says this.
+
