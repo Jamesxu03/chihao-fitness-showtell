@@ -73,7 +73,7 @@ function StreakCard({ d }: { d: TodayData }) {
   );
 }
 
-/** Today: the flame, one big number, the next thing, then the details. Readable in 3 seconds. */
+/** Today: the flame (not in the demo), one big number, the next thing, then the details. Readable in 3 seconds. */
 export function Today() {
   const lang = useLang();
   const [d, setD] = useState<TodayData | null>(null);
@@ -110,7 +110,7 @@ export function TodayView({ d }: { d: TodayData }) {
 
   return (
     <main className="stagger flex-1 space-y-5 px-5 pb-12 pt-3">
-      <div style={{ ["--i" as string]: 0 }}><StreakCard d={d} /></div>
+      {!d.demo && <div style={{ ["--i" as string]: 0 }}><StreakCard d={d} /></div>}
 
       {/* The one hero number: what's left today. */}
       <section style={{ ["--i" as string]: 1 }}>

@@ -272,6 +272,13 @@ describe("demo path in English", () => {
     expect(found).toEqual([]);
   });
 
+  it("the demo keeps the small flame in the header but not the large streak card", () => {
+    const today = seen.today[0] as { demo: boolean };
+    expect(today.demo).toBe(true);
+    expect(html("en", <ToastProvider><TodayView d={today as never} /></ToastProvider>)).not.toContain("day streak");
+    expect(html("en", <ToastProvider><TodayView d={{ ...today, demo: false } as never} /></ToastProvider>)).toContain("day streak");
+  });
+
   it("the language switch keeps Chinese", () => {
     const today = html("zh", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
     expect(today).toMatch(CHINESE);

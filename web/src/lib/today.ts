@@ -13,6 +13,7 @@ import { nextTemplate, SCHEDULE, templateTitle } from "./training/program";
 import { pick, type Lang } from "./i18n";
 import { mealLabel, type MealKey } from "./i18n/words";
 import { coupleStreak, goalEta, streakFor } from "./streak";
+import { demoMode } from "./demo/mode";
 
 async function personToday(u: User, lang: Lang) {
   const db = await getDb();
@@ -68,6 +69,8 @@ export async function todayFor(me: User, lang?: Lang) {
   const dinnerRecipe = cooked ? RECIPE_BY_ID[cooked.recipeId] : planned?.recipe;
   return {
     day: today,
+    /** The public demo keeps only the small flame in the header, not the large streak card. */
+    demo: demoMode(),
     me: await personToday(me, L),
     partner: h.partner ? await personToday(h.partner, L) : null,
     couple: h.partner ? await coupleStreak(me, h.partner, today) : null,
