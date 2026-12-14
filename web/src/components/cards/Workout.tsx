@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { WorkoutCard } from "@/lib/agent/cards";
-import { Check } from "../ui";
+import { BTN, Check } from "../ui";
 import { CardBox, type CardProps } from "./shared";
 import { cards } from "@/lib/i18n/ui/cards";
 import { useT } from "../I18n";
@@ -22,7 +22,7 @@ export function Workout(p: CardProps<WorkoutCard>) {
         <p className="num shrink-0 text-caption text-text-2">{s.aboutMin(c.minutes)}</p>
       </div>
       {c.readiness && <p className="text-caption text-text-2">{c.readiness}</p>}
-      {c.adjusted && <p className="mt-2 rounded-2xl bg-warning-soft px-3 py-2 text-caption text-warning">{c.adjusted}</p>}
+      {c.adjusted && <p className="mt-2 rounded-lg bg-warning-soft px-3 py-2 text-caption text-warning">{c.adjusted}</p>}
       <ul className="mt-3 divide-y divide-line/70">
         {c.exercises.map((e, i) => {
           const first = e.sets[0];
@@ -41,7 +41,7 @@ export function Workout(p: CardProps<WorkoutCard>) {
       </ul>
       <div className="mt-3">
         {c.status === "active" ? (
-          <Link href={`/workout/${c.workoutId}`} className="press flex h-12 items-center justify-center rounded-full bg-primary font-medium text-on-primary">
+          <Link href={`/workout/${c.workoutId}`} className={`press flex h-11 items-center justify-center rounded-lg font-semibold ${BTN.secondary}`}>
             {started ? s.continueSets(done, total) : s.startWorkout}
           </Link>
         ) : (

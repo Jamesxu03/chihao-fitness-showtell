@@ -70,10 +70,10 @@ export function Portion(p: CardProps<PortionCard>) {
 
       <div className="mt-3">
         {c.status === "planned" && (
-          <Button variant="primary" className="w-full" onClick={() => run({ type: "portion.cook" })} loading={busy === "portion.cook"}>{s.startCooking}</Button>
+          <Button className="w-full" onClick={() => run({ type: "portion.cook" })} loading={busy === "portion.cook"}>{s.startCooking}</Button>
         )}
         {c.status === "cooking" && (
-          <Button variant="primary" className="w-full" onClick={() => run({ type: "portion.log" })} loading={busy === "portion.log"}>{s.eatenLog}</Button>
+          <Button className="w-full" onClick={() => run({ type: "portion.log" })} loading={busy === "portion.log"}>{s.eatenLog}</Button>
         )}
         {c.status === "logged" && (
           <p className="flex items-center gap-1.5 text-body"><Check className="text-success" /><span className="flex-1">{s.loggedBoth(t(words, lang).mealLower[c.meal ?? "dinner"])}</span>

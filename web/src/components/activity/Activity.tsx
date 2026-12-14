@@ -38,7 +38,7 @@ export function Activity() {
 function ActorMark({ a }: { a: ActivityRow["actor"] }) {
   if (a.kind === "person" && a.initial && a.color) return <Avatar initial={a.initial} color={a.color} size={28} />;
   return (
-    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-line bg-surface-2 text-[12px] font-black text-text-2">
+    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-control bg-surface-2 text-[12px] font-semibold text-text-2">
       {a.kind === "model" ? "M" : "R"}
     </span>
   );
@@ -58,12 +58,12 @@ function Row({ r, busy, undo, why }: { r: ActivityRow; busy: boolean; undo: () =
         {r.change && <p className="num text-caption text-text-2">{r.change}</p>}
         {r.est && <Src e={r.est} />}
         {r.mealId != null && (
-          <button type="button" onClick={() => why(r.mealId!)} className="press h-11 rounded-lg pr-3 text-left text-caption font-bold text-sky">{s.openMeal}</button>
+          <button type="button" onClick={() => why(r.mealId!)} className="press h-11 rounded-lg pr-3 text-left text-caption font-semibold text-primary">{s.openMeal}</button>
         )}
       </div>
       <div className="shrink-0 self-start">
         {r.reversible && !r.undone ? (
-          <Button variant="secondary" onClick={undo} loading={busy}>{s.undo}</Button>
+          <Button variant="ghost" onClick={undo} loading={busy}>{s.undo}</Button>
         ) : r.undone ? (
           <span className="inline-flex h-11 items-center text-caption font-bold text-text-2">{s.undoneLabel}</span>
         ) : null}

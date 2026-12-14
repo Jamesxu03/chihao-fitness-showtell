@@ -49,7 +49,7 @@ function ItemRow({ it, d, onFixed }: { it: Item; d: Why; onFixed: (w: Why) => vo
       setBusy(false);
     }
   };
-  const field = "mt-1 h-11 w-full rounded-xl border-2 border-line bg-surface px-3 text-body outline-none focus:border-primary";
+  const field = "mt-1 h-11 w-full rounded-lg border border-control bg-surface px-3 text-body outline-none focus:border-primary focus:ring-1 focus:ring-primary";
   return (
     <li className="py-3">
       <div className="flex items-baseline gap-3">
@@ -64,10 +64,10 @@ function ItemRow({ it, d, onFixed }: { it: Item; d: Why; onFixed: (w: Why) => vo
       <Src e={it.est} />
       {!d.deleted && !open && (
         <button type="button" onClick={() => setOpen(true)} aria-label={s.correctItem(it.name)}
-          className="press mt-1 h-11 rounded-lg pr-3 text-left font-bold text-sky">{s.correct}</button>
+          className="press mt-1 h-11 rounded-lg pr-3 text-left font-semibold text-primary">{s.correct}</button>
       )}
       {open && (
-        <form className="mt-2 grid grid-cols-[minmax(0,1fr)_96px] gap-2 rounded-2xl bg-surface-2 p-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <form className="mt-2 grid grid-cols-[minmax(0,1fr)_96px] gap-2 rounded-lg bg-surface-2 p-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <label className="block text-caption text-text-2">{s.food}
             <input className={field} list={listId} value={food} onChange={(e) => setFood(e.target.value)} autoComplete="off" />
           </label>
@@ -119,7 +119,7 @@ export function WhyView({ d, onFixed = () => {} }: { d: Why; onFixed?: (w: Why) 
       <h2 tabIndex={-1} className="text-title font-bold outline-none">{d.title}</h2>
       {d.photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/photo/${d.photo}`} alt={d.title} className="mt-3 aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={`/api/photo/${d.photo}`} alt={d.title} className="mt-3 aspect-[4/3] w-full rounded-lg object-cover" />
       )}
       <p className="num mt-2 font-bold">{s.totalLine(kcalText(d.total.kcal.v, lang), gramsText(d.total.protein.v, lang))}</p>
       <Src e={d.total} />
@@ -127,7 +127,7 @@ export function WhyView({ d, onFixed = () => {} }: { d: Why; onFixed?: (w: Why) 
 
       <H3>{s.path}</H3>
       <p className="mt-2">
-        <span className="mr-2 inline-flex rounded-full border-2 border-line px-2 py-0.5 align-middle text-caption font-bold">{s.handledBy[d.handledBy]}</span>
+        <span className="mr-2 inline-flex rounded-full bg-surface-2 px-2 py-0.5 align-middle text-caption font-semibold">{s.handledBy[d.handledBy]}</span>
         <span>{pathText(d, lang)}</span>
       </p>
 
@@ -178,10 +178,10 @@ export function WhySheet({ id, onClose, onChanged }: { id: number | null; onClos
   if (id == null) return null;
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-ink/30" onClick={onClose} aria-hidden />
+      <div className="fixed inset-0 z-40 bg-ink/40" onClick={onClose} aria-hidden />
       <aside ref={box} role="dialog" aria-modal="true" aria-label={s.why}
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-[20px] border-t-2 border-line bg-surface px-5 pt-3 shadow-float
-          lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[440px] lg:rounded-none lg:rounded-l-[20px] lg:border-l-2 lg:border-t-0 lg:px-6 lg:pt-5">
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-xl border-t border-line bg-surface px-5 pt-3 shadow-float
+          lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[440px] lg:rounded-none lg:border-l lg:border-t-0 lg:px-6 lg:pt-5">
         <div className="mb-2 flex justify-end">
           <button type="button" onClick={onClose} className="press h-11 rounded-lg px-3 font-bold text-text-2">{s.close}</button>
         </div>

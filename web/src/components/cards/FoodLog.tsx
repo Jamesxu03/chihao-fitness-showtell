@@ -35,20 +35,20 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
     <CardBox className={undone ? "opacity-60" : ""}>
       {c.photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/photo/${c.photo}`} alt={c.title} className="mb-3 aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={`/api/photo/${c.photo}`} alt={c.title} className="mb-3 aspect-[4/3] w-full rounded-lg object-cover" />
       )}
       <div className="flex items-start gap-3">
         <Avatar initial={c.person.initial} color={c.person.color} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <p className="truncate font-black">{t(common, lang).mealLine(mealName(c.meal, c.mealKey, lang), c.title)}</p>
-            <p className={`num shrink-0 rounded-full bg-flame px-2.5 py-0.5 text-caption font-black text-white ${undone ? "" : "pop"}`}>{kcalText(c.kcal, lang)}</p>
+            <p className="num shrink-0 font-semibold">{kcalText(c.kcal, lang)}</p>
           </div>
           <p className="mt-0.5 text-caption font-bold text-text-2">
             {s.items(c.items.map((i) => `${i.name} ${gramsText(i.grams, lang)}`).join(t(words, lang).listSep), gramsText(c.protein, lang))}
           </p>
           {share.mode !== "solo" && (
-            <p className="mt-0.5 text-caption font-bold text-sky">
+            <p className="mt-0.5 text-caption text-text-2">
               {share.mode === "couple" ? s.splitTwo(kcalText(wholeKcal, lang)) : s.splitGroup(kcalText(wholeKcal, lang), share.n)}
             </p>
           )}
@@ -64,7 +64,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
       ) : (
         <>
           <p className="mt-3 flex items-center gap-2 font-bold">
-            <span className="pop flex h-6 w-6 items-center justify-center rounded-full bg-success text-white" style={{ animationDelay: "120ms" }}><Check className="draw" /></span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Check /></span>
             <span>{remainingText(lang, c.person.initial, c.person.goal, c.remaining)}</span>
           </p>
           {c.partnerLog && c.partner && (
@@ -83,7 +83,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
             </div>
             {share.mode === "group" && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full border-2 border-line">
+                <span className="inline-flex items-center rounded-full border border-control">
                   <button type="button" className="press h-11 w-11 text-[20px] font-black disabled:opacity-30" aria-label={s.fewer} disabled={!!busy || share.n <= 2} onClick={() => setShare("group", share.n - 1)}>−</button>
                   <span className="num min-w-14 text-center font-black" aria-live="polite">{s.people(share.n)}</span>
                   <button type="button" className="press h-11 w-11 text-[20px] font-black disabled:opacity-30" aria-label={s.more} disabled={!!busy || share.n >= 20} onClick={() => setShare("group", share.n + 1)}>+</button>
@@ -98,7 +98,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button onClick={() => run({ type: "food.undo" })} loading={busy === "food.undo"}>{t(common, lang).undo}</Button>
+            <Button variant="ghost" onClick={() => run({ type: "food.undo" })} loading={busy === "food.undo"}>{t(common, lang).undo}</Button>
             <Button variant="ghost" onClick={() => setWhy(true)}>{t(trust, lang).why}</Button>
             {c.partner && share.mode === "solo" && (
               <Button variant="ghost" onClick={() => run({ type: "food.reassign" })} loading={busy === "food.reassign"}>

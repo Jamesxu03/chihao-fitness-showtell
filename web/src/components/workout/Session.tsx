@@ -4,8 +4,8 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmt } from "@/lib/client";
 import type { SessionView } from "@/lib/agent/workoutSession";
-import { Button, Check, Spinner, ToastProvider, useToast } from "../ui";
-import { Confetti, Sparkles, useStreakCelebration } from "../streak/Celebrate";
+import { BTN, Button, Check, Spinner, ToastProvider, useToast } from "../ui";
+import { Confetti, useStreakCelebration } from "../streak/Celebrate";
 import { useT } from "../I18n";
 import { workout as W } from "@/lib/i18n/ui/workout";
 import { common } from "@/lib/i18n/ui/common";
@@ -158,27 +158,25 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
     const done = w.status === "done";
     return (
       <main className="relative flex min-h-dvh flex-col overflow-hidden px-5 pb-10 pt-14">
-        {done && <Confetti n={28} />}
-        <div className="stagger flex flex-col items-center text-center">
-          <div className="relative" style={{ ["--i" as string]: 0 }}>
-            {done && <Sparkles color="var(--sun)" />}
-            <div className={`pop flex h-24 w-24 items-center justify-center rounded-[32px] ${done ? "bg-primary text-white" : "bg-surface-2 text-text-2"}`} style={{ boxShadow: done ? "0 6px 0 var(--primary-shade)" : undefined }}>
-              <svg viewBox="0 0 24 24" width="52" height="52" className="draw" style={{ ["--d" as string]: "250ms" }} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            </div>
+        {/* Real app only: the demo shows no confetti (DESIGN.md v3). */}
+        {done && !w.demo && <Confetti n={28} />}
+        <div className="flex flex-col items-center text-center">
+          <div className={`flex h-16 w-16 items-center justify-center rounded-full ${done ? "bg-success-soft text-success" : "bg-surface-2 text-text-2"}`}>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </div>
-          <h1 className="mt-6 text-[28px] font-black leading-8" style={{ ["--i" as string]: 1 }}>{done ? L.doneTitle : L.skippedTitle}</h1>
-          <p className="mt-1 font-bold text-text-2" style={{ ["--i" as string]: 2 }}>{w.title}</p>
-          {w.summary && <p className="mt-2 font-bold text-text-2" style={{ ["--i" as string]: 3 }}>{w.summary}</p>}
+          <h1 className="mt-4 text-title font-semibold">{done ? L.doneTitle : L.skippedTitle}</h1>
+          <p className="mt-1 text-text-2">{w.title}</p>
+          {w.summary && <p className="mt-2 text-text-2">{w.summary}</p>}
         </div>
-        <div className="stagger mt-8 grid grid-cols-3 gap-3" style={{ ["--d" as string]: "350ms" }}>
-          {([[L.volume, `${fmt(volume)}`, "kg", "flame"], [L.setsDone, `${doneSets.length}/${sets.length}`, L.setsUnit, "primary"], [L.time, mmss(elapsed), "", "sky"]] as const).map(([k, v, unit, tone], i) => (
-            <div key={k} className="overflow-hidden rounded-2xl border-2 text-center" style={{ borderColor: `var(--${tone})`, ["--i" as string]: i }}>
-              <p className="py-1 text-caption font-black text-white" style={{ background: `var(--${tone})` }}>{k}</p>
-              <p className="num py-3 text-[20px] font-black" style={{ color: `var(--${tone === "primary" ? "primary-shade" : tone === "sky" ? "sky-shade" : "flame-shade"})` }}>{v}<span className="text-caption"> {unit}</span></p>
+        <dl className="mt-8 grid grid-cols-3 gap-3">
+          {([[L.volume, `${fmt(volume)}`, "kg"], [L.setsDone, `${doneSets.length}/${sets.length}`, L.setsUnit], [L.time, mmss(elapsed), ""]] as const).map(([k, v, unit]) => (
+            <div key={k} className="tile px-3 py-2 text-center">
+              <dt className="text-caption text-text-2">{k}</dt>
+              <dd className="num text-[20px] font-semibold">{v}<span className="text-caption text-text-2"> {unit}</span></dd>
             </div>
           ))}
-        </div>
-        <ul className="tile mt-6 divide-y-2 divide-line overflow-hidden">
+        </dl>
+        <ul className="tile mt-6 divide-y divide-line overflow-hidden">
           {w.exercises.map((e, ei) => {
             const doneS = e.sets.filter((x) => x.done);
             const best = doneS.reduce<(typeof doneS)[number] | null>((b, x) => (!b || x.kg * (x.actualReps ?? x.reps) > b.kg * (b.actualReps ?? b.reps) ? x : b), null);
@@ -192,7 +190,7 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
             );
           })}
         </ul>
-        <div className="mt-auto pt-10"><Link href="/" className="chunky flex h-14 items-center justify-center rounded-2xl bg-primary text-[17px] font-extrabold text-on-primary" style={{ ["--shade" as string]: "var(--primary-shade)" }}>{back}</Link></div>
+        <div className="mt-auto pt-10"><Link href="/" className={`press flex h-12 items-center justify-center rounded-lg font-semibold ${BTN.primary}`}>{back}</Link></div>
         {celebrateOverlay}
       </main>
     );
@@ -208,7 +206,7 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
             <p className="num text-caption text-text-2">{mmss(elapsed)}</p>
           </div>
           <button onClick={() => (doneSets.length < sets.length ? setConfirmEnd(true) : act({ type: "finish" }, "finish"))}
-            className="chunky h-9 rounded-xl bg-primary px-4 text-[15px] font-extrabold text-on-primary" style={{ ["--shade" as string]: "var(--primary-shade)", ["--edge" as string]: "3px" }} disabled={busy === "finish"}>
+            className={`press h-9 rounded-lg px-4 text-[15px] font-semibold ${BTN.primary}`} disabled={busy === "finish"}>
             {busy === "finish" ? <Spinner /> : L.finish}
           </button>
         </div>
@@ -238,8 +236,8 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
 
       {confirmEnd && (
         <div className="fixed inset-0 z-50 flex items-end bg-black/30" onClick={() => setConfirmEnd(false)}>
-          <div className="rise safe-bottom mx-auto w-full max-w-[480px] rounded-t-[28px] bg-bg px-5 pt-6" onClick={(ev) => ev.stopPropagation()}>
-            <p className="text-title font-bold">{L.unticked(sets.length - doneSets.length)}</p>
+          <div className="rise safe-bottom mx-auto w-full max-w-[480px] rounded-t-xl bg-bg px-5 pt-6" onClick={(ev) => ev.stopPropagation()}>
+            <p className="text-title font-semibold">{L.unticked(sets.length - doneSets.length)}</p>
             <p className="mt-1 text-text-2">{L.untickedNote}</p>
             <div className="mt-5 flex flex-col gap-2 pb-2">
               <Button variant="primary" size="md" onClick={() => { setConfirmEnd(false); act({ type: "finish" }, "finish"); }}>{L.stopHere}</Button>
@@ -251,15 +249,15 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
 
       {restLeft > 0 && (
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] px-3">
-          <div className="rise rounded-[24px] bg-sky p-3 text-white" style={{ boxShadow: "0 5px 0 var(--sky-shade), var(--float-shadow)" }}>
+          <div className="rise rounded-xl bg-ink p-3 text-white shadow-float">
             <div className="flex items-center gap-2">
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: -15 })}>−15</button>
               <div className="flex-1 text-center">
                 <p className="text-caption opacity-70">{L.rest}</p>
-                <p className="num text-title font-black leading-7">{mmss(restLeft)}</p>
+                <p className="num text-title font-semibold leading-7">{mmss(restLeft)}</p>
               </div>
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: 15 })}>+15</button>
-              <button className="press h-11 rounded-xl bg-white px-4 text-[15px] font-extrabold text-sky" onClick={() => act({ type: "rest", skip: true })}>{L.skip}</button>
+              <button className="press h-11 rounded-lg bg-white px-4 text-[15px] font-semibold text-ink" onClick={() => act({ type: "rest", skip: true })}>{L.skip}</button>
             </div>
             <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/15">
               <div className="h-full rounded-full bg-white transition-[width] duration-300 ease-linear" style={{ width: `${Math.min(100, (restLeft / Math.max(restLeft, w.restTotal ?? restLeft)) * 100)}%` }} />
@@ -277,8 +275,8 @@ function Stats({ elapsed, volume, done, total }: { elapsed: number; volume: numb
     <dl className="mt-4 grid grid-cols-3 gap-3">
       {[[L.time, mmss(elapsed)], [L.volume, `${fmt(volume)} kg`], [L.sets, `${done}/${total}`]].map(([k, v]) => (
         <div key={k} className="tile px-3 py-2">
-          <dt className="text-caption font-bold text-text-2">{k}</dt>
-          <dd className="num font-black">{v}</dd>
+          <dt className="text-caption text-text-2">{k}</dt>
+          <dd className="num font-semibold">{v}</dd>
         </div>
       ))}
     </dl>
@@ -301,7 +299,7 @@ function Exercise(p: {
 
   return (
     <section className="px-5 py-5">
-      <h2 className="text-[18px] font-black leading-6">{e.name}</h2>
+      <h2 className="text-[18px] font-semibold leading-6">{e.name}</h2>
       <p className="text-caption text-text-2">{e.hint}</p>
       <p className="mt-0.5 flex items-center gap-1 text-caption text-text-2">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9.5 2.5h5" /></svg>
@@ -339,15 +337,14 @@ function Exercise(p: {
                 onChange={(ev) => p.setDraft((x) => ({ ...x, [key(ei, si)]: { ...d, reps: ev.target.value } }))}
                 onBlur={() => p.onCommit(ei, si, "reps")} />
               <button aria-label={s.done ? L.untick(si + 1) : L.setDone(si + 1)} aria-pressed={s.done} onClick={() => p.onToggle(ei, si)}
-                className={`chunky mx-auto flex h-9 w-9 items-center justify-center rounded-xl ${s.done ? "bg-success text-white" : "border-2 border-line bg-surface text-control"}`}
-                style={{ ["--shade" as string]: s.done ? "var(--primary-shade)" : "var(--line)", ["--edge" as string]: "3px" }}>
-                <span className={s.done ? "pop" : ""}><Check /></span>
+                className={`press mx-auto flex h-9 w-9 items-center justify-center rounded-lg ${s.done ? "bg-success text-white" : "border border-control bg-surface text-text-2"}`}>
+                <Check />
               </button>
             </li>
           );
         })}
       </ul>
-      <button onClick={p.onAdd} disabled={p.busy === `add${ei}`} className="chunky mt-3 flex h-10 w-full items-center justify-center gap-1 rounded-xl border-2 border-line bg-surface text-[15px] font-extrabold text-sky" style={{ ["--shade" as string]: "var(--line)", ["--edge" as string]: "3px" }}>
+      <button onClick={p.onAdd} disabled={p.busy === `add${ei}`} className={`press mt-3 flex h-11 w-full items-center justify-center gap-1 rounded-lg text-[15px] font-semibold ${BTN.secondary}`}>
         {p.busy === `add${ei}` ? <Spinner /> : L.addSet}
       </button>
     </section>

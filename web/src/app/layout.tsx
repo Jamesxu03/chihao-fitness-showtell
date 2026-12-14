@@ -1,12 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
-import { Nunito } from "next/font/google";
 import { LangProvider } from "@/components/I18n";
 import { getLang } from "@/lib/i18n/server";
 import "./globals.css";
-
-// Rounded, friendly Latin letters and numbers; Chinese falls back to the system font.
-const round = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"], variable: "--font-round", display: "swap" });
 
 // Static, so the shell can be prerendered. LangProvider sets the Chinese title in Chinese mode.
 export const metadata: Metadata = {
@@ -25,7 +21,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#10151a" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
   ],
 };
 
@@ -36,7 +32,7 @@ async function WithLang({ children }: { children: ReactNode }) {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`h-full antialiased ${round.variable}`}>
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full">
         <Suspense>
           <WithLang>{children}</WithLang>

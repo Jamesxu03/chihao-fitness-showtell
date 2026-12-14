@@ -28,11 +28,12 @@ function Row({ href, onClick, label, children }: { href?: string; onClick?: () =
   return href ? <Link href={href} className={`press ${cls}`}>{children}<Chevron /></Link> : <div className={cls}>{children}</div>;
 }
 
-const MEAL_TONE: Record<MealKey, string> = { breakfast: "bg-sun text-[#7a5a00]", lunch: "bg-primary text-white", dinner: "bg-grape text-white", snack: "bg-flame text-white" };
+/** Meals carry no colour (DESIGN.md v3): the same grey square with a short glyph. */
+const MEAL_TONE: Record<MealKey, string> = { breakfast: "bg-surface-2 text-text-2", lunch: "bg-surface-2 text-text-2", dinner: "bg-surface-2 text-text-2", snack: "bg-surface-2 text-text-2" };
 
-/** Coloured rounded square with a short glyph, like an app icon. */
+/** A grey rounded square with a short glyph. */
 function IconTile({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[17px] font-black ${tone}`}>{children}</span>;
+  return <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[15px] font-semibold ${tone}`}>{children}</span>;
 }
 
 function StreakCard({ d }: { d: TodayData }) {
@@ -47,10 +48,10 @@ function StreakCard({ d }: { d: TodayData }) {
   return (
     <section className="tile p-4">
       <div className="flex items-center gap-4">
-        <Flame size={52} state={s.litToday ? "lit" : "unlit"} />
+        <Flame size={40} state={s.litToday ? "lit" : "unlit"} />
         <div className="min-w-0 flex-1">
-          <p className="leading-none"><span className={`num text-[44px] font-black ${s.litToday ? "text-flame" : "text-text"}`}>{s.count}</span><span className="ml-1.5 font-extrabold text-text-2">{ts.dayStreak}</span></p>
-          <p className={`mt-1.5 text-caption font-bold ${s.litToday ? "text-text-2" : late && s.count > 0 ? "text-berry" : "text-flame"}`}>
+          <p className="leading-none"><span className="num text-[40px] font-semibold">{s.count}</span><span className="ml-1.5 font-extrabold text-text-2">{ts.dayStreak}</span></p>
+          <p className={`mt-1.5 text-caption ${late && !s.litToday && s.count > 0 ? "font-semibold text-warning" : "text-text-2"}`}>
             {s.litToday ? tt.litToday : late && s.count > 0 ? tt.aboutToGoOut : s.count > 0 ? tt.logToLight : tt.logFirst}
           </p>
         </div>
@@ -59,18 +60,18 @@ function StreakCard({ d }: { d: TodayData }) {
       <div className="mt-4"><WeekRow week={s.week} /></div>
       {s.next && (
         <div className="mt-4 flex items-center gap-3">
-          <div className="bar flex-1" style={{ ["--fill" as string]: "var(--flame)", height: 12 }}><i style={{ width: `${Math.max(6, toNext)}%` }} /></div>
-          <span className="shrink-0 text-caption font-extrabold text-text-2">{nb}<span className="num text-flame">{s.count === 0 ? s.next.at : s.next.inDays}</span>{na}</span>
+          <div className="bar flex-1"><i style={{ width: `${Math.max(6, toNext)}%` }} /></div>
+          <span className="shrink-0 text-caption font-extrabold text-text-2">{nb}<span className="num text-text">{s.count === 0 ? s.next.at : s.next.inDays}</span>{na}</span>
         </div>
       )}
       {d.couple && d.partner && (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-flame-soft px-3 py-2.5">
+        <div className="mt-4 flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2.5">
           <span className="flex -space-x-2"><Avatar initial={d.me.person.initial} color={d.me.person.color} size={26} /><Avatar initial={d.partner.person.initial} color={d.partner.person.color} size={26} /></span>
           <span className="flex-1 text-caption font-bold">
-            {cb}<span className="num font-black text-flame">{d.couple.count}</span>{ca}
+            {cb}<span className="num font-semibold">{d.couple.count}</span>{ca}
             {!d.couple.litToday && <span className="text-text-2">{d.me.streak.litToday ? tt.waitFor(d.partner.person.initial) : d.partner.streak.litToday ? tt.partnerLogged(d.partner.person.initial, d.me.person.initial) : ""}</span>}
           </span>
-          <Flame size={18} state={d.couple.litToday ? "lit" : "unlit"} animate={false} />
+          <Flame size={16} state={d.couple.litToday ? "lit" : "unlit"} />
         </div>
       )}
     </section>
@@ -115,15 +116,15 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
   const protPct = Math.min(100, Math.round((me.protein / Math.max(1, me.proteinTarget)) * 100));
 
   return (
-    <main className="stagger flex-1 space-y-5 px-5 pb-12 pt-3">
-      {!d.demo && <div style={{ ["--i" as string]: 0 }}><StreakCard d={d} /></div>}
+    <main className="flex-1 space-y-5 px-5 pb-12 pt-3">
+      {!d.demo && <StreakCard d={d} />}
 
       {/* The one hero number: what's left today. */}
-      <section style={{ ["--i" as string]: 1 }}>
+      <section>
         <p className="font-bold text-text-2">{over ? s.over(me.person.initial) : gain ? s.leftToEat(me.person.initial) : s.canStillEat(me.person.initial)}</p>
-        <p className="mt-0.5 leading-none"><span className={`num text-display font-black ${over ? "text-flame" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">{kcalUnit(lang)}</span></p>
+        <p className="mt-0.5 leading-none"><span className={`num text-display font-semibold ${over ? "text-warning" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">{kcalUnit(lang)}</span></p>
         <Src e={me.est.left.kcal} className="mt-1" />
-        <div className="bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ ["--fill" as string]: over ? "var(--flame)" : "var(--primary)" }}>
+        <div className="bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={over ? { ["--fill" as string]: "var(--warning)" } : undefined}>
           <i style={{ width: `${Math.max(pct ? 6 : 0, pct)}%` }} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -133,8 +134,8 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           </div>
           <div className="tile px-3 py-2.5">
             <p className="text-caption font-bold text-text-2">{t(words, lang).protein}</p>
-            <p className="num font-black text-grape">{me.protein}<span className="text-text-2"> / {g(me.proteinTarget)}</span></p>
-            <div className="bar mt-1.5" style={{ ["--fill" as string]: "var(--grape)", height: 8 }}><i style={{ width: `${protPct}%` }} /></div>
+            <p className="num font-semibold">{me.protein}<span className="text-text-2"> / {g(me.proteinTarget)}</span></p>
+            <div className="bar mt-1.5" style={{ height: 6 }}><i style={{ width: `${protPct}%` }} /></div>
           </div>
         </div>
         <Src e={me.est.eaten} className="mt-1" />
@@ -142,7 +143,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
       </section>
 
       {/* The three meals: each says what was eaten, or what's planned, or one tap to decide. */}
-      <section style={{ ["--i" as string]: 2 }} className="tile divide-y-2 divide-line overflow-hidden" aria-label={s.mealsLabel}>
+      <section className="tile divide-y divide-line overflow-hidden" aria-label={s.mealsLabel}>
         {SLOTS.map((key) => {
           const name = mealLabel(key, lang);
           const eaten = me.meals.filter((m) => keyOf(m) === key);
@@ -154,11 +155,11 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
               <Row key={m.id} onClick={() => setWhy(m.id)} label={`${whyLabel} ${line(name, m.title)}`}>
                 {m.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/photo/${m.photo}`} alt="" className="h-11 w-11 rounded-2xl object-cover" />
+                  <img src={`/api/photo/${m.photo}`} alt="" className="h-11 w-11 rounded-lg object-cover" />
                 ) : <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{line(name, m.title)}</span>
-                  <span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span>
+                  <span className="block text-caption text-text-2">{s.protein(g(m.protein))}</span>
                   <Src e={m.est} />
                 </span>
                 <span className="num font-black">{fmt(m.kcal)}</span>
@@ -171,7 +172,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
             const text = key === "dinner" && p.cooked ? s.cookedTonight(p.name) : p.leftover ? s.leftover(time, p.name) : s.planned(time, p.name, key === "dinner");
             return (
               <Row key={key} href={key === "dinner" && p.cooked ? "/" : say(s.cook(p.name))}>
-                <IconTile tone={`${MEAL_TONE[key]} opacity-60`}>{one[key]}</IconTile>
+                <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{text}</span>
                   <span className="block text-caption font-bold text-text-2">{past ? s.eatenYet : p.leftover ? s.heatUp : p.meta}</span>
@@ -181,7 +182,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           }
           return (
             <Row key={key} href={past ? "/" : say(key === "dinner" && late ? s.ask.tomorrow : s.ask[key])}>
-              <IconTile tone="border-2 border-dashed border-line text-text-2">{one[key]}</IconTile>
+              <IconTile tone="border border-dashed border-control text-text-2">{one[key]}</IconTile>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold text-text-2">{past ? s.notLogged(name) : key === "dinner" && late ? s.tomorrowOpen : s.notDecided(name)}</span>
                 <span className="block text-caption font-bold text-text-2">{past ? s.photoOrLine : s.threeIdeas}</span>
@@ -194,24 +195,24 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           return (
             <Row key={m.id} onClick={() => setWhy(m.id)} label={`${whyLabel} ${line(k ? mealLabel(k, lang) : m.meal, m.title)}`}>
               <IconTile tone={k ? MEAL_TONE[k] : "bg-surface-2 text-text-2"}>{k ? one[k] : m.meal.slice(0, 1)}</IconTile>
-              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption font-bold text-grape">{s.protein(g(m.protein))}</span><Src e={m.est} /></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption text-text-2">{s.protein(g(m.protein))}</span><Src e={m.est} /></span>
               <span className="num font-black">{fmt(m.kcal)}</span>
             </Row>
           );
         })}
       </section>
 
-      <section style={{ ["--i" as string]: 4 }} className="tile divide-y-2 divide-line overflow-hidden">
+      <section className="tile divide-y divide-line overflow-hidden">
         {me.workout ? (
           <Row href={say(s.startWorkout)}>
-            <IconTile tone={me.workout.status === "done" ? "bg-primary text-white" : "bg-sky text-white"}>{me.workout.status === "done" ? "✓" : s.tile.workout}</IconTile>
+            <IconTile tone={me.workout.status === "done" ? "bg-success-soft text-success" : "bg-surface-2 text-text-2"}>{me.workout.status === "done" ? "✓" : s.tile.workout}</IconTile>
             <span className="min-w-0 flex-1">
               <span className="block font-bold">{me.workout.status === "done" ? s.workoutDone(me.workout.title) : me.workout.status === "skipped" ? s.restDay : s.workoutToday(me.workout.title)}</span>
               {me.readiness.text && <span className="block text-caption font-bold text-text-2">{me.readiness.text}</span>}
             </span>
           </Row>
         ) : (
-          <Row><IconTile tone="bg-sky-soft text-sky">{s.tile.rest}</IconTile><span className="flex-1 font-bold">{s.restWith(me.readiness.text || null)}</span></Row>
+          <Row><IconTile tone="bg-surface-2 text-text-2">{s.tile.rest}</IconTile><span className="flex-1 font-bold">{s.restWith(me.readiness.text || null)}</span></Row>
         )}
         <div className="px-4 py-3">
           {me.weight.kg != null ? (
@@ -223,7 +224,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
                 </span>
               </div>
               {me.etaWeeks != null && (
-                <p className="mt-1 inline-flex rounded-full bg-primary-soft px-2.5 py-0.5 text-caption font-extrabold text-primary-shade">
+                <p className="mt-1 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-caption text-text-2">
                   {me.etaWeeks === 0 ? s.goalReached(me.weight.goalKg.toFixed(1)) : s.eta(me.etaWeeks, me.weight.goalKg.toFixed(1))}
                 </p>
               )}
@@ -234,15 +235,15 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           )}
         </div>
         {d.shopping && d.shopping.left > 0 && (
-          <Row href={say(s.shoppingList)}><IconTile tone="bg-primary-soft text-primary-shade">{s.tile.shop}</IconTile><span className="flex-1 font-bold">{s.shopLeft(d.shopping.left)}</span></Row>
+          <Row href={say(s.shoppingList)}><IconTile tone="bg-surface-2 text-text-2">{s.tile.shop}</IconTile><span className="flex-1 font-bold">{s.shopLeft(d.shopping.left)}</span></Row>
         )}
         {d.leftovers.length > 0 && (
-          <Row><IconTile tone="bg-sky-soft text-sky">{s.tile.fridge}</IconTile><span className="flex-1 font-bold text-text-2">{s.fridge(d.leftovers.map((l) => l.name).join(sep))}</span></Row>
+          <Row><IconTile tone="bg-surface-2 text-text-2">{s.tile.fridge}</IconTile><span className="flex-1 font-bold text-text-2">{s.fridge(d.leftovers.map((l) => l.name).join(sep))}</span></Row>
         )}
       </section>
 
       {d.partner && (
-        <section style={{ ["--i" as string]: 5 }} className="tile overflow-hidden">
+        <section className="tile overflow-hidden">
           <Row>
             <Avatar initial={d.partner.person.initial} color={d.partner.person.color} size={44} />
             <span className="min-w-0 flex-1">
@@ -256,7 +257,8 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
                 {s.partnerMeals(d.partner.meals.length)}{d.partner.workout?.status === "done" ? s.partnerTrained(d.partner.workout.title) : ""}
               </span>
             </span>
-            <span className="flex items-center gap-1"><Flame size={20} state={d.partner.streak.litToday ? "lit" : "unlit"} animate={false} /><span className={`num font-black ${d.partner.streak.litToday ? "text-flame" : "text-text-2"}`}>{d.partner.streak.count}</span></span>
+            {/* The partner's flame is not shown in the demo (DESIGN.md v3). */}
+            {!d.demo && <span className="flex items-center gap-1"><Flame size={16} state={d.partner.streak.litToday ? "lit" : "unlit"} /><span className={`num font-semibold ${d.partner.streak.litToday ? "text-text" : "text-text-2"}`}>{d.partner.streak.count}</span></span>}
           </Row>
         </section>
       )}

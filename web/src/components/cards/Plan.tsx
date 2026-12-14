@@ -6,7 +6,8 @@ import { useLang, useT } from "../I18n";
 import { sectionLabel } from "@/lib/i18n/words";
 import { AT_HOME, cards } from "@/lib/i18n/ui/cards";
 
-const SLOT_TONE = { breakfast: "bg-sun text-[#7a5a00]", lunch: "bg-primary text-white", dinner: "bg-grape text-white" } as const;
+/** Meals carry no colour (DESIGN.md v3). */
+const SLOT_TONE = { breakfast: "bg-surface-2 text-text-2", lunch: "bg-surface-2 text-text-2", dinner: "bg-surface-2 text-text-2" } as const;
 
 export function Plan(p: CardProps<PlanCard>) {
   const c = p.card;
@@ -63,11 +64,11 @@ export function Shopping(p: CardProps<ShoppingCard>) {
             {c.items.filter((i) => i.section === sec).map((i) => (
               <li key={i.key}>
                 <button className="press flex min-h-11 w-full items-center gap-3 text-left" onClick={() => toggle(i.key)} role="checkbox" aria-checked={i.checked}>
-                  <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 ${i.checked ? "border-primary bg-primary text-on-primary" : "border-control"}`}>
+                  <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border ${i.checked ? "border-text bg-text text-bg" : "border-control"}`}>
                     {i.checked && <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                   </span>
                   <span className={`min-w-0 flex-1 ${i.checked ? "text-text-2 line-through" : ""}`}>
-                    <span className="block">{i.name}{i.forUserId ? <span className="ml-1.5 text-caption text-him">{s.forOne}</span> : null}</span>
+                    <span className="block">{i.name}{i.forUserId ? <span className="ml-1.5 text-caption text-text-2">{s.forOne}</span> : null}</span>
                     <span className="block truncate text-caption text-text-2">{i.waitrose}</span>
                   </span>
                   {i.display && <span className="num shrink-0 text-text-2">{i.display}</span>}

@@ -13,7 +13,7 @@ type P = {
 const EXCLUDES = [["seafood", "海鲜（含蚝油、鱼露）"], ["pork", "猪肉"], ["lamb", "羊肉"], ["venison", "鹿肉"]] as const;
 const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
-const field = "mt-1 h-12 w-full rounded-2xl border-2 border-line bg-surface-2 px-4 text-[16px] font-bold outline-none transition-colors focus:border-sky focus:bg-surface";
+const field = "mt-1 h-12 w-full rounded-lg border border-control bg-surface px-4 text-[16px] outline-none focus:border-primary focus:ring-1 focus:ring-primary";
 
 function PersonForm({ p, set, color }: { p: P; set: (p: P) => void; color: "him" | "her" }) {
   const up = (k: keyof P) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => set({ ...p, [k]: e.target.value });
@@ -41,8 +41,7 @@ function PersonForm({ p, set, color }: { p: P; set: (p: P) => void; color: "him"
       <div className="mt-1 flex flex-wrap gap-2">
         {EXCLUDES.map(([v, label]) => (
           <button type="button" key={v} onClick={() => toggle("excludes", v)} aria-pressed={p.excludes.includes(v)}
-            style={{ ["--shade" as string]: p.excludes.includes(v) ? "var(--berry-shade)" : "var(--line)", ["--edge" as string]: "3px" }}
-            className={`chunky h-9 rounded-full border-2 px-4 text-[15px] font-bold ${p.excludes.includes(v) ? "border-berry bg-berry text-white" : "border-line bg-surface"}`}>{label}</button>
+            className={`press h-9 rounded-full border px-3.5 text-[15px] ${p.excludes.includes(v) ? "border-text bg-surface-2 font-semibold" : "border-control bg-surface"}`}>{label}</button>
         ))}
       </div>
       <label className="mt-3 flex min-h-11 items-center gap-3">

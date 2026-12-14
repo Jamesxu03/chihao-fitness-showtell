@@ -21,7 +21,8 @@ export function Proposal(p: CardProps<ProposalCard>) {
   };
   return (
     <CardBox>
-      <ProposalBox v={p.card.view} busy={busy} onDo={go} />
+      {/* In the chat a proposal's Apply is a secondary button: a chat can hold several cards. */}
+      <ProposalBox v={p.card.view} busy={busy} onDo={go} primary={false} />
     </CardBox>
   );
 }

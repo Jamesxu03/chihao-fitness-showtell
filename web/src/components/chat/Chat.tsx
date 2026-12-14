@@ -152,7 +152,7 @@ export function Chat() {
     <>
       <main className="flex-1 px-5 pb-4">
         {msgs === null && !loadError && (
-          <div className="space-y-6 pt-6"><div className="skeleton h-5 w-2/3" /><div className="skeleton ml-auto h-10 w-1/2 rounded-3xl" /><div className="skeleton h-32 w-full rounded-[28px]" /></div>
+          <div className="space-y-6 pt-6"><div className="skeleton h-5 w-2/3" /><div className="skeleton ml-auto h-10 w-1/2 rounded-2xl" /><div className="skeleton h-32 w-full rounded-xl" /></div>
         )}
         {loadError && msgs === null && (
           <div className="pt-16 text-center text-text-2">{t(common, lang).noServer}<button className="underline" onClick={load}>{t(common, lang).tryAgain}</button></div>
@@ -181,10 +181,10 @@ export function Chat() {
 export function ChatEmpty() {
   const s = t(chat, useLang());
   return (
-    <div className="stagger pt-10">
-      <div style={{ ["--i" as string]: 0 }}><Flame size={56} state="unlit" /></div>
-      <p className="mt-3 text-[24px] font-black leading-8" style={{ ["--i" as string]: 1 }}>{s.emptyTitle}</p>
-      <p className="mt-2 font-bold text-text-2" style={{ ["--i" as string]: 2 }}>{s.emptyBody}</p>
+    <div className="pt-10">
+      <Flame size={40} state="unlit" />
+      <p className="mt-3 text-title font-semibold">{s.emptyTitle}</p>
+      <p className="mt-2 text-text-2">{s.emptyBody}</p>
     </div>
   );
 }
@@ -209,9 +209,9 @@ export function MessageItem({ m, setCard = noop, addMsgs = noop, onRetry = noop 
       <div className="fadein flex flex-col items-end gap-1">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={s.myPhoto} className="max-h-64 max-w-[70%] rounded-3xl object-cover" />
+          <img src={photo} alt={s.myPhoto} className="max-h-64 max-w-[70%] rounded-2xl object-cover" />
         )}
-        {m.text && <div className="max-w-[80%] whitespace-pre-wrap rounded-3xl bg-bubble px-4 py-2.5 text-on-bubble">{m.text}</div>}
+        {m.text && <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-surface-2 px-4 py-2.5 text-text">{m.text}</div>}
         {m.status === "sending" && <span className="text-caption text-text-2">{s.sending}</span>}
         {m.status === "failed" && (
           <button onClick={onRetry} className="press text-caption text-danger">{s.notSent}</button>

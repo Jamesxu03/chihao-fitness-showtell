@@ -28,7 +28,7 @@ function Section({ title, id, children }: { title: string; id?: string; children
   return (
     <section id={id} className="mt-6 scroll-mt-20">
       <h2 className="mb-2 text-caption text-text-2">{title}</h2>
-      <div className="rounded-[28px] border border-line p-4">{children}</div>
+      <div className="rounded-xl border border-line p-4">{children}</div>
     </section>
   );
 }
@@ -80,7 +80,7 @@ export function Settings() {
     if (q) setTimeout(() => toast({ text: q === "ok" ? s.whoopOk : s.whoopFailed }), 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!d) return <main className="px-5 pt-6"><div className="skeleton h-40 w-full rounded-[28px]" /></main>;
+  if (!d) return <main className="px-5 pt-6"><div className="skeleton h-40 w-full rounded-xl" /></main>;
   return <SettingsView key={v} d={d} reload={load} />;
 }
 
@@ -139,7 +139,7 @@ export function SettingsView({ d, reload = async () => {} }: { d: SettingsData; 
       <Section title={s.language}>
         <div className="flex min-h-11 items-center justify-between gap-3">
           <span>{s.languageNow}</span>
-          <LangSwitch className="text-sky" />
+          <LangSwitch className="text-primary" />
         </div>
       </Section>
 
@@ -158,7 +158,7 @@ export function SettingsView({ d, reload = async () => {} }: { d: SettingsData; 
           {EXCLUDES.map((v) => {
             const on = form.excludes.includes(v);
             return <button key={v} type="button" aria-pressed={on} onClick={() => setForm({ ...form, excludes: on ? form.excludes.filter((x) => x !== v) : [...form.excludes, v] })}
-              className={`press h-9 rounded-full px-4 text-[15px] ${on ? "bg-primary text-on-primary" : "bg-surface-2"}`}>{cap(excludeLabel(v, lang))}</button>;
+              className={`press h-9 rounded-full border px-3.5 text-[15px] ${on ? "border-text bg-surface-2 font-semibold" : "border-control"}`}>{cap(excludeLabel(v, lang))}</button>;
           })}
         </div>
         <label className="mt-3 flex min-h-11 items-center gap-3">
@@ -204,7 +204,7 @@ export function SettingsView({ d, reload = async () => {} }: { d: SettingsData; 
             <Button onClick={async () => { const r = await api<{ days: number }>("/api/whoop/sync", { body: {} }); toast({ text: s.synced(r.days) }); }}>{s.syncNow}</Button>
           </div>
         ) : (
-          <a href="/api/whoop/connect" className="press inline-flex h-11 items-center rounded-xl bg-surface-2 px-5 font-medium">{s.connectWhoop}</a>
+          <a href="/api/whoop/connect" className="press inline-flex h-11 items-center rounded-lg border border-control px-4 font-semibold">{s.connectWhoop}</a>
         )}
       </Section>
 

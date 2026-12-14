@@ -34,17 +34,17 @@ export function useAction(p: CardProps) {
   return { run, busy };
 }
 
-/** Chat cards: lighter green, no border, radius 28 = 12 + 16 padding. */
+/** Chat cards: white with a thin grey border (DESIGN.md v3). */
 export function CardBox({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[28px] bg-chat-card p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-line bg-surface p-4 ${className}`}>{children}</div>;
 }
 
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="press flex min-h-11 w-full items-center justify-between gap-3 text-left">
       <span className="text-body">{label}</span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? "bg-primary" : "bg-control/40"}`}>
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-150 ${on ? "bg-text" : "bg-control"}`}>
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-bg shadow transition-transform duration-150 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />
       </span>
     </button>
   );

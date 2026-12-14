@@ -35,7 +35,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
     const on = path === href;
     return (
       <Link href={href} aria-current={on ? "page" : undefined}
-        className={`press flex h-9 items-center justify-center rounded-xl px-2 text-[14px] sm:min-w-16 sm:px-5 sm:text-[15px] font-extrabold ${on ? "border-2 border-sky bg-sky-soft text-sky" : "text-text-2"}`}>
+        className={`press flex h-11 items-center justify-center border-b-2 px-2 text-[14px] sm:min-w-16 sm:px-4 sm:text-[15px] ${on ? "border-text font-semibold text-text" : "border-transparent text-text-2 hover:text-text"}`}>
         {label}
       </Link>
     );
@@ -44,14 +44,14 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
     <ToastProvider>
       <div className={`mx-auto flex min-h-dvh flex-col ${wide ? "max-w-[1440px]" : "max-w-[480px]"}`}>
         {demo && me && <DemoBar demo={demo} meId={me.userId} />}
-        <header className="safe-top sticky top-0 z-30 bg-bg/95 backdrop-blur">
+        <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
           <div className="flex h-14 items-center justify-between gap-1 px-3 sm:px-5">
             <Link href="/today" aria-label={streak ? s.streakOf(streak.count, streak.litToday) : s.streak} className="press flex h-11 min-w-11 items-center gap-1">
-              <Flame size={22} state={streak?.litToday ? "lit" : "unlit"} animate={false} />
-              <span className={`num text-[17px] font-black ${streak?.litToday ? "text-flame" : "text-control"}`}>{streak?.count ?? 0}</span>
+              <Flame size={18} state={streak?.litToday ? "lit" : "unlit"} />
+              <span className={`num text-[15px] font-semibold ${streak?.litToday ? "text-text" : "text-text-2"}`}>{streak?.count ?? 0}</span>
             </Link>
             {/* Four places at most: the decision, the chat, the day, and the record. */}
-            <nav className="flex gap-0.5 rounded-2xl p-1 sm:gap-1">{tab("/tonight", s.tonight)}{tab("/", s.chat)}{tab("/today", s.today)}{tab("/activity", s.activity)}</nav>
+            <nav className="flex gap-0.5 sm:gap-2">{tab("/tonight", s.tonight)}{tab("/", s.chat)}{tab("/today", s.today)}{tab("/activity", s.activity)}</nav>
             <Link href="/settings" aria-label={s.settings} className="press flex h-11 w-11 items-center justify-center">
               {me ? <Avatar initial={me.initial} color={me.color} size={32} /> : <span className="h-8 w-8 rounded-full bg-surface-2" />}
             </Link>

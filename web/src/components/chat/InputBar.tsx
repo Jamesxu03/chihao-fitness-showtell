@@ -136,21 +136,21 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
       {photo && (
         <div className="relative mb-2 ml-1 inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.url} alt={s.photoToSend} className="h-20 w-20 rounded-2xl object-cover" />
-          <button aria-label={s.dropPhoto} onClick={() => { URL.revokeObjectURL(photo.url); setPhoto(null); }} className="press absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[13px] text-on-primary">✕</button>
+          <img src={photo.url} alt={s.photoToSend} className="h-20 w-20 rounded-lg object-cover" />
+          <button aria-label={s.dropPhoto} onClick={() => { URL.revokeObjectURL(photo.url); setPhoto(null); }} className="press absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[13px] text-white">✕</button>
         </div>
       )}
       {rec ? (
-        <div className="flex min-h-14 items-center gap-3 rounded-[28px] bg-surface-2 px-3 py-2">
+        <div className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2">
           <button aria-label={s.cancel} onClick={() => stopVoice(false)} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2">✕</button>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-caption text-text-2"><span className="dot h-2 w-2 rounded-full bg-danger" />{s.listening} <span className="num">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span></p>
             <p className="truncate">{rec.live || (rec.mode === "media" ? s.tapWhenDone : " ")}</p>
           </div>
-          <button aria-label={s.done} onClick={() => stopVoice(true)} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">✓</button>
+          <button aria-label={s.done} onClick={() => stopVoice(true)} className="btn-primary press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">✓</button>
         </div>
       ) : (
-        <div className="flex items-end gap-2 rounded-[28px] border border-control/60 bg-surface px-2 py-1.5">
+        <div className="flex items-end gap-2 rounded-2xl border border-control bg-surface px-2 py-1.5">
           <button aria-label={s.photoLog} onClick={() => fileRef.current?.click()} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" /><circle cx="12" cy="12.5" r="3.5" /></svg>
           </button>
@@ -165,7 +165,7 @@ export function InputBar({ onSend, disabled }: { onSend: (o: Outgoing) => void; 
           {transcribing ? (
             <span className="flex h-11 w-11 items-center justify-center text-text-2"><Spinner /></span>
           ) : hasContent ? (
-            <button aria-label={s.send} onClick={send} disabled={disabled} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+            <button aria-label={s.send} onClick={send} disabled={disabled} className="btn-primary press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
           ) : (

@@ -1,3 +1,4 @@
+import { demoMode } from "../demo/mode";
 import "server-only";
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "../db";
@@ -54,6 +55,8 @@ export type SessionView = {
   minutes: number;
   summary: string | null;
   exercises: (WorkoutExercise & { kind: string; previous: { kg: number; reps: number }[] })[];
+  /** The public demo: the finished screen shows no confetti (DESIGN.md v3). */
+  demo?: boolean;
 };
 
 async function load(userId: number, id: number, lang: Lang): Promise<Row> {
@@ -93,6 +96,7 @@ export async function sessionView(u: User, id: number, lang?: Lang): Promise<Ses
     readiness: r.text || null, adjusted: adjustedText(w.adjusted, lang), minutes: tpl?.minutes ?? 45,
     summary: w.status === "done" ? doneSummary(w, lang) : null,
     exercises: localExercises(w.exercises, lang).map((e) => ({ ...e, kind: EXERCISES[e.exerciseId]?.kind ?? "machine", previous: prev[e.exerciseId] ?? [] })),
+    demo: demoMode(),
   };
 }
 

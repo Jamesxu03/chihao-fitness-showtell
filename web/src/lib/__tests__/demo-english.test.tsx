@@ -44,7 +44,7 @@ import { ChatEmpty, ChipsRow, MessageItem, defaultChips, quickChips } from "@/co
 import { InputBar } from "@/components/chat/InputBar";
 import { SettingsView } from "@/components/settings/Settings";
 import { WorkoutSession } from "@/components/workout/Session";
-import { StreakCelebration, type StreakResp } from "@/components/streak/Celebrate";
+import { shouldCelebrate, type StreakResp } from "@/components/streak/Celebrate";
 import { ToastProvider } from "@/components/ui";
 import type { Lang } from "../i18n";
 
@@ -278,7 +278,6 @@ describe("demo path in English", () => {
   // the responses above, so text written in a component is checked too, not just data.
   const views = (lang: Lang): { what: string; node: ReactNode }[] => {
     const me = seen.me as { me: { userId: number }; demo: DemoInfo }[];
-    const streak = seen.streak as StreakResp;
     const noon = new Date("2026-12-14T12:00:00Z");
     return [
       { what: "shell", node: <Shell><p>page</p></Shell> },
@@ -299,9 +298,10 @@ describe("demo path in English", () => {
       { what: "default quick replies", node: <ChipsRow chips={defaultChips(lang)} /> },
       { what: "input bar", node: <InputBar onSend={() => {}} /> },
       ...seen.messages.map((m, i) => ({ what: `message ${i} (${m.card?.type ?? m.role})`, node: <ToastProvider><MessageItem m={m} /></ToastProvider> })),
+      // The whole chat screen at once: every message and card, the quick replies and the input bar.
+      { what: "chat screen", node: <ToastProvider><div>{seen.messages.map((m, i) => <MessageItem key={i} m={m} />)}</div><ChipsRow chips={defaultChips(lang)} /><InputBar onSend={() => {}} /></ToastProvider> },
       { what: "message, not sent", node: <ToastProvider><MessageItem m={{ ...seen.messages[0], role: "user", status: "failed" }} /></ToastProvider> },
       ...seen.workouts.map((w, i) => ({ what: `workout page ${i}`, node: <WorkoutSession id="1" initial={w as never} /> })),
-      { what: "streak celebration", node: <StreakCelebration data={{ ...streak, me: { ...streak.me, milestone: 14 } as never }} onDone={() => {}} /> },
       { what: "language switch", node: <LangSwitch /> },
     ];
   };
@@ -367,6 +367,51 @@ describe("demo path in English", () => {
     expect(shell).toContain(">Activity<");
   });
 
+  // DESIGN.md v3 (CHALLENGE_GOAL.md, Must 10): restraint on every screen of the demo path.
+  it("the demo path has no confetti, no 3D buttons and at most one primary button per screen", () => {
+    const v = views("en");
+    const found = v.flatMap(({ what, node }) => {
+      const out = html("en", node);
+      const bad: string[] = [];
+      if (/confetti/i.test(out)) bad.push(`${what}: confetti`);
+      if (/\bchunky\b/.test(out)) bad.push(`${what}: 3D (chunky) button`);
+      const primaries = out.match(/\bbtn-primary\b/g)?.length ?? 0;
+      if (primaries > 1) bad.push(`${what}: ${primaries} primary buttons`);
+      return bad;
+    });
+    expect(found).toEqual([]);
+    // Screens with a decision do have their one primary button.
+    const d = seen.tonight[0];
+    expect(html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options[0].id }} /></ToastProvider>).match(/\bbtn-primary\b/g)).toHaveLength(1);
+    expect(html("en", <ToastProvider><ActivityView d={seen.activity[0]} /></ToastProvider>).match(/\bbtn-primary\b/g)).toHaveLength(1);
+    // The finished workout page in the demo has no confetti, but the real app may.
+    for (const w of seen.workouts) expect((w as { demo?: boolean }).demo).toBe(true);
+  });
+
+  it("the demo never shows the full-screen streak celebration", () => {
+    const streak = seen.streak as StreakResp;
+    expect(streak.demo).toBe(true);
+    const lit = { ...streak.me, litToday: true };
+    expect(shouldCelebrate({ me: lit, demo: true }, null)).toBe(false);
+    // Outside the demo it still shows once a day.
+    expect(shouldCelebrate({ me: lit, demo: false }, null)).toBe(true);
+    expect(shouldCelebrate({ me: lit, demo: false }, lit.today)).toBe(false);
+  });
+
+  it("the colour tokens are neutral greys, four meaning colours and two person colours", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const css = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
+    const names = [...root.matchAll(/--([a-z0-9-]+):/g)].map((m) => m[1]).filter((n) => n !== "float-shadow").sort();
+    expect(names).toEqual([
+      "bg", "control", "danger", "danger-soft", "her", "her-soft", "him", "him-soft", "ink", "line",
+      "on-primary", "primary", "primary-hover", "primary-soft", "success", "success-soft",
+      "surface", "surface-2", "text", "text-2", "warning", "warning-soft",
+    ]);
+    expect(css).not.toMatch(/\.chunky|\.flicker|\.twinkle/);
+    expect(css).toMatch(/body \{[^}]*tabular-nums/);
+  });
+
   it("the home-screen name in English is Eat well, train well", async () => {
     const { readFile } = await import("node:fs/promises");
     const en = JSON.parse(await readFile(new URL("../../../public/manifest.en.webmanifest", import.meta.url), "utf8"));
@@ -380,6 +425,11 @@ describe("demo path in English", () => {
     expect(today.demo).toBe(true);
     expect(html("en", <ToastProvider><TodayView d={today as never} /></ToastProvider>)).not.toContain("day streak");
     expect(html("en", <ToastProvider><TodayView d={{ ...today, demo: false } as never} /></ToastProvider>)).toContain("day streak");
+    // The header flame stays (an svg next to the count); the partner's row has none in the demo.
+    expect(html("en", <Shell><p>page</p></Shell>)).toContain("<svg");
+    const partnerRow = (out: string) => out.slice(out.lastIndexOf('<section class="tile overflow-hidden">'));
+    expect(partnerRow(html("en", <ToastProvider><TodayView d={today as never} /></ToastProvider>))).not.toContain("<svg");
+    expect(partnerRow(html("en", <ToastProvider><TodayView d={{ ...today, demo: false } as never} /></ToastProvider>))).toContain("<svg");
   });
 
   it("the language switch keeps Chinese", () => {

@@ -1,95 +1,64 @@
 @import "tailwindcss";
 
-/* Tokens from DESIGN.md §6 (v2, playful). White page; colour lives on buttons,
-   icons, progress and celebrations. Every solid colour has a darker "shade" used
-   as the 3D bottom edge of chunky buttons. */
+/* Tokens from DESIGN.md §6 (v3, restrained). A neutral grey frame. Colour carries meaning
+   only: four meaning colours (primary action, success, warning, danger) and the two fixed
+   person colours. Nothing else gets colour. Every pair used for text passes WCAG AA
+   (4.5:1); control borders and dots pass 3:1. Light is the default; dark follows the system
+   setting and keeps the same rules. */
 :root {
+  /* Frame: neutral greys */
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --chat-card: #eef7f1;
-  --bubble: #dcf3e4;
-  --on-bubble: #13281b;
-  --ink: #1f2328;
-  --primary: #2bb24c;        /* leaf */
-  --primary-shade: #1f8a39;
-  --primary-soft: #e3f6e8;
+  --surface-2: #f4f4f5;
+  --line: #e4e4e7;          /* dividers only, never the only sign of a control */
+  --control: #8a8a94;       /* control borders, 3.4:1 on white */
+  --text: #18181b;          /* 17.7:1 */
+  --text-2: #5c5c66;        /* 6.6:1 on white, 6.0:1 on surface-2 */
+  --ink: #18181b;           /* toasts and the scrim */
+  /* Meaning colours */
+  --primary: #4338ca;       /* the one action per screen; 7.9:1 */
+  --primary-hover: #3730a3;
+  --primary-soft: #eef0fd;
   --on-primary: #ffffff;
-  --sky: #2f9bef;
-  --sky-shade: #1c76bf;
-  --sky-soft: #e2f1fd;
-  --flame: #ff8f1f;
-  --flame-2: #ffc93c;
-  --flame-shade: #d96a00;
-  --flame-soft: #fff1df;
-  --grape: #9a6bff;
-  --grape-shade: #7446db;
-  --grape-soft: #f1eaff;
-  --berry: #f2545b;
-  --berry-shade: #c63a41;
-  --sun: #ffcf2e;
-  --text: #1f2328;
-  --text-2: #6b7280;
-  --line: #e5e7eb;
-  --control: #9ca3af;
-  --him: #2f7fe0;
-  --him-shade: #1f5fb0;
-  --him-soft: #e2eefc;
-  --her: #f2643c;
-  --her-shade: #c4472a;
-  --her-soft: #fde8e1;
-  --success: #2bb24c;
-  --success-soft: #e3f6e8;
-  --warning: #c27a00;
-  --warning-soft: #fff1d6;
-  --danger: #e5484d;
-  --danger-soft: #fde4e4;
-  --float-shadow: 0 1px 2px rgba(28, 26, 23, 0.06), 0 8px 24px rgba(28, 26, 23, 0.08);
+  --success: #157a3a;       /* done, helped; 5.4:1 */
+  --success-soft: #ecf6ef;
+  --warning: #b45309;       /* held back, over; 5.0:1 */
+  --warning-soft: #fdf3e1;
+  --danger: #c81e1e;        /* errors only; 5.7:1 */
+  --danger-soft: #fdecec;
+  /* The two fixed person colours (same hues as v2, darkened so a white initial passes AA) */
+  --him: #2167c8;
+  --him-soft: #e6effa;
+  --her: #c2410c;
+  --her-soft: #fbece4;
+  --float-shadow: 0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #10151a;
-    --surface: #10151a;
-    --surface-2: #1d252d;
-    --chat-card: #15241b;
-    --bubble: #1f3a29;
-    --on-bubble: #eef7f1;
-    --ink: #eef1f4;
-    --primary: #3cc75d;
-    --primary-shade: #278a3e;
-    --primary-soft: #18301f;
-    --on-primary: #08130b;
-    --sky: #4aaaf5;
-    --sky-shade: #2a7cc0;
-    --sky-soft: #142636;
-    --flame: #ff9a33;
-    --flame-2: #ffd257;
-    --flame-shade: #c86400;
-    --flame-soft: #33230f;
-    --grape: #ad87ff;
-    --grape-shade: #7c55dd;
-    --grape-soft: #241c38;
-    --berry: #ff6b70;
-    --berry-shade: #c9454b;
-    --sun: #ffd84d;
-    --text: #eef1f4;
-    --text-2: #9aa4ae;
-    --line: #2a343e;
-    --control: #5d6873;
-    --him: #5aa0f2;
-    --him-shade: #2f6fbf;
-    --him-soft: #16273b;
-    --her: #ff8460;
-    --her-shade: #c75a3a;
-    --her-soft: #3a2119;
-    --success: #3cc75d;
-    --success-soft: #18301f;
-    --warning: #f0b23f;
-    --warning-soft: #33280f;
-    --danger: #ff6b70;
-    --danger-soft: #3a1d1e;
+    --bg: #111113;
+    --surface: #111113;
+    --surface-2: #1c1c1f;
+    --line: #2e2e33;
+    --control: #71717a;
+    --text: #f4f4f5;
+    --text-2: #a1a1aa;
+    --ink: #000000;
+    --primary: #a5a0ff;
+    --primary-hover: #bcb8ff;
+    --primary-soft: #1d1b33;
+    --on-primary: #111113;
+    --success: #4ade80;
+    --success-soft: #13261a;
+    --warning: #fbbf24;
+    --warning-soft: #2a2110;
+    --danger: #f87171;
+    --danger-soft: #2c1617;
+    --him: #2f6fd0;
+    --him-soft: #16233a;
+    --her: #c2410c;
+    --her-soft: #33190e;
     --float-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
@@ -99,49 +68,33 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-chat-card: var(--chat-card);
-  --color-bubble: var(--bubble);
-  --color-on-bubble: var(--on-bubble);
-  --color-primary: var(--primary);
-  --color-primary-shade: var(--primary-shade);
-  --color-primary-soft: var(--primary-soft);
-  --color-ink: var(--ink);
-  --color-sky: var(--sky);
-  --color-sky-shade: var(--sky-shade);
-  --color-sky-soft: var(--sky-soft);
-  --color-flame: var(--flame);
-  --color-flame-2: var(--flame-2);
-  --color-flame-shade: var(--flame-shade);
-  --color-flame-soft: var(--flame-soft);
-  --color-grape: var(--grape);
-  --color-grape-shade: var(--grape-shade);
-  --color-grape-soft: var(--grape-soft);
-  --color-berry: var(--berry);
-  --color-sun: var(--sun);
-  --color-on-primary: var(--on-primary);
-  --color-text: var(--text);
-  --color-text-2: var(--text-2);
   --color-line: var(--line);
   --color-control: var(--control);
-  --color-him: var(--him);
-  --color-him-soft: var(--him-soft);
-  --color-him-shade: var(--him-shade);
-  --color-her-shade: var(--her-shade);
-  --color-her: var(--her);
-  --color-her-soft: var(--her-soft);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-ink: var(--ink);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-round), -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  /* Four sizes only (DESIGN.md §5). */
-  --text-display: 56px;
-  --text-display--line-height: 62px;
-  --text-display--letter-spacing: -0.025em;
-  --text-title: 24px;
-  --text-title--line-height: 30px;
+  --color-him: var(--him);
+  --color-him-soft: var(--him-soft);
+  --color-her: var(--her);
+  --color-her-soft: var(--her-soft);
+  /* A plain system sans: no rounded display face. Chinese uses the system font too. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  /* Four sizes only (DESIGN.md §5). Two weights: 400 and 600. */
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
   --text-body: 16px;
   --text-body--line-height: 24px;
   --text-caption: 13px;
@@ -155,72 +108,49 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
-body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; }
-
+/* Tabular numbers everywhere, so every number lines up and does not jump when it changes. */
+body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* Pressed state: down 1px and 0.985 scale, 90ms (DESIGN.md §2). */
-.press { transition: transform 90ms ease-out, opacity 90ms ease-out; }
-.press:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+/* Focus is always visible, in the primary colour. */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Pressed state: a small, quick dip. No 3D edges. */
+.press { transition: transform 90ms ease-out, opacity 90ms ease-out, background-color 120ms; }
+.press:active:not(:disabled) { transform: translateY(1px); }
 .press:disabled { opacity: 0.4; }
+.tile { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
-/* Chunky 3D buttons and tiles: a darker bottom edge that the button sinks into on press. */
-.chunky { --edge: 4px; box-shadow: 0 var(--edge) 0 var(--shade, var(--line)); transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 120ms; }
-.chunky:hover:not(:disabled) { filter: brightness(1.04); }
-.chunky:active:not(:disabled) { transform: translateY(var(--edge)); box-shadow: 0 0 0 var(--shade, var(--line)); }
-.chunky:disabled { filter: grayscale(1); opacity: 0.45; }
-.tile { border: 2px solid var(--line); border-radius: 20px; background: var(--surface); }
+/* Thin progress bar, flat. */
+.bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--fill, var(--text-2)); transition: width 300ms ease-out; }
 
-/* Fat progress bar with a soft highlight stripe on top. */
-.bar { position: relative; height: 16px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--fill, var(--primary)); transition: width 600ms cubic-bezier(.34,1.56,.64,1); }
-.bar > i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.35); }
-
-@keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
-.rise { animation: rise 260ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rise { animation: rise 200ms ease-out both; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.fadein { animation: fadein 220ms ease-out both; }
+.fadein { animation: fadein 160ms ease-out both; }
 @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .dot { animation: pulse 1.2s ease-in-out infinite; }
-.skeleton { background: var(--surface-2); border-radius: 12px; animation: pulse 1.4s ease-in-out infinite; }
+.skeleton { background: var(--surface-2); border-radius: 8px; animation: pulse 1.4s ease-in-out infinite; }
 
-/* Pop in with a little overshoot (spring ≈ cubic-bezier(.34,1.56,.64,1)). */
-@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
-.pop { animation: pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
-/* Staggered slide-up: set --i on each child. */
-.stagger > * { animation: rise 360ms cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms)); }
-/* Flame flicker: a gentle sway and breathe so a lit flame feels alive. */
-@keyframes flicker { 0%, 100% { transform: rotate(-2deg) scaleY(1); } 50% { transform: rotate(2deg) scaleY(1.05); } }
-.flicker { transform-origin: 50% 90%; animation: flicker 1.6s ease-in-out infinite; }
-@keyframes ignite { 0% { transform: scale(.3) translateY(20%); filter: saturate(0); } 55% { transform: scale(1.18); filter: saturate(1.2); } 100% { transform: scale(1); filter: none; } }
-.ignite { transform-origin: 50% 85%; animation: ignite 700ms cubic-bezier(.34,1.56,.64,1) both; }
-/* Number ticker: old number rolls up and out, new one rolls in from below. */
+/* Real app only (never shown in the demo, DESIGN.md §13): the daily streak screen and the
+   finished-workout screen. Kept from v2, but with plain ease-out curves. */
 @keyframes tick-out { to { transform: translateY(-100%); opacity: 0; } }
 @keyframes tick-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-.tick-out { animation: tick-out 380ms cubic-bezier(.2,.8,.2,1) both; }
-.tick-in { animation: tick-in 380ms cubic-bezier(.2,.8,.2,1) both; }
-/* Check marks draw in. */
+.tick-out { animation: tick-out 300ms ease-out both; }
+.tick-in { animation: tick-in 300ms ease-out both; }
 @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
-.draw path { stroke-dasharray: 24; animation: draw 260ms ease-out both; animation-delay: var(--d, 0ms); }
-/* Sparkles and confetti. */
-@keyframes twinkle { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
-.twinkle { animation: twinkle 1.4s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.draw path { stroke-dasharray: 24; animation: draw 220ms ease-out both; animation-delay: var(--d, 0ms); }
 @keyframes fall { 0% { transform: translate3d(0,-10vh,0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(var(--rot, 540deg)); opacity: .9; } }
 .confetti { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 3px; animation: fall var(--t, 2.6s) cubic-bezier(.25,.6,.4,1) both; animation-delay: var(--d, 0ms); }
-@keyframes float-up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-48px); opacity: 0; } }
-.float-up { animation: float-up 1.2s ease-out both; }
-@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
-.wiggle { animation: wiggle 500ms ease-in-out 2; }
-@keyframes shine { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
-.shine { position: relative; overflow: hidden; }
-.shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: shine 1.8s ease-in-out 600ms 2 both; }
+@keyframes wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.wiggle { animation: wiggle 300ms ease-in-out 1; }
 
 .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .safe-top { padding-top: env(safe-area-inset-top); }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .fadein, .dot, .skeleton, .pop, .stagger > *, .flicker, .ignite, .tick-out, .tick-in, .draw path,
-  .twinkle, .confetti, .float-up, .wiggle, .shine::after { animation: none !important; }
-  .confetti, .twinkle, .float-up { display: none; }
-  .bar > i, .chunky { transition: none; }
+  .rise, .fadein, .dot, .skeleton, .tick-out, .tick-in, .draw path, .confetti, .wiggle { animation: none !important; }
+  .confetti { display: none; }
+  .bar > i, .press { transition: none; }
 }

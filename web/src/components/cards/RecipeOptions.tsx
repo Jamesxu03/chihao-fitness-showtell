@@ -64,7 +64,7 @@ export function RecipeOptions(p: CardProps<RecipeOptionsCard>) {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{o.name}</p>
                   <p className="text-caption text-text-2">{s.hasTime.test(o.meta) ? o.meta : s.withTime(o.meta, s.minutes(o.minutes))}</p>
-                  {o.extra && <p className="text-caption text-him">{o.extra}</p>}
+                  {o.extra && <p className="text-caption text-text-2">{o.extra}</p>}
                 </div>
                 {busy === o.id ? <Spinner /> : c.picked === o.id ? <Check className="text-success" /> : <Chevron />}
               </button>
