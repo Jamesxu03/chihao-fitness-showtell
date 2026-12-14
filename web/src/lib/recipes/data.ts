@@ -1,5 +1,5 @@
 /**
- * Recipe library. Quantities are for ONE serving each (J + Y = 2 servings);
+ * Recipe library. Quantities are for ONE serving each (two people = 2 servings);
  * the portion solver rescales per person. Steps are short summaries in our own
  * words — follow the source link for the full method.
  * Sources come from recipes/recipe-research.md (researched 2026-12-05).
@@ -27,7 +27,7 @@ export type Recipe = {
   pantry: string[];
   steps: string[];
   keepsDays: number;
-  /** J can add a salmon fillet in the same oven / pan. */
+  /** A person with salmon as a solo extra can add a fillet in the same oven / pan. */
   salmonAddon?: boolean;
   tip?: string;
   source: { label: string; url?: string; access: "full" | "snippet" | "own" };
@@ -44,7 +44,7 @@ const R = (r: Recipe) => r;
 const DINNERS: Recipe[] = [
   // ── 牛小排 ──────────────────────────────────────────────────────────
   R({
-    id: "tomato-potato-short-ribs", name: "番茄土豆炖牛小排", meta: "高压锅 45 分钟，你们最爱的牛小排",
+    id: "tomato-potato-short-ribs", name: "番茄土豆炖牛小排", meta: "高压锅 45 分钟，一锅出",
     minutes: 45, activeMinutes: 15, equipment: "pressure_cooker", tags: ["short_ribs", "one_pot"],
     ingredients: [
       { food: "beef_short_ribs", grams: 500, role: "protein" },
@@ -56,9 +56,9 @@ const DINNERS: Recipe[] = [
       { food: "rice_cooked", grams: 300, role: "carb" },
     ],
     pantry: ["盐", "黑胡椒", "月桂叶"],
-    steps: ["牛小排切块，用高压锅炒菜档煎到两面上色", "放洋葱和一半番茄炒软，加番茄膏和生抽", "放土豆、剩下的番茄和一碗水，压 35 分钟", "自然泄压，开盖收一下汁，撇掉表面的油（Y 那份先盛）"],
+    steps: ["牛小排切块，用高压锅炒菜档煎到两面上色", "放洋葱和一半番茄炒软，加番茄膏和生抽", "放土豆、剩下的番茄和一碗水，压 35 分钟", "自然泄压，开盖收一下汁，撇掉表面的油（清淡的那份先盛）"],
     keepsDays: 3, source: { label: "我们自己的做法", access: "own" },
-    tip: "汁冷藏后把凝固的油刮掉，Y 那份更清爽。",
+    tip: "汁冷藏后把凝固的油刮掉，清淡的那份更清爽。",
   }),
   R({
     id: "red-wine-short-ribs", name: "红酒炖牛小排", meta: "烤箱 3 小时，周末开炖能吃 3 顿",
@@ -75,7 +75,7 @@ const DINNERS: Recipe[] = [
       { food: "potato", grams: 450, role: "carb" },
     ],
     pantry: ["百里香", "月桂叶", "盐", "黑胡椒"],
-    steps: ["牛小排调味，煎到每面上色后取出", "同一口锅炒洋葱、胡萝卜、芹菜和蒜，加番茄膏", "倒红酒和高汤，把牛小排放回去泡在汁里", "盖盖进烤箱 160°C 约 3 小时，到一戳就散", "取出肉，汁收浓后浇上；J 配土豆泥，Y 多配蔬菜"],
+    steps: ["牛小排调味，煎到每面上色后取出", "同一口锅炒洋葱、胡萝卜、芹菜和蒜，加番茄膏", "倒红酒和高汤，把牛小排放回去泡在汁里", "盖盖进烤箱 160°C 约 3 小时，到一戳就散", "取出肉，汁收浓后浇上；多的那份配土豆泥，清淡的那份多配蔬菜"],
     keepsDays: 3, salmonAddon: false,
     source: { label: "RecipeTin Eats", url: "https://www.recipetineats.com/braised-beef-short-ribs-in-red-wine-sauce/", access: "full" },
     tip: "隔夜更好吃。慢炖锅低档 8 小时、高压锅 1 小时也行。",
@@ -137,7 +137,7 @@ const DINNERS: Recipe[] = [
     steps: ["炒菜档把牛小排煎上色", "炒洋葱和蒜，倒红酒刮起锅底", "加番茄泥和少量水，压 35 分钟，自然泄压", "拆肉去骨，收汁撇油；拌意面和菠菜"],
     keepsDays: 3,
     source: { label: "Pinch of Yum", url: "https://pinchofyum.com/instant-pot-short-rib-ragu", access: "full" },
-    tip: "现成番茄酱要看配料表，有的含凤尾鱼（Y 不能吃）。",
+    tip: "现成番茄酱要看配料表，有的含凤尾鱼，不吃海鲜的人要注意。",
   }),
   R({
     id: "galbi-jjim", name: "韩式炖牛小排", meta: "一锅 70 分钟，萝卜和菇吸满汁",
@@ -191,7 +191,7 @@ const DINNERS: Recipe[] = [
     steps: ["牛小排去骨切小块，用酱油腌 15 分钟（时间够可以先煎一下）", "米洗好放进电饭锅，水比平时少一点", "铺上牛肉、胡萝卜、蘑菇，按煮饭键", "跳到保温后放豌豆，再焖 10 分钟拌匀"],
     keepsDays: 2,
     source: { label: "改编自小红书和下厨房的焖饭做法", access: "own" },
-    tip: "饭和肉混在一起，只能按盛的多少分；Y 那份旁边多配一盘菜。",
+    tip: "饭和肉混在一起，只能按盛的多少分；清淡的那份旁边多配一盘菜。",
   }),
   // ── 意大利菜 ────────────────────────────────────────────────────────
   R({
@@ -244,13 +244,13 @@ const DINNERS: Recipe[] = [
       { food: "green_beans", grams: 200, role: "veg" },
     ],
     pantry: ["整粒黑胡椒一大勺", "盐"],
-    steps: ["牛肉块、蒜、黑胡椒、红酒全部放进慢炖锅，不用煎", "低档炖 6 小时，到肉能拆开", "煮土豆和四季豆，J 多拿土豆"],
+    steps: ["牛肉块、蒜、黑胡椒、红酒全部放进慢炖锅，不用煎", "低档炖 6 小时，到肉能拆开", "煮土豆和四季豆，多的那份多拿土豆"],
     keepsDays: 4,
     source: { label: "By Andrea Janssen", url: "https://www.byandreajanssen.com/peposo-italian-slow-cooked-beef-in-red-wine/", access: "full" },
     tip: "早上放进去，晚上就能吃。",
   }),
   R({
-    id: "one-pan-lasagne", name: "一锅牛肉千层面", meta: "瘦牛肉末加扁豆，Y 想吃千层面时首选",
+    id: "one-pan-lasagne", name: "一锅牛肉千层面", meta: "瘦牛肉末加扁豆，想吃千层面又要清淡时首选",
     minutes: 45, activeMinutes: 20, equipment: "pot", tags: ["italian", "one_pot", "fat_loss"],
     ingredients: [
       { food: "beef_mince_5", grams: 300, role: "protein" },
@@ -400,12 +400,12 @@ const DINNERS: Recipe[] = [
       { food: "wrap", grams: 124, role: "carb" },
     ],
     pantry: ["孜然", "红椒粉", "姜黄", "肉桂"],
-    steps: ["鸡肉切块，用香料、油、柠檬汁拌匀", "和洋葱、甜椒、西葫芦、鹰嘴豆一起铺在烤盘上", "220°C 烤 25 分钟", "酸奶加蒜做酱；J 配卷饼，Y 配沙拉"],
+    steps: ["鸡肉切块，用香料、油、柠檬汁拌匀", "和洋葱、甜椒、西葫芦、鹰嘴豆一起铺在烤盘上", "220°C 烤 25 分钟", "酸奶加蒜做酱；多的那份配卷饼，清淡的那份配沙拉"],
     keepsDays: 3, salmonAddon: true,
     source: { label: "Skinnytaste", url: "https://www.skinnytaste.com/chicken-shawarma-sheet-pan-dinner/", access: "full" },
   }),
   R({
-    id: "bulgogi-bowl", name: "韩式牛肉末盖饭", meta: "20 分钟，Y 的换成生菜碗",
+    id: "bulgogi-bowl", name: "韩式牛肉末盖饭", meta: "20 分钟，清淡的那份换成生菜碗",
     minutes: 20, activeMinutes: 15, equipment: "pan", tags: ["fat_loss", "quick"],
     ingredients: [
       { food: "beef_mince_5", grams: 350, role: "protein" },
@@ -420,7 +420,7 @@ const DINNERS: Recipe[] = [
       { food: "rice_cooked", grams: 300, role: "carb" },
     ],
     pantry: ["芝麻油", "芝麻"],
-    steps: ["生抽、糖、蒜、姜调成酱汁", "牛肉末炒散到焦香，倒酱汁收干", "黄瓜、胡萝卜切丝", "J 盖在饭上，Y 包生菜"],
+    steps: ["生抽、糖、蒜、姜调成酱汁", "牛肉末炒散到焦香，倒酱汁收干", "黄瓜、胡萝卜切丝", "多的那份盖在饭上，清淡的那份包生菜"],
     keepsDays: 2,
     source: { label: "RecipeTin Eats", url: "https://www.recipetineats.com/korean-beef-bulgogi-rice-bowls-the-easy-way/", access: "full" },
   }),
@@ -459,7 +459,7 @@ const DINNERS: Recipe[] = [
     source: { label: "什么值得买", url: "https://post.smzdm.com/p/a3mgp7gk/", access: "full" },
   }),
   R({
-    id: "steak-roast-veg", name: "牛排烤时蔬", meta: "烤盘一次出，J 多一块牛排",
+    id: "steak-roast-veg", name: "牛排烤时蔬", meta: "烤盘一次出，多的那份多一块牛排",
     minutes: 40, activeMinutes: 15, equipment: "oven", tags: ["fat_loss"],
     ingredients: [
       { food: "beef_sirloin", grams: 400, role: "protein" },
@@ -503,7 +503,7 @@ const DINNERS: Recipe[] = [
       { food: "rice_cooked", grams: 250, role: "carb" },
     ],
     pantry: ["芝麻油", "米醋"],
-    steps: ["火鸡肉末炒散", "放蒜、姜，再放卷心菜丝和胡萝卜丝", "生抽调味，炒到菜软", "J 配米饭，Y 直接吃"],
+    steps: ["火鸡肉末炒散", "放蒜、姜，再放卷心菜丝和胡萝卜丝", "生抽调味，炒到菜软", "多的那份配米饭，清淡的那份直接吃"],
     keepsDays: 2,
     source: { label: "Eating Bird Food（原方多用猪肉，这里用火鸡）", url: "https://www.eatingbirdfood.com/egg-roll-in-a-bowl/", access: "snippet" },
   }),
@@ -551,7 +551,7 @@ const DINNERS: Recipe[] = [
       { food: "rice_cooked", grams: 250, role: "carb" },
     ],
     pantry: ["欧芹", "柠檬皮"],
-    steps: ["鸡腿肉和番茄铺在烤盘上，200°C 烤 25 分钟", "倒入白豆和菠菜，再烤 10 分钟", "撒香草；J 配米饭"],
+    steps: ["鸡腿肉和番茄铺在烤盘上，200°C 烤 25 分钟", "倒入白豆和菠菜，再烤 10 分钟", "撒香草；多的那份配米饭"],
     keepsDays: 3, salmonAddon: true,
     source: { label: "Waitrose", url: "https://www.waitrose.com/ecom/recipe/one-tray-chicken-with-herby-cannellini-beans", access: "snippet" },
   }),

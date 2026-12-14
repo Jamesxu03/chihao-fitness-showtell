@@ -1,7 +1,7 @@
 /**
  * Breakfasts and lunches. Same shape as the dinners in data.ts: quantities are for
  * the two of us together, and the portion solver rescales each plate. All use food
- * Waitrose sells and nothing Y avoids. Our own simple combinations, no source link.
+ * Waitrose sells and nothing the person with exclusions avoids. Our own simple combinations, no source link.
  */
 import type { Recipe } from "./data";
 
