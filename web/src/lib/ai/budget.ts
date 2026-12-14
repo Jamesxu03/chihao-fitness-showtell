@@ -6,7 +6,6 @@ import { sessionKey } from "../auth";
 import { demoMode } from "../demo/mode";
 import { aiAvailable } from "./gemini";
 import { dict, t, type Lang } from "../i18n";
-import { defaultLang } from "../i18n/server";
 
 /**
  * Protects the model key in the public demo. Every model call first takes one unit here.
@@ -70,9 +69,3 @@ const NOTE = dict({
 
 /** Said in chat when a model step was skipped because of the demo limit. */
 export const limitNote = (lang: Lang) => t(NOTE, lang);
-
-/**
- * The note in the default language, read when used (English once DEMO_MODE is on).
- * Kept for older callers and tests; new code uses limitNote(lang).
- */
-export const LIMIT_NOTE = { toString: () => limitNote(defaultLang()) } as unknown as string;

@@ -24,7 +24,8 @@ import { DEMO_PEOPLE, DemoGuardError, ensureDemo, item, londonTime, resetDemo } 
 import { activePlan, dayStatus, leftovers } from "../service";
 import { readinessFor } from "../agent/workout";
 import { addDays, localDay } from "../time";
-import { LIMIT_NOTE, takeModelCall, modelStatus } from "../ai/budget";
+import { limitNote, takeModelCall, modelStatus } from "../ai/budget";
+import { getLang } from "../i18n/server";
 import { handleMessage } from "../agent";
 import { createSession } from "../auth";
 import { RECIPE_BY_ID } from "../recipes/data";
@@ -179,7 +180,7 @@ describe("model limit in demo mode", () => {
     const db = await getDb();
     const [a] = await db.select().from(schema.users).orderBy(schema.users.id).limit(1);
     const unclear = await handleMessage(a, { text: "随便聊聊", source: "text" });
-    expect(unclear.replies[0].text).toContain(LIMIT_NOTE);
+    expect(unclear.replies[0].text).toContain(limitNote(await getLang()));
     const ruled = await handleMessage(a, { text: "两个鸡蛋一片吐司", source: "text" });
     expect(ruled.replies[0].card?.type).toBe("food_log");
   });

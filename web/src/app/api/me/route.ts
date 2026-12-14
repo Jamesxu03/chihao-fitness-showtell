@@ -8,6 +8,9 @@ import { demoMode } from "@/lib/demo/mode";
 import { pushConfigured } from "@/lib/push";
 import { whoopConfigured, whoopConnected } from "@/lib/wearables/whoop";
 import { household, ref } from "@/lib/agent/common";
+import { t } from "@/lib/i18n";
+import { apiText } from "@/lib/i18n/api";
+import { getLang } from "@/lib/i18n/server";
 import { dropOtherSessions, hashPassword, newIngestToken, verifyPassword } from "@/lib/auth";
 
 export async function GET() {
@@ -42,7 +45,7 @@ const Patch = z.object({
   soloExtras: z.array(z.string()).max(10).optional(),
   mealTimes: z.object({ breakfast: z.string(), lunch: z.string(), dinner: z.string() }).optional(),
   shoppingDay: z.number().int().min(0).max(6).nullable().optional(),
-  password: z.string().min(6, "新密码至少 6 位").max(100).optional(),
+  password: z.string().max(100).optional(),
   currentPassword: z.string().max(100).optional(),
   resetIngestToken: z.boolean().optional(),
 });
@@ -50,7 +53,9 @@ const Patch = z.object({
 export async function PATCH(req: Request) {
   return withUser(async (me) => {
     const p = Patch.parse(await req.json());
-    if (p.password && !verifyPassword(p.currentPassword ?? "", me.passwordHash)) return json({ error: "现在的密码不对" }, 403);
+    const w = t(apiText, await getLang());
+    if (p.password !== undefined && p.password.length < 6) return json({ error: w.shortPassword }, 400);
+    if (p.password && !verifyPassword(p.currentPassword ?? "", me.passwordHash)) return json({ error: w.wrongPassword }, 403);
     const db = await getDb();
     const settings = {
       ...me.settings,
