@@ -109,6 +109,8 @@ describe("Tonight", () => {
     // The screen shows the decision and the new numbers.
     expect(cooked.tonight.decided).toMatchObject({ recipeId: pick.id, messageId: cooked.messageId });
     expect(cooked.tonight.decided!.card!.status).toBe("logged");
+    // The decided card shows the plates as logged, the same numbers the option forecast.
+    expect(cooked.tonight.decided!.card!.plates.map((p) => p.kcal)).toEqual(pick.effects.map((e) => e.kcal));
     expect(cooked.tonight.people.map((p) => p.remaining)).toEqual(after.people.map((p) => p.remaining));
     // A second cook the same night is refused, not logged twice.
     await call(cook(post({ recipeId: first.options[0].id })), 400);

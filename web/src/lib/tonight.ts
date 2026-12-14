@@ -83,7 +83,8 @@ async function decidedToday(me: User, today: string) {
   const [msg] = await db.select().from(schema.messages)
     .where(and(eq(schema.messages.userId, me.id), sql`${schema.messages.card}->>'type' = 'portion'`, sql`${schema.messages.card}->>'cookedId' = ${String(cooked.id)}`))
     .orderBy(desc(schema.messages.id)).limit(1);
-  return { recipeId: cooked.recipeId, messageId: msg?.id ?? null, card: (msg?.card as PortionCard | undefined) ?? null };
+  const card = (msg?.card as PortionCard | undefined) ?? null;
+  return { recipeId: cooked.recipeId, messageId: msg?.id ?? null, card: card ? withLoggedTotals(card) : null };
 }
 
 /** The plate totals as "Cook this" will log them (item by item), so the forecast and the result agree. */

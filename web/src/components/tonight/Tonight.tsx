@@ -438,7 +438,7 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
         {open && <div className="fixed inset-0 z-40 bg-ink/30 lg:hidden" onClick={() => setSel(null)} aria-hidden />}
         <aside ref={panel} aria-label={s.detail}
           className={`${open ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-[20px] border-t-2 border-line shadow-float" : "hidden"} bg-surface px-5 pt-3
-            lg:sticky lg:top-[72px] lg:bottom-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto lg:rounded-[20px] lg:border-2 lg:px-6 lg:pt-5 lg:shadow-none`}>
+            lg:sticky lg:top-[72px] lg:bottom-auto lg:z-auto lg:block lg:max-h-[max(480px,calc(100dvh-270px))] lg:overflow-y-auto lg:rounded-[20px] lg:border-2 lg:border-line lg:px-6 lg:pt-5 lg:shadow-none`}>
           <div className="mb-2 flex justify-end lg:hidden">
             <button type="button" onClick={() => setSel(null)} className="press h-11 rounded-lg px-3 font-bold text-text-2">{s.close}</button>
           </div>
