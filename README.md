@@ -16,8 +16,9 @@ The app itself is in [`web/`](web/) (Next.js, Postgres through Drizzle, Gemini f
 | 14 Dec 2026 | Plan | Wrote down the challenge goal and the plan. |
 | 14 Dec 2026 | 0. Safe to show | Scanned the git history for keys and secrets (none found). Listed the personal details in the planning documents for review. Wrote this README. |
 | 14 Dec 2026 | 1. Open door | Added a no-login `/demo` with two made-up people and 14 days of made-up meals, weights and wearable readings, plus leftovers, a week's plan and a product shelf. Added a "Reset demo" control (it also runs once a day), a "view as" switch between the two people, and a per-visitor limit on model calls. Past the limit, the fixed rules answer, and the screen says so. |
+| 14 Dec 2026 | 2. English | Added an English interface next to the Chinese one, with a language switch in the demo bar and in settings. `/demo` opens in English. Gave all 49 recipes and the food table English names, steps and tips, and made the recipe text neutral (no real initials or favourites). Common English phrases work on the fixed rules ("what's for dinner", "two eggs and toast", "72.3 today"), and the model is told which language to answer in. A test walks the demo path through the real API routes, renders every page and card, and fails on any Chinese character. |
 
-Later phases (English interface, the Tonight decision screen, sources and ranges, the activity log, a more restrained look) are planned in [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md). Rows are added to this table as each one lands.
+Later phases (the Tonight decision screen, sources and ranges, the activity log, a more restrained look) are planned in [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md). Rows are added to this table as each one lands.
 
 ## AI tools used
 
