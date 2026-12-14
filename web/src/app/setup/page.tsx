@@ -28,7 +28,7 @@ function PersonForm({ p, set, color }: { p: P; set: (p: P) => void; color: "him"
           <select className={field} value={p.sex} onChange={up("sex")}><option value="male">男</option><option value="female">女</option></select></label>
         <label><span className="text-caption font-bold text-text-2">目标</span>
           <select className={field} value={p.goal} onChange={up("goal")}><option value="gain">增肌</option><option value="lose">减脂</option></select></label>
-        <label><span className="text-caption font-bold text-text-2">出生年</span><input className={field} inputMode="numeric" value={p.birthYear} onChange={up("birthYear")} placeholder="1998" required /></label>
+        <label><span className="text-caption font-bold text-text-2">出生年</span><input className={field} inputMode="numeric" value={p.birthYear} onChange={up("birthYear")} placeholder="1990" required /></label>
         <label><span className="text-caption font-bold text-text-2">身高 cm</span><input className={field} inputMode="decimal" value={p.heightCm} onChange={up("heightCm")} required /></label>
         <label><span className="text-caption font-bold text-text-2">现在 kg</span><input className={field} inputMode="decimal" value={p.startWeightKg} onChange={up("startWeightKg")} required /></label>
         <label><span className="text-caption font-bold text-text-2">目标 kg</span><input className={field} inputMode="decimal" value={p.goalWeightKg} onChange={up("goalWeightKg")} required /></label>

@@ -51,7 +51,7 @@ const s = dict({
 
 /**
  * One line per reason, in score() order (strongest first).
- * `losing` is the initials of the people trying to lose weight, for the fat-loss line.
+ * `losing` is the names of the people trying to lose weight, for the fat-loss line.
  */
 export function reasonLines(reasons: Reason[], lang: Lang, losing: string[]): ReasonLine[] {
   const w = t(s, lang);

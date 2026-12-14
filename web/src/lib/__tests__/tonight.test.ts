@@ -22,7 +22,9 @@ vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/ser
 
 import { and, count, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "../db";
-import { ensureDemo } from "../demo/seed";
+import { DEMO_PEOPLE, ensureDemo } from "../demo/seed";
+import { RECIPE_BY_ID } from "../recipes/data";
+import { safeFor } from "../recipes/suggest";
 import { createSession, type User } from "../auth";
 import { dayStatus } from "../service";
 import { localDay } from "../time";
@@ -64,7 +66,7 @@ describe("Tonight", () => {
 
   it("asks the question with both names, shows each person's inputs and three ranked options with reasons", async () => {
     first = await call<Tonight>(getTonight());
-    expect(first.names).toEqual(["Person A", "Person B"]);
+    expect(first.names).toEqual(["Alex", "Sam"]);
     expect(first.people).toHaveLength(2);
     for (const p of first.people) {
       expect(p.target).toBeGreaterThan(0);
@@ -72,11 +74,15 @@ describe("Tonight", () => {
       expect(p.readiness.level).not.toBe("unknown");
       expect(p.readiness.source).toBeTruthy();
     }
-    expect(first.people[1].excludes).toEqual(["beef"]);
+    expect(first.people[0].excludes).toEqual([]);
+    expect(first.people[1].excludes).toEqual(["pork", "seafood"]);
+    expect(first.avoids).toEqual([{ name: "Sam", what: ["pork", "seafood"] }]);
     expect(first.leftovers.length).toBeGreaterThan(0);
     expect(first.shelf.length).toBeGreaterThan(10);
+    // Sam's exclusions (pork, seafood, hidden seafood) still leave three dinners tonight.
     expect(first.options).toHaveLength(3);
     expect(first.options.map((o) => o.rank)).toEqual([1, 2, 3]);
+    for (const o of first.options) expect(safeFor(RECIPE_BY_ID[o.id], [...DEMO_PEOPLE[1].excludes]), o.id).toBe(true);
     for (const o of first.options) {
       expect(o.reasons.length).toBeGreaterThan(0);
       expect(o.effects).toHaveLength(2);
@@ -126,7 +132,15 @@ describe("Tonight", () => {
   });
 
   it("refuses a recipe with something one of them doesn't eat", async () => {
-    await call(cook(post({ recipeId: "tomato-potato-short-ribs" })), 400);
+    // Every library recipe is already free of pork and seafood, so give Sam one more exclusion here.
+    const db = await getDb();
+    const sam = people[1];
+    await db.update(schema.users).set({ excludes: [...sam.excludes, "beef"] }).where(eq(schema.users.id, sam.id));
+    try {
+      await call(cook(post({ recipeId: "tomato-potato-short-ribs" })), 400);
+    } finally {
+      await db.update(schema.users).set({ excludes: sam.excludes }).where(eq(schema.users.id, sam.id));
+    }
     await call(cook(post({ recipeId: "no-such-recipe" })), 400);
   });
 });

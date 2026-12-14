@@ -404,7 +404,7 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
               : null;
   // On a phone the panel is a bottom sheet, open only when something is picked.
   const open = sel !== null && shown !== null;
-  const avoid = d.avoids.map((a) => s.avoids(a.initial, a.what.join(t(words, lang).listSep))).join(" ");
+  const avoid = d.avoids.map((a) => s.avoids(a.name, a.what.join(t(words, lang).listSep))).join(" ");
 
   return (
     <main className="flex-1 px-5 pb-12 pt-3 lg:px-8">

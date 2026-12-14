@@ -120,7 +120,7 @@ export async function tonightFor(me: User, lang?: Lang) {
 
   const decided = await decidedToday(me, today);
   const excludes = excludesOf(h);
-  const losing = h.both.filter((u) => u.goal === "lose").map((u) => u.initial);
+  const losing = h.both.filter((u) => u.goal === "lose").map((u) => u.name);
   const picks = suggest({
     excludes, recent: await cookedLastWeek(today), favourites: await favouriteIds(),
     anyoneLosing: losing.length > 0, nowMinutes: clock.minutes,
@@ -152,8 +152,8 @@ export async function tonightFor(me: User, lang?: Lang) {
     now: `${String(clock.hh).padStart(2, "0")}:${String(clock.mm).padStart(2, "0")}`,
     names: h.both.map((u) => u.name),
     people,
-    /** What every option avoids, from suggest()'s filter: [person initial, what they don't eat]. */
-    avoids: h.both.filter((u) => (u.excludes ?? []).length).map((u) => ({ initial: u.initial, what: (u.excludes ?? []).map((x) => excludeLabel(x, L)) })),
+    /** What every option avoids, from suggest()'s filter: who, and what they don't eat. */
+    avoids: h.both.filter((u) => (u.excludes ?? []).length).map((u) => ({ name: u.name, what: (u.excludes ?? []).map((x) => excludeLabel(x, L)) })),
     leftovers: lo,
     shelf,
     options,

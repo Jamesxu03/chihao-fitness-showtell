@@ -19,18 +19,20 @@ import { makePlan } from "../agent/dinner";
  * shelf of products. Every number is made up and generated from a fixed seed, so a reset
  * always gives the same starting numbers for the same day and time.
  *
- * The names are placeholders until James picks them (QUESTIONS.md). Change them here only.
+ * Alex is gaining and eats everything. Sam is losing and eats no pork and no seafood; the
+ * `seafood` tag also covers hidden seafood (oyster sauce, fish sauce, anchovy in Worcestershire
+ * sauce, most kimchi). The people are set here only.
  */
 export const DEMO_PEOPLE = [
   {
-    name: "Person A", initial: "A", color: "him", goal: "gain", sex: "male",
+    name: "Alex", initial: "A", color: "him", goal: "gain", sex: "male",
     birthYear: 1994, heightCm: 178, startWeightKg: 70.6, goalWeightKg: 76, activity: "moderate",
     excludes: [] as string[],
   },
   {
-    name: "Person B", initial: "B", color: "her", goal: "lose", sex: "female",
+    name: "Sam", initial: "S", color: "her", goal: "lose", sex: "female",
     birthYear: 1996, heightCm: 166, startWeightKg: 68.4, goalWeightKg: 62, activity: "light",
-    excludes: ["beef"],
+    excludes: ["pork", "seafood"],
   },
 ] as const;
 
@@ -79,7 +81,7 @@ export function item(foodId: string, grams: number): LoggedItem {
 
 type Plate = { items: [string, number][]; source: "text" | "photo" | "voice" };
 
-/** Breakfasts and lunches, per person. A eats more; B's have no beef. */
+/** Breakfasts and lunches, per person. Alex (A) eats more; Sam's (B) have no pork or seafood. */
 const BREAKFAST: Record<"A" | "B", Plate[]> = {
   A: [
     { items: [["oats", 80], ["milk_semi", 250], ["banana", 120], ["greek_yogurt_0", 150]], source: "text" },
