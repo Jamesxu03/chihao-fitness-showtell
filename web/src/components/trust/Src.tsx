@@ -16,7 +16,9 @@ export function srcText(e: Est | Est2, lang: ReturnType<typeof useLang>): string
   if (k.src === "none") return s.src.none;
   const [lo, hi] = shownRange(k, "kcal");
   const unit = lang === "en" ? " kcal" : " 大卡";
-  let range = s.range(fmt(lo), `${fmt(hi)}${unit}`);
+  // What is left can go below zero (it may already be over): show a real minus sign.
+  const signed = (n: number) => (n < 0 ? `−${fmt(-n)}` : fmt(n));
+  let range = s.range(signed(lo), `${signed(hi)}${unit}`);
   if (two) {
     const [plo, phi] = shownRange(e.protein, "g");
     range += lang === "en" ? `, ${plo}–${phi} g protein` : `，蛋白质 ${plo}–${phi} 克`;

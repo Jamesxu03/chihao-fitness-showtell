@@ -2,7 +2,7 @@
 
 These are the items under "James decides" in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md), plus facts that only James knows. Nothing here has been guessed. Answer inline and the next run picks them up.
 
-**Status, 14 Dec 2026 (after Phase 4):** questions 1 to 12 are answered and applied.
+**Status, 14 Dec 2026 (after Phase 6):** questions 1 to 12 are answered and applied. Question 13 is new from Phase 5 and open; it says what was done meanwhile, so nothing is waiting on it.
 
 ## 1. Personal details in the planning documents (Phase 0)
 
@@ -172,3 +172,15 @@ Your example sentence was "Gemini read a photo as chicken rice, about 620 kcal",
 **Answered (14 Dec 2026).** Name the model ("Gemini") in the log and the Why panel. Saying which model did what is the point of the log.
 
 *Applied:* no change needed; the log and the Why panel already say "Gemini", and the actor column says "Model".
+
+## 13. The streak celebration in the real app (Phase 5, 14 Dec 2026)
+
+Phase 5 removed the full-screen streak celebration, the confetti and the flame on the partner's row **from the demo path**, as asked. The real app, used by the two of you, still has three of the playful pieces from version 2, restyled in the version 3 greys:
+- the large streak card at the top of Today (your answer to question 3 kept it out of the demo only);
+- the once-a-day full-screen flame after the first log, with confetti on milestone days;
+- the confetti when a workout is finished.
+
+Should the real app keep them (they were built to keep you both logging), or follow the demo and drop them too? The switch is one flag each: `demo` in `/api/streak` and in the workout view.
+
+*Meanwhile:* kept in the real app, never shown in the demo. The sparkles around the flame were removed everywhere, because their animation is gone from the stylesheet.
+
