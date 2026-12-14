@@ -143,7 +143,7 @@ Two consequences to confirm:
 
 ## 11. The weekly target rule (Phase 4, 14 Dec 2026)
 
-A target proposal needs a rule that proposes it. I wrote a simple one (DESIGN.md section 15): fit a straight line to the last 21 days of weigh-ins (at least 6 weigh-ins over 10 or more days), compare it with the planned rate, and propose up to ±150 kcal a day, never below 1,500 kcal (male) or 1,200 kcal (female), and only when the change is at least 50 kcal. It runs when the week's targets are set and on the demo seed. Are these numbers right for the two of you, or should a person, not a rule, be the only one who proposes target changes?
+A target proposal needs a rule that proposes it. I wrote a simple one (DESIGN.md section 15): fit a straight line to the last 21 days of weigh-ins (at least 6 weigh-ins over 10 or more days), compare it with the planned rate, and propose up to ±150 kcal a day, never below 1,500 kcal (male) or 1,200 kcal (female), and only when the change is at least 50 kcal. For now it runs only when the demo is seeded; nothing runs it each week in the real app yet. Are these numbers right for the two of you, should it run weekly (for example from the Monday reminder), or should a person, not a rule, be the only one who proposes target changes?
 
 To give the demo one target proposal, Alex's made-up weight now rises more slowly (about 0.1 kg a week against a planned 0.3 kg), so the rule proposes 2,720 → 2,870 kcal. Sam's made-up weight is on plan, so Sam gets no proposal.
 
