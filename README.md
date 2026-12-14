@@ -7,6 +7,7 @@ The app itself is in [`web/`](web/) (Next.js, Postgres through Drizzle, Gemini f
 ## Authorship and history
 
 - **This is an existing solo project.** I first built it on **6 Dec 2026** for private use by two people. The first three commits on `main` (6 Dec 2026) are that original app, with its interface in Chinese.
+- **All commits are by James**, made from two computers, so they carry three author names: Jamesxu03, internjames and James.
 - **The Product Design Show & Tell challenge work starts on 14 Dec 2026** and lives only on the `challenge` branch. Everything done for the challenge is the diff `main...challenge`. The goal and the order of work are in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md) and [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md).
 
 ## What changed for the challenge
