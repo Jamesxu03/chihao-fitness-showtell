@@ -60,7 +60,7 @@ export type Template = { id: string; title: string; minutes: number; slots: Slot
 
 const S = (exerciseId: string, sets: number, lo: number, hi: number, restSec = 120): Slot => ({ exerciseId, sets, repRange: [lo, hi], restSec });
 
-/** J: upper / lower, four days. */
+/** The person gaining: upper / lower, four days. */
 export const GAIN_TEMPLATES: Template[] = [
   { id: "upper_a", title: "练上肢 A", minutes: 55, slots: [S("bench", 3, 6, 10, 150), S("row", 3, 6, 10, 150), S("ohp", 3, 6, 10), S("lat_pulldown", 3, 8, 12, 90), S("lateral_raise", 3, 12, 15, 60), S("curl", 2, 10, 12, 60)] },
   { id: "lower_a", title: "练腿 A", minutes: 50, slots: [S("squat", 3, 5, 8, 180), S("rdl", 3, 6, 10, 150), S("leg_press", 3, 8, 12), S("leg_curl", 3, 10, 12, 90), S("calf_raise", 3, 10, 15, 60)] },
@@ -68,7 +68,7 @@ export const GAIN_TEMPLATES: Template[] = [
   { id: "lower_b", title: "练腿 B", minutes: 50, slots: [S("rdl", 3, 6, 10, 150), S("lunge", 3, 8, 12), S("hip_thrust", 3, 8, 12), S("leg_curl", 3, 10, 12, 90), S("calf_raise", 3, 10, 15, 60)] },
 ];
 
-/** Y: full body, three days; walking on the other days. */
+/** The person losing: full body, three days; walking on the other days. */
 export const LOSE_TEMPLATES: Template[] = [
   { id: "full_a", title: "全身训练 A", minutes: 45, slots: [S("goblet", 3, 8, 12), S("lat_pulldown", 3, 8, 12, 90), S("hip_thrust", 3, 10, 12), S("db_shoulder", 3, 8, 12, 90), S("plank", 3, 30, 45, 60)] },
   { id: "full_b", title: "全身训练 B", minutes: 45, slots: [S("db_rdl", 3, 8, 12), S("incline_db", 3, 8, 12, 90), S("lunge", 3, 8, 12), S("cable_row", 3, 10, 12, 90), S("lateral_raise", 2, 12, 15, 60)] },

@@ -56,8 +56,8 @@ function PersonForm({ p, set, color }: { p: P; set: (p: P) => void; color: "him"
 }
 
 export default function SetupPage() {
-  const [a, setA] = useState<P>({ name: "James", initial: "J", sex: "male", goal: "gain", birthYear: "", heightCm: "", startWeightKg: "", goalWeightKg: "", activity: "moderate", excludes: [], soloExtras: ["salmon"], password: "" });
-  const [b, setB] = useState<P>({ name: "", initial: "Y", sex: "female", goal: "lose", birthYear: "", heightCm: "", startWeightKg: "", goalWeightKg: "", activity: "moderate", excludes: ["seafood", "pork", "lamb", "venison"], soloExtras: [], password: "" });
+  const [a, setA] = useState<P>({ name: "", initial: "A", sex: "male", goal: "gain", birthYear: "", heightCm: "", startWeightKg: "", goalWeightKg: "", activity: "moderate", excludes: [], soloExtras: [], password: "" });
+  const [b, setB] = useState<P>({ name: "", initial: "B", sex: "female", goal: "lose", birthYear: "", heightCm: "", startWeightKg: "", goalWeightKg: "", activity: "moderate", excludes: [], soloExtras: [], password: "" });
   const [meal, setMeal] = useState({ breakfast: "08:30", lunch: "12:30", dinner: "18:30" });
   const [shop, setShop] = useState<string>("6");
   const [err, setErr] = useState("");

@@ -134,7 +134,7 @@ function requestedEn(t: string): string | undefined {
   return undefined;
 }
 
-/** "记给 Y", "给她记", "Y 吃了…", "for B", "B had…" → log for the partner. */
+/** "记给 B", "给她记", "B 吃了…", "for B", "B had…" → log for the other person. */
 export function forPartner(t: string, partnerInitial: string | null, partnerName: string | null): boolean {
   if (/给(她|他)记|帮(她|他)记|记给(她|他)/.test(t)) return true;
   if (/\b(?:log (?:it |this |that )?for|for) (?:her|him)\b/i.test(t)) return true;

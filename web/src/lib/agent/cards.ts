@@ -42,7 +42,7 @@ export type RecipeOption = {
   minutes: number;
   equipment: Equipment;
   tags: Tag[];
-  /** e.g. "J 加一块三文鱼" — only when the recipe allows it. */
+  /** e.g. "A 加一块三文鱼" (a solo extra for one person) — only when the recipe allows it. */
   extra?: string;
 };
 

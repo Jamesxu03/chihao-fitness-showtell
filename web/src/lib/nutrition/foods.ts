@@ -4,7 +4,9 @@
  * the UK CoFID tables, rounded; the app shows totals as "约" (approximate).
  * Waitrose names are hints for the shopping list, not scraped data.
  *
- * Tags drive restrictions: Y excludes seafood, pork, lamb, venison.
+ * Tags drive restrictions: each person's exclusions (for example seafood or pork) remove
+ * every food with that tag. The seafood tag also marks hidden seafood such as oyster sauce,
+ * fish sauce and Worcestershire sauce (anchovy).
  */
 export type Section = "肉和鱼" | "蔬菜水果" | "冷藏" | "干货" | "冷冻" | "面包" | "调味和罐头";
 
@@ -58,13 +60,13 @@ const ROWS: Row[] = [
   ["turkey_mince", "火鸡肉末", "turkey mince 2%", "火鸡肉馅,turkey mince", 105, 23, 0, 1.5, "turkey,meat", "肉和鱼", 125, "", "British Turkey Breast Mince 2% Fat"],
   ["egg", "鸡蛋", "egg", "蛋,鸡蛋,eggs,煎蛋,水煮蛋,蒸蛋", 131, 12.6, 0.3, 9, "egg", "冷藏", 100, "个:50", "British Free Range Eggs"],
   ["egg_white", "蛋清", "egg white", "蛋白", 50, 10.8, 0.7, 0.2, "egg", "冷藏", 100],
-  // ── Fish & seafood (J only) ──────────────────────────────────────────
+  // ── Fish & seafood ─────────────────────────────────────────────────
   ["salmon", "三文鱼", "salmon fillet", "三文鱼排,鲑鱼,salmon", 210, 20, 0, 14, "seafood,fish", "肉和鱼", 130, "块:120", "Scottish Salmon Fillets"],
   ["salmon_cooked", "三文鱼（熟）", "cooked salmon", "烤三文鱼,煎三文鱼", 220, 25, 0, 13, "seafood,fish,cooked", "肉和鱼", 120],
   ["prawns", "虾仁", "king prawns", "虾,大虾,prawns,shrimp", 70, 15, 0, 0.8, "seafood", "肉和鱼", 120],
   ["cod", "鳕鱼", "cod fillet", "鳕鱼排,cod", 80, 18, 0, 0.7, "seafood,fish", "肉和鱼", 140],
   ["tuna_tin", "金枪鱼罐头", "tuna in spring water", "金枪鱼,tuna", 105, 25, 0, 0.6, "seafood,fish", "调味和罐头", 110],
-  // ── Pork / lamb (J only) ─────────────────────────────────────────────
+  // ── Pork / lamb ──────────────────────────────────────────────────────
   ["pork_loin", "猪里脊", "pork loin", "猪肉,里脊,pork", 157, 22, 0, 7.5, "pork,meat", "肉和鱼", 150],
   ["pork_mince", "猪肉末", "pork mince 5%", "猪肉馅,pork mince", 125, 21, 0, 4.5, "pork,meat", "肉和鱼", 125],
   ["pork_belly", "五花肉", "pork belly", "五花,红烧肉,pork belly", 518, 9.3, 0, 53, "pork,meat", "肉和鱼", 120],
