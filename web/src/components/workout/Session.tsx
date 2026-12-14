@@ -253,7 +253,7 @@ function SessionInner({ id, initial }: { id: string; initial?: SessionView | nul
             <div className="flex items-center gap-2">
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: -15 })}>−15</button>
               <div className="flex-1 text-center">
-                <p className="text-caption opacity-70">{L.rest}</p>
+                <p className="text-caption text-white/80">{L.rest}</p>
                 <p className="num text-title font-semibold leading-7">{mmss(restLeft)}</p>
               </div>
               <button className="press h-11 w-14 rounded-xl bg-white/10 text-[15px]" onClick={() => act({ type: "rest", delta: 15 })}>+15</button>
@@ -337,7 +337,7 @@ function Exercise(p: {
                 onChange={(ev) => p.setDraft((x) => ({ ...x, [key(ei, si)]: { ...d, reps: ev.target.value } }))}
                 onBlur={() => p.onCommit(ei, si, "reps")} />
               <button aria-label={s.done ? L.untick(si + 1) : L.setDone(si + 1)} aria-pressed={s.done} onClick={() => p.onToggle(ei, si)}
-                className={`press mx-auto flex h-9 w-9 items-center justify-center rounded-lg ${s.done ? "bg-success text-white" : "border border-control bg-surface text-text-2"}`}>
+                className={`press mx-auto flex h-9 w-9 items-center justify-center rounded-lg ${s.done ? "bg-success text-bg" : "border border-control bg-surface text-text-2"}`}>
                 <Check />
               </button>
             </li>

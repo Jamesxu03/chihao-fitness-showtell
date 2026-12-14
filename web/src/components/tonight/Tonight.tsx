@@ -195,7 +195,7 @@ function OptionCard({ o, d, on, pick }: { o: Option; d: TonightData; on: boolean
   const chosen = d.decided?.recipeId === o.id;
   return (
     <button type="button" onClick={pick} aria-pressed={on}
-      className={`press tile block w-full p-4 text-left ${on ? "border-text" : "hover:border-control"} ${d.decided && !chosen ? "opacity-60" : ""}`}>
+      className={`press tile block w-full p-4 text-left ${on ? "border-text ring-1 ring-text" : "hover:border-control"} ${d.decided && !chosen ? "bg-surface-2" : ""}`}>
       <span className="flex items-baseline gap-3">
         <span className="num w-4 shrink-0 font-bold text-text-2" aria-label={s.option(o.rank)}>{o.rank}</span>
         <span className="min-w-0 flex-1">

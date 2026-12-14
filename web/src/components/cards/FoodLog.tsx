@@ -32,7 +32,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
   // The card's numbers and where they came from: the photo, else what was typed or said.
   const est = itemsEst(c.items, c.photo ? "photo" : "text");
   return (
-    <CardBox className={undone ? "opacity-60" : ""}>
+    <CardBox className={undone ? "bg-surface-2" : ""}>
       {c.photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/api/photo/${c.photo}`} alt={c.title} className="mb-3 aspect-[4/3] w-full rounded-lg object-cover" />

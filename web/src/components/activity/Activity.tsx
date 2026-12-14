@@ -48,13 +48,13 @@ function Row({ r, busy, undo, why }: { r: ActivityRow; busy: boolean; undo: () =
   const lang = useLang();
   const s = t(T, lang);
   return (
-    <li className={`flex gap-3 py-3 ${r.undone ? "opacity-70" : ""}`}>
+    <li className="flex gap-3 py-3">
       <ActorMark a={r.actor} />
       <div className="min-w-0 flex-1">
         <p className="num text-caption text-text-2">
           <time dateTime={r.at}>{r.when}</time> · {r.actor.kind === "person" ? r.actor.name : s.actorKind[r.actor.kind]} · {r.object}
         </p>
-        <p className={r.undone ? "line-through decoration-text-2/60" : ""}>{r.text}</p>
+        <p className={r.undone ? "text-text-2 line-through" : ""}>{r.text}</p>
         {r.change && <p className="num text-caption text-text-2">{r.change}</p>}
         {r.est && <Src e={r.est} />}
         {r.mealId != null && (

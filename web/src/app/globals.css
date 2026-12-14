@@ -115,15 +115,18 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
 /* Focus is always visible, in the primary colour. */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* Pressed state: a small, quick dip. No 3D edges. */
-.press { transition: transform 90ms ease-out, opacity 90ms ease-out, background-color 120ms; }
-.press:active:not(:disabled) { transform: translateY(1px); }
-.press:disabled { opacity: 0.4; }
-.tile { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+/* In the components layer, so utilities such as border-text can override them. */
+@layer components {
+  /* Pressed state: a small, quick dip. No 3D edges. */
+  .press { transition: transform 90ms ease-out, opacity 90ms ease-out, background-color 120ms; }
+  .press:active:not(:disabled) { transform: translateY(1px); }
+  .press:disabled { opacity: 0.4; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
-/* Thin progress bar, flat. */
-.bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--fill, var(--text-2)); transition: width 300ms ease-out; }
+  /* Thin progress bar, flat. */
+  .bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--fill, var(--text-2)); transition: width 300ms ease-out; }
+}
 
 @keyframes rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .rise { animation: rise 200ms ease-out both; }
