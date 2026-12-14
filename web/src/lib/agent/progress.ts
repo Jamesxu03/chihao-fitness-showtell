@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb, schema } from "../db";
-import { sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { itemsEst, perDay, sumEst } from "../sources";
 import type { User } from "../auth";
 import { dayStatus, intakeByDay, targetsFor, weightTrend } from "../service";
 import { addDays, localDay } from "../time";
@@ -111,8 +112,8 @@ export async function statusCard(u: User, lang: Lang = "zh"): Promise<StatusCard
   const st = await dayStatus(u);
   return {
     type: "status", person: ref(u), eaten: Math.round(st.eaten.kcal), target: st.target.kcal, remaining: st.remaining,
-    protein: Math.round(st.eaten.protein), proteinTarget: st.target.protein,
-    meals: st.logs.map((l) => ({ meal: mealLabel(l.meal, lang), key: l.meal as MealKey, title: shownTitle(l, lang), kcal: Math.round(l.kcal) })),
+    protein: Math.round(st.eaten.protein), proteinTarget: st.target.protein, est: st.est,
+    meals: st.logs.map((l) => ({ meal: mealLabel(l.meal, lang), key: l.meal as MealKey, title: shownTitle(l, lang), kcal: Math.round(l.kcal), logId: l.id, est: itemsEst(l.items, l.source) })),
   };
 }
 
@@ -137,6 +138,12 @@ export async function summaryCard(h: Household, period: SummaryCard["period"]): 
   for (const u of h.both) {
     const tg = await targetsFor(u);
     const intake = (await intakeByDay(u.id, from, end)).filter((d) => period === "day" || d.kcal >= 800);
+    // The averages' sources and rough ranges, over the same days.
+    const counted = new Set(intake.map((d) => d.day));
+    const db = await getDb();
+    const logs = (await db.select().from(schema.foodLogs).where(and(eq(schema.foodLogs.userId, u.id), gte(schema.foodLogs.day, from), lte(schema.foodLogs.day, end), isNull(schema.foodLogs.deletedAt))))
+      .filter((l) => counted.has(l.day));
+    const avgEst = intake.length ? perDay(sumEst(logs.map((l) => itemsEst(l.items, l.source))), intake.length) : null;
     const avgKcal = intake.length ? Math.round(intake.reduce((s, d) => s + d.kcal, 0) / intake.length) : null;
     const avgProtein = intake.length ? Math.round(intake.reduce((s, d) => s + d.protein, 0) / intake.length) : null;
     const wt = await weightTrend(u.id);
@@ -167,7 +174,7 @@ export async function summaryCard(h: Household, period: SummaryCard["period"]): 
     if (period !== "day" && intake.length < Math.ceil(n * 0.7) && intake.length > 0) nexts.push(w.logMore(u.initial));
     people.push({
       person: ref(u), daysLogged: intake.length, days: n, avgKcal, targetKcal: tg.kcal, avgProtein, targetProtein: tg.protein,
-      weightChange, rate, weeksToGoal, line,
+      weightChange, rate, weeksToGoal, line, avgEst,
     });
   }
   return {

@@ -78,6 +78,17 @@ export function leftEst(target: number, eaten: Est): Est {
   return { v: target - eaten.v, lo: target - eaten.hi, hi: target - eaten.lo, src: eaten.src };
 }
 
+/** What is left after taking `b` away from `a` (a plate from what is left of the day). */
+export function minusEst(a: Est, b: Est): Est {
+  return { v: a.v - b.v, lo: a.lo - b.hi, hi: a.hi - b.lo, src: a.src === b.src || a.src === "none" ? b.src : "mixed" };
+}
+
+/** An average over `n` days of a total. */
+export function perDay(e: Est2, n: number): Est2 {
+  const d = (x: Est): Est => ({ ...x, v: x.v / n, lo: x.lo / n, hi: x.hi / n });
+  return { kcal: d(e.kcal), protein: d(e.protein) };
+}
+
 /** A plate from a recipe split: the numbers come from weighed portions and the food table. */
 export function recipeEst(kcal: number, protein: number): Est2 {
   return {

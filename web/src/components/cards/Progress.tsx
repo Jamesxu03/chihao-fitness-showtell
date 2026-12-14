@@ -7,6 +7,7 @@ import { remainingText } from "./FoodLog";
 import { t } from "@/lib/i18n";
 import { cards } from "@/lib/i18n/ui/cards";
 import { common, kcalUnit, mealName } from "@/lib/i18n/ui/common";
+import { Src } from "../trust/Src";
 import { useLang, useT } from "../I18n";
 
 /** Small trend chart: dots for daily weigh-ins, line for the smoothed trend. */
@@ -68,6 +69,7 @@ export function Summary(p: CardProps<SummaryCard>) {
                   {x.avgProtein != null ? s.avgProtein(x.avgProtein, x.targetProtein) : ""}
                 </p>
               )}
+              {c.period !== "day" && x.avgEst && <Src e={x.avgEst} />}
               {x.weeksToGoal != null && x.weeksToGoal > 0 && (
                 <p className="text-caption text-text-2">{s.weeksToGoal(x.weeksToGoal)}</p>
               )}
@@ -89,14 +91,19 @@ export function Status(p: CardProps<StatusCard>) {
     <CardBox>
       <p className="text-caption text-text-2">{c.person.goal === "gain" ? s.leftToEat : s.canStillEat}</p>
       <p><span className="num text-display font-bold">{fmt(Math.max(0, c.remaining))}</span><span className="ml-1 text-text-2">{kcalUnit(lang)}</span></p>
+      {c.est && <Src e={c.est.left.kcal} />}
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
         <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
       </div>
       <p className="num mt-2 text-caption text-text-2">{s.statusLine(fmt(c.eaten), fmt(c.target), c.protein, c.proteinTarget)}</p>
+      {c.est && <Src e={c.est.eaten} />}
       {c.meals.length > 0 && (
         <ul className="mt-3 divide-y divide-line/70">
           {c.meals.map((m, i) => (
-            <li key={i} className="flex justify-between py-2"><span>{t(common, lang).mealLine(mealName(m.meal, m.key, lang), m.title)}</span><span className="num text-text-2">{fmt(m.kcal)}</span></li>
+            <li key={i} className="py-2">
+              <span className="flex justify-between gap-3"><span>{t(common, lang).mealLine(mealName(m.meal, m.key, lang), m.title)}</span><span className="num text-text-2">{fmt(m.kcal)}</span></span>
+              {m.est && <Src e={m.est} />}
+            </li>
           ))}
         </ul>
       )}

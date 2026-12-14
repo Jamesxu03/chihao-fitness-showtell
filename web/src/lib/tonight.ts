@@ -13,6 +13,8 @@ import { optionOf, portionCard, recipeMeta } from "./agent/dinner";
 import { household, ref, say, shownTitle, type Household } from "./agent/common";
 import { ActionError, plateLogItems, runAction } from "./agent/actions";
 import { totals } from "./nutrition/estimate";
+import { itemsEst, minusEst, recipeEst } from "./sources";
+import { openProposals, viewProposal } from "./proposals";
 import { readinessFor } from "./agent/workout";
 import type { PortionCard } from "./agent/cards";
 import { dict, t, type Lang } from "./i18n";
@@ -65,13 +67,15 @@ async function personInputs(u: User, today: string, lang: Lang) {
     /** Unrounded, so a forecast lands on the same number the log will give. */
     kcalLeftExact: st.target.kcal - st.eaten.kcal,
     proteinLeftExact: st.target.protein - st.eaten.protein,
+    /** Sources and rough ranges: what was eaten, and so what is left. */
+    est: st.est,
     excludes: (u.excludes ?? []).map((x) => excludeLabel(x, lang)),
     readiness: {
       level: r.level, text: r.text,
       source: wear?.source ?? null,
       recovery: wear?.recovery ?? null, hrv: wear?.hrv ?? null, rhr: wear?.rhr ?? null, sleepHours: wear?.sleepHours ?? null,
     },
-    meals: st.logs.map((l) => ({ id: l.id, meal: mealLabel(l.meal, lang), title: shownTitle(l, lang), kcal: Math.round(l.kcal), protein: Math.round(l.protein) })),
+    meals: st.logs.map((l) => ({ id: l.id, meal: mealLabel(l.meal, lang), title: shownTitle(l, lang), kcal: Math.round(l.kcal), protein: Math.round(l.protein), est: itemsEst(l.items, l.source) })),
   };
 }
 
@@ -95,7 +99,7 @@ function withLoggedTotals(c: PortionCard) {
       const items = plateLogItems(c.plateItems.find((x) => x.userId === p.userId)?.items ?? []);
       const sum = totals(items);
       const kcalExact = items.reduce((a, i) => a + i.kcal, 0);
-      return { ...p, kcal: kcalExact, protein: Math.round(sum.protein), kcalExact, proteinExact: +sum.protein.toFixed(1) };
+      return { ...p, kcal: kcalExact, protein: Math.round(sum.protein), kcalExact, proteinExact: +sum.protein.toFixed(1), est: itemsEst(items, "recipe") };
     }),
   };
 }
@@ -142,13 +146,21 @@ export async function tonightFor(me: User, lang?: Lang) {
           userId: p.userId, kcal: p.kcal, protein: p.protein,
           remainingAfter: Math.round(who.kcalLeftExact - p.kcalExact),
           proteinLeftAfter: Math.max(0, Math.round(who.proteinLeftExact - p.proteinExact)),
+          est: recipeEst(p.kcal, p.protein),
+          /** What is left after this plate: the day's range less the plate's. */
+          afterEst: { kcal: minusEst(who.est.left.kcal, p.est.kcal), protein: minusEst(who.est.left.protein, p.est.protein) },
         };
       }),
     });
   }
 
+  // Changes to a person's targets wait for a yes; the person panel shows them.
+  const proposals = [];
+  for (const p of await openProposals()) if (p.kind === "targets") proposals.push({ userId: p.userId, view: await viewProposal(p, L, h.both) });
+
   return {
     day: today,
+    proposals,
     now: `${String(clock.hh).padStart(2, "0")}:${String(clock.mm).padStart(2, "0")}`,
     names: h.both.map((u) => u.name),
     people,

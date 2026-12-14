@@ -14,6 +14,7 @@ import { pick, type Lang } from "./i18n";
 import { mealLabel, type MealKey } from "./i18n/words";
 import { coupleStreak, goalEta, streakFor } from "./streak";
 import { demoMode } from "./demo/mode";
+import { itemsEst } from "./sources";
 
 async function personToday(u: User, lang: Lang) {
   const db = await getDb();
@@ -40,7 +41,9 @@ async function personToday(u: User, lang: Lang) {
     remaining: s.remaining,
     protein: Math.round(s.eaten.protein),
     proteinTarget: s.target.protein,
+    est: s.est,
     meals: s.logs.map((l) => ({
+      est: itemsEst(l.items, l.source),
       id: l.id, meal: mealLabel(l.meal, lang), key: l.meal as MealKey, title: shownTitle(l, lang), kcal: Math.round(l.kcal), protein: Math.round(l.protein),
       time: l.createdAt.toISOString(), photo: l.photoPath,
     })),

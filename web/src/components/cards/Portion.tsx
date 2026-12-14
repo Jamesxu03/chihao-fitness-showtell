@@ -7,6 +7,10 @@ import { gramsText, kcalText, words } from "@/lib/i18n/words";
 import { cards } from "@/lib/i18n/ui/cards";
 import { common } from "@/lib/i18n/ui/common";
 import { useLang } from "../I18n";
+import { recipeEst, shownRange } from "@/lib/sources";
+import { trust } from "@/lib/i18n/ui/trust";
+import { SrcPct } from "../trust/Src";
+import { fmt } from "@/lib/client";
 
 export function Portion(p: CardProps<PortionCard>) {
   const c = p.card;
@@ -115,7 +119,18 @@ export function PortionTable({ c, className = "" }: { c: Pick<PortionCard, "plat
           <td className="pb-1 text-caption text-text-2">{t(words, lang).protein}</td>
           {c.plates.map((pl) => <td key={pl.userId} className="whitespace-nowrap pb-1 pl-4 text-right text-caption text-text-2">{gramsText(pl.protein, lang)}</td>)}
         </tr>
+        {/* Each plate's rough range, from the recipe rule (DESIGN.md). */}
+        <tr>
+          <td className="pb-1 align-top text-caption text-text-2">{t(trust, lang).rangeRow}</td>
+          {c.plates.map((pl) => {
+            const e = recipeEst(pl.kcal, pl.protein);
+            const [lo, hi] = shownRange(e.kcal, "kcal");
+            const [plo, phi] = shownRange(e.protein, "g");
+            return <td key={pl.userId} className="whitespace-nowrap pb-1 pl-4 text-right text-caption text-text-2">{fmt(lo)}–{kcalText(hi, lang)}<span className="block">{plo}–{gramsText(phi, lang)}</span></td>;
+          })}
+        </tr>
       </tbody>
+      <caption className="caption-bottom pt-1 text-left"><SrcPct src="recipe" /></caption>
     </table>
   );
 }

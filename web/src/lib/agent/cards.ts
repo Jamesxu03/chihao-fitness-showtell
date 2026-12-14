@@ -7,6 +7,7 @@ import type { LoggedItem, ShoppingItem, WorkoutExercise } from "../db/schema";
 import type { Equipment, Slot, Tag } from "../recipes/data";
 import type { MealShare } from "./share";
 import type { MealKey } from "../i18n/words";
+import type { Est, Est2 } from "../sources";
 
 export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
 
@@ -129,6 +130,8 @@ export type SummaryCard = {
     rate: number | null;
     weeksToGoal: number | null;
     line: string;
+    /** Sources and rough ranges of the averages. Older cards lack it. */
+    avgEst?: Est2 | null;
   }[];
   next: string;
 };
@@ -141,8 +144,10 @@ export type StatusCard = {
   remaining: number;
   protein: number;
   proteinTarget: number;
+  /** Sources and rough ranges (older cards lack them). */
+  est?: { eaten: Est2; left: { kcal: Est; protein: Est } };
   /** `meal` is the localised label, `key` the language-neutral one (older cards lack it). */
-  meals: { meal: string; key?: MealKey; title: string; kcal: number }[];
+  meals: { meal: string; key?: MealKey; title: string; kcal: number; logId?: number; est?: Est2 }[];
 };
 
 export type WorkoutCard = {
@@ -168,6 +173,8 @@ export type ConnectCard = {
 /** A proposed change, as the screen shows it: what, why, and before → after, in the reader's language. */
 export type ProposalView = {
   id: number; kind: "plan" | "targets" | "shopping"; actor: string;
+  /** "Proposed by a fixed rule" / "Proposed by Alex". */
+  by: string;
   status: "open" | "applied" | "dismissed" | "undone" | string;
   /** The event that applied it, for Undo. */
   eventId: number | null;

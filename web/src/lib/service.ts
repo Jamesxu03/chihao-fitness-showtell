@@ -7,6 +7,7 @@ import { computeTargets, trendSeries, weeklyRate, age, type Person } from "./tar
 import { addDays, localDay, weekStart, mealAt, localClock, type Meal } from "./time";
 import { totals } from "./nutrition/estimate";
 import { record } from "./events";
+import { itemsEst, leftEst, sumEst } from "./sources";
 import type { Eater } from "./recipes/portion";
 import { MEAL_SHARE } from "./recipes/portion";
 import type { Slot } from "./recipes/data";
@@ -70,9 +71,12 @@ export async function dayStatus(u: User, day = localDay()) {
   const t = await targetsFor(u, day);
   const logs = await logsForDay(u.id, day);
   const eaten = totals(logs.map((l) => ({ kcal: l.kcal, protein: l.protein, carbs: l.carbs, fat: l.fat } as LoggedItem)));
+  // Where each number came from, and its rough range (src/lib/sources.ts, DESIGN.md).
+  const eatenEst = sumEst(logs.map((l) => itemsEst(l.items, l.source)));
   return {
     target: t,
     eaten,
+    est: { eaten: eatenEst, left: { kcal: leftEst(t.kcal, eatenEst.kcal), protein: leftEst(t.protein, eatenEst.protein) } },
     remaining: Math.round(t.kcal - eaten.kcal),
     proteinLeft: Math.max(0, Math.round(t.protein - eaten.protein)),
     meals: new Set(logs.map((l) => l.meal as Meal)),
