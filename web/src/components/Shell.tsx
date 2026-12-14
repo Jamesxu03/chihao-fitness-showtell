@@ -12,8 +12,8 @@ import { useT } from "./I18n";
 
 type Me = { me: { userId: number; initial: string; color: "him" | "her" }; demo: DemoInfo | null };
 
-/** Two pages only: Chat and Today, switched at the top (DESIGN.md §1). */
-export function Shell({ children }: { children: ReactNode }) {
+/** Tonight (the decision), Chat and Today, switched at the top. `wide` lets a page use a laptop's width. */
+export function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const path = usePathname();
   const s = useT(shell);
   const [me, setMe] = useState<Me["me"] | null>(null);
@@ -35,14 +35,14 @@ export function Shell({ children }: { children: ReactNode }) {
     const on = path === href;
     return (
       <Link href={href} aria-current={on ? "page" : undefined}
-        className={`press flex h-9 min-w-20 items-center justify-center rounded-xl px-5 text-[15px] font-extrabold ${on ? "border-2 border-sky bg-sky-soft text-sky" : "text-text-2"}`}>
+        className={`press flex h-9 min-w-16 items-center justify-center rounded-xl px-3 text-[15px] sm:px-5 font-extrabold ${on ? "border-2 border-sky bg-sky-soft text-sky" : "text-text-2"}`}>
         {label}
       </Link>
     );
   };
   return (
     <ToastProvider>
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col">
+      <div className={`mx-auto flex min-h-dvh flex-col ${wide ? "max-w-[1440px]" : "max-w-[480px]"}`}>
         {demo && me && <DemoBar demo={demo} meId={me.userId} />}
         <header className="safe-top sticky top-0 z-30 bg-bg/95 backdrop-blur">
           <div className="flex h-14 items-center justify-between px-5">
@@ -50,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Flame size={22} state={streak?.litToday ? "lit" : "unlit"} animate={false} />
               <span className={`num text-[17px] font-black ${streak?.litToday ? "text-flame" : "text-control"}`}>{streak?.count ?? 0}</span>
             </Link>
-            <nav className="flex gap-1 rounded-2xl p-1">{tab("/", s.chat)}{tab("/today", s.today)}</nav>
+            <nav className="flex gap-1 rounded-2xl p-1">{tab("/tonight", s.tonight)}{tab("/", s.chat)}{tab("/today", s.today)}</nav>
             <Link href="/settings" aria-label={s.settings} className="press flex h-11 w-11 items-center justify-center">
               {me ? <Avatar initial={me.initial} color={me.color} size={32} /> : <span className="h-8 w-8 rounded-full bg-surface-2" />}
             </Link>

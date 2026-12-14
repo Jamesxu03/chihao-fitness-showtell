@@ -7,7 +7,8 @@ import { cookies } from "next/headers";
 
 /**
  * The open door. With DEMO_MODE on, seeds the made-up household if needed and signs the
- * visitor in as the first made-up person, with no password. With it off, this page does not exist.
+ * visitor in as the first made-up person, with no password, and opens the Tonight screen.
+ * With it off, this page does not exist.
  */
 export async function GET(req: Request) {
   await connection();
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
     const people = await ensureDemo();
     const me = await currentUser();
     if (!me || !people.some((p) => p.id === me.id)) await createSession(people[0].id, DEMO_SESSION_DAYS);
-    const res = NextResponse.redirect(new URL("/today", req.url), 303);
+    const res = NextResponse.redirect(new URL("/tonight", req.url), 303);
     // The demo opens in English. A visitor who picked Chinese with the switch keeps it.
     if (!isLang((await cookies()).get(LANG_COOKIE)?.value)) res.cookies.set(LANG_COOKIE, "en", { path: "/", maxAge: LANG_MAX_AGE, sameSite: "lax" });
     return res;

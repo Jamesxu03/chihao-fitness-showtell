@@ -2,7 +2,8 @@
  * The demo path in English shows no Chinese (CHALLENGE_GOAL.md, Must 2).
  *
  * Seeds the made-up household, signs in as each made-up person with the `lang=en`
- * cookie, and walks the demo path through the real API route handlers: Today, the
+ * cookie, and walks the demo path through the real API route handlers: Tonight (with
+ * Cook this and Undo), Today, the
  * chat with every quick reply and common English phrases, and the actions on every
  * card. Every JSON response must be free of Chinese characters. Then it renders the
  * pages and cards with that data and checks the HTML the same way.
@@ -37,6 +38,8 @@ import { LangProvider, LangSwitch } from "@/components/I18n";
 import { Shell } from "@/components/Shell";
 import { DemoBar, type DemoInfo } from "@/components/DemoBar";
 import { TodayView } from "@/components/today/Today";
+import { TonightView, type Sel } from "@/components/tonight/Tonight";
+import type { Tonight } from "../tonight";
 import { ChatEmpty, ChipsRow, MessageItem, defaultChips, quickChips } from "@/components/chat/Chat";
 import { InputBar } from "@/components/chat/InputBar";
 import { SettingsView } from "@/components/settings/Settings";
@@ -55,6 +58,9 @@ import type { User } from "../auth";
 import type { Card, ChatMessage } from "../agent/cards";
 import { GET as getMe } from "@/app/api/me/route";
 import { GET as getToday } from "@/app/api/today/route";
+import { GET as getTonight } from "@/app/api/tonight/route";
+import { POST as cookTonight } from "@/app/api/tonight/cook/route";
+import { POST as undoTonight } from "@/app/api/tonight/undo/route";
 import { GET as getStreak } from "@/app/api/streak/route";
 import { GET as getMessages } from "@/app/api/messages/route";
 import { POST as postChat } from "@/app/api/chat/route";
@@ -85,7 +91,7 @@ type ActionOut = { card: Card; added: ChatMessage[] };
 /** Everything the demo path returned, kept for the render checks. */
 const seen = {
   json: [] as { what: string; body: unknown }[], messages: [] as ChatMessage[], today: [] as unknown[],
-  me: [] as unknown[], streak: null as unknown, workouts: [] as unknown[],
+  me: [] as unknown[], streak: null as unknown, workouts: [] as unknown[], tonight: [] as Tonight[],
 };
 const keep = <T,>(what: string, body: T): T => { seen.json.push({ what, body }); return body; };
 
@@ -121,6 +127,18 @@ describe("demo path in English", () => {
     }
     expect(jar.get("lang")).toBe("en");
   }, 60_000);
+
+  it("Tonight: the question, the inputs, three options; cook one, then undo", async () => {
+    const first = keep("tonight A", await call<Tonight>(getTonight()));
+    expect(first.options).toHaveLength(3);
+    seen.tonight.push(first);
+    const cooked = keep("tonight cook", await call<{ messageId: number; tonight: Tonight }>(cookTonight(post({ recipeId: first.options[0].id }))));
+    expect(cooked.tonight.decided?.recipeId).toBe(first.options[0].id);
+    seen.tonight.push(cooked.tonight);
+    const undone = keep("tonight undo", await call<{ tonight: Tonight }>(undoTonight(post({ messageId: cooked.messageId }))));
+    expect(undone.tonight.decided).toBeNull();
+    expect(undone.tonight.people.map((p) => p.remaining)).toEqual(first.people.map((p) => p.remaining));
+  });
 
   it("Today, the header data and the chat history", async () => {
     seen.me.push(keep("me", await call(getMe())));
@@ -187,6 +205,8 @@ describe("demo path in English", () => {
   it("the same for the other person (view as)", async () => {
     await call(viewAs(post({ userId: people[1].id })));
     seen.today.push(keep("today B", await call(getToday())));
+    // By now dinner was cooked from A's chat, so B sees it decided, without A's undo.
+    seen.tonight.push(keep("tonight B", await call<Tonight>(getTonight())));
     seen.me.push(keep("me B", await call(getMe())));
     for (const q of ["What's for dinner tonight?", "two eggs and toast", "how much can I still eat", "Plan 3 days"]) await say(q);
   });
@@ -221,6 +241,12 @@ describe("demo path in English", () => {
       ...me.map((m, i) => ({ what: `demo bar ${i}`, node: <DemoBar demo={m.demo} meId={m.me.userId} /> })),
       ...me.map((m, i) => ({ what: `settings ${i}`, node: <ToastProvider><SettingsView d={m as never} /></ToastProvider> })),
       ...seen.today.map((d, i) => ({ what: `today ${i}`, node: <ToastProvider><TodayView d={d as never} /></ToastProvider> })),
+      // Tonight, with the panel showing each thing it can show.
+      ...seen.tonight.flatMap((d, i) => ([
+        null, { kind: "decided" }, { kind: "leftovers" }, { kind: "shelf" },
+        ...d.options.map((o) => ({ kind: "option", id: o.id })),
+        ...d.people.map((p) => ({ kind: "person", userId: p.person.userId })),
+      ] as Sel[]).map((sel) => ({ what: `tonight ${i} ${sel ? JSON.stringify(sel) : "(nothing picked)"}`, node: <ToastProvider><TonightView d={d} initial={sel} /></ToastProvider> }))),
       { what: "chat, empty", node: <ChatEmpty /> },
       ...[8, 12, 18, 21].map((h) => ({ what: `quick replies ${h}h`, node: <ChipsRow chips={quickChips(lang, new Date(noon.getTime() + (h - 12) * 3600_000))} /> })),
       { what: "default quick replies", node: <ChipsRow chips={defaultChips(lang)} /> },
@@ -249,6 +275,7 @@ describe("demo path in English", () => {
   it("the language switch keeps Chinese", () => {
     const today = html("zh", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
     expect(today).toMatch(CHINESE);
+    expect(html("zh", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "option", id: seen.tonight[0].options[0].id }} /></ToastProvider>)).toMatch(CHINESE);
     expect(html("zh", <ChipsRow chips={defaultChips("zh")} />)).toMatch(CHINESE);
     // In English the switch offers Chinese, written in English.
     expect(html("en", <LangSwitch />)).toContain("Chinese");

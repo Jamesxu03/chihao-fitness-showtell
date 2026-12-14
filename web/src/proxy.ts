@@ -24,5 +24,5 @@ function to(req: NextRequest, pathname: string) {
 }
 
 export const config = {
-  matcher: ["/", "/today", "/settings", "/workout/:path*", "/login", "/setup"],
+  matcher: ["/", "/tonight", "/today", "/settings", "/workout/:path*", "/login", "/setup"],
 };
