@@ -2,7 +2,7 @@
 
 These are the items under "James decides" in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md), plus facts that only James knows. Nothing here has been guessed. Answer inline and the next run picks them up.
 
-**Status, 14 Dec 2026 (after Phase 3):** James answered all eight questions on 14 Dec 2026. Each answer is written under its question, marked **Answered**, and has been applied. Nothing is open.
+**Status, 14 Dec 2026 (after Phase 4):** questions 1 to 8 are answered and applied. Questions 9 to 12 are new from Phase 4 and open. Each says what was done meanwhile, so nothing is waiting on them.
 
 ## 1. Personal details in the planning documents (Phase 0)
 
@@ -124,3 +124,33 @@ The interface needs a name in English mode, and Chinese characters cannot appear
 **Answered (14 Dec 2026).** "Eat well, train well". Use it as the home-screen name in English mode as well.
 
 *Applied:* in English mode the page links an English manifest whose home-screen name is "Eat well, train well". Chinese mode keeps 吃好练好.
+
+## 9. The rough range for a generic-table match (Phase 4, 14 Dec 2026)
+
+Your examples gave ranges for product label (±5%), recipe (±10%), typed (±20%) and photo estimate (±30%). The fifth source, a food that matched nothing and fell back to a generic table entry ("a mixed dish"), had no number. I used **±40%**, wider than a photo, because both the food and the amount are guesses. Keep ±40%, or choose another? It is one line: `RANGE.table` in `web/src/lib/sources.ts`, and the table in DESIGN.md section 14.
+
+*Meanwhile:* ±40%.
+
+## 10. Which changes act at once, and which are proposed (Phase 4, 14 Dec 2026)
+
+Following your rule, these now **act at once and offer Undo**: logging a meal, Cook this, giving a meal to the other person, favouriting a recipe, and **ticking an item on the shopping list** (cheap, one tap to take back). These are **proposed first**: a new week's plan, a person's daily target, and **adding items** to the shopping list.
+
+Two consequences to confirm:
+- **Ticking a shopping item acts at once.** It changes the shared list, but it only marks an item as bought. Keep it act-then-undo, or make it a proposal?
+- **The shopping-day reminder no longer makes the plan by itself.** Three days before the shop it used to write the next plan and send the list; now it sends a plan proposal, and the list comes after Apply. The same goes for "plan the week" in chat. This also changes the app for the two real users, not only the demo. Keep it, or let the reminder still make the plan on its own?
+
+*Meanwhile:* as described above.
+
+## 11. The weekly target rule (Phase 4, 14 Dec 2026)
+
+A target proposal needs a rule that proposes it. I wrote a simple one (DESIGN.md section 15): fit a straight line to the last 21 days of weigh-ins (at least 6 weigh-ins over 10 or more days), compare it with the planned rate, and propose up to ±150 kcal a day, never below 1,500 kcal (male) or 1,200 kcal (female), and only when the change is at least 50 kcal. It runs when the week's targets are set and on the demo seed. Are these numbers right for the two of you, or should a person, not a rule, be the only one who proposes target changes?
+
+To give the demo one target proposal, Alex's made-up weight now rises more slowly (about 0.1 kg a week against a planned 0.3 kg), so the rule proposes 2,720 → 2,870 kcal. Sam's made-up weight is on plan, so Sam gets no proposal.
+
+*Meanwhile:* the rule as written, and the slower made-up gain for Alex.
+
+## 12. "Gemini" by name in the activity log (Phase 4, 14 Dec 2026)
+
+Your example sentence was "Gemini read a photo as chicken rice, about 620 kcal", so the log and the Why panel name the model: "Gemini, the model, read the photo". The actor column says "Model". If the app ever switches model, these lines would say the wrong name. Keep "Gemini", or write "the model" only?
+
+*Meanwhile:* "Gemini" in the sentence, "Model" as the actor.
