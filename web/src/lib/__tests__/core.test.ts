@@ -10,7 +10,7 @@ import { prescribe, buildWorkout, GAIN_TEMPLATES, nextTemplate } from "../traini
 import { readiness } from "../wearables/readiness";
 import { addDays } from "../time";
 
-const HER_EXCLUDES = ["seafood", "pork", "lamb", "venison"];
+const LOSING_EXCLUDES = ["seafood", "pork", "lamb", "venison"];
 
 describe("food matching and text parsing", () => {
   it("matches Chinese and English names", () => {
@@ -49,11 +49,11 @@ describe("food matching and text parsing", () => {
 describe("restrictions", () => {
   it("hidden seafood is tagged", () => {
     for (const id of ["oyster_sauce", "fish_sauce", "worcestershire", "kimchi"]) {
-      expect(violates(FOODS.find((f) => f.id === id)!, HER_EXCLUDES), id).toBe(true);
+      expect(violates(FOODS.find((f) => f.id === id)!, LOSING_EXCLUDES), id).toBe(true);
     }
   });
-  it("every recipe in the library is safe for Y", () => {
-    for (const r of RECIPES) expect(safeFor(r, HER_EXCLUDES), r.id).toBe(true);
+  it("every recipe in the library is safe for the person losing", () => {
+    for (const r of RECIPES) expect(safeFor(r, LOSING_EXCLUDES), r.id).toBe(true);
   });
   it("every recipe ingredient exists in the food table", () => {
     const ids = new Set(FOODS.map((f) => f.id));
@@ -62,37 +62,37 @@ describe("restrictions", () => {
 });
 
 describe("adaptive targets", () => {
-  const J = { sex: "male" as const, age: 28, heightCm: 178, weightKg: 75, goal: "gain" as const, activity: "moderate" as const };
+  const A = { sex: "male" as const, age: 30, heightCm: 180, weightKg: 80, goal: "gain" as const, activity: "moderate" as const };
   it("BMR matches Mifflin–St Jeor", () => {
-    expect(Math.round(bmr(J))).toBe(Math.round(10 * 75 + 6.25 * 178 - 5 * 28 + 5));
+    expect(Math.round(bmr(A))).toBe(Math.round(10 * 80 + 6.25 * 180 - 5 * 30 + 5));
   });
   it("starts from the prior and adds a surplus for gain", () => {
-    const t = computeTargets({ person: J, trend: [], intake: [] });
+    const t = computeTargets({ person: A, trend: [], intake: [] });
     expect(t.kcal).toBeGreaterThan(t.tdee);
-    expect(t.protein).toBe(150);
+    expect(t.protein).toBe(160);
   });
   it("learns a higher TDEE when weight is flat on high intake", () => {
     const start = "2026-11-01";
-    const weights = Array.from({ length: 22 }, (_, i) => ({ day: addDays(start, i), kg: 75 }));
+    const weights = Array.from({ length: 22 }, (_, i) => ({ day: addDays(start, i), kg: 80 }));
     const trend = trendSeries(weights);
     const intake = weights.map((w) => ({ day: w.day, kcal: 3000 }));
     const obs = observedTdee(trend, intake);
     expect(obs!.tdee).toBeCloseTo(3000, -1);
-    const t = computeTargets({ person: J, trend, intake, previousTdee: 2700 });
+    const t = computeTargets({ person: A, trend, intake, previousTdee: 2700 });
     expect(t.tdee).toBe(2850); // capped at +150 per week
   });
   it("never goes under the floor for fat loss", () => {
-    const Y = { sex: "female" as const, age: 27, heightCm: 158, weightKg: 52, goal: "lose" as const, activity: "light" as const };
-    expect(computeTargets({ person: Y, trend: [], intake: [] }).kcal).toBeGreaterThanOrEqual(1200);
+    const B = { sex: "female" as const, age: 30, heightCm: 160, weightKg: 50, goal: "lose" as const, activity: "light" as const };
+    expect(computeTargets({ person: B, trend: [], intake: [] }).kcal).toBeGreaterThanOrEqual(1200);
   });
 });
 
 describe("one pot, two portions", () => {
   const eaters = [
-    { userId: 1, initial: "J", color: "him" as const, goal: "gain" as const, kcal: 1000, protein: 55 },
-    { userId: 2, initial: "Y", color: "her" as const, goal: "lose" as const, kcal: 520, protein: 40 },
+    { userId: 1, initial: "A", color: "him" as const, goal: "gain" as const, kcal: 1000, protein: 55 },
+    { userId: 2, initial: "B", color: "her" as const, goal: "lose" as const, kcal: 520, protein: 40 },
   ];
-  it("gives J more food and Y more veg", () => {
+  it("gives A more food and B more veg", () => {
     const s = splitRecipe(RECIPE_BY_ID["tomato-potato-short-ribs"], eaters);
     const [j, y] = s.plates;
     expect(j.kcal).toBeGreaterThan(y.kcal);
@@ -111,7 +111,7 @@ describe("one pot, two portions", () => {
 });
 
 describe("suggestions", () => {
-  const base = { excludes: HER_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 17 * 60, weekend: false, seed: 7 };
+  const base = { excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 17 * 60, weekend: false, seed: 7 };
   it("returns 3 distinct safe options and avoids 6-hour cooks at 17:00", () => {
     const out = suggest(base);
     expect(out).toHaveLength(3);
@@ -176,14 +176,14 @@ describe("readiness", () => {
 describe("suggestion variety", () => {
   it("at most one short-rib dish per set unless asked", () => {
     for (let seed = 1; seed < 40; seed++) {
-      const picks = suggest({ excludes: HER_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed });
+      const picks = suggest({ excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed });
       expect(picks.filter((r) => r.tags.includes("short_ribs")).length).toBeLessThanOrEqual(1);
     }
-    const ribs = suggest({ excludes: HER_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed: 3, tag: "short_ribs" });
+    const ribs = suggest({ excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed: 3, tag: "short_ribs" });
     expect(ribs.every((r) => r.tags.includes("short_ribs"))).toBe(true);
   });
   it("late in the evening, quick dishes win", () => {
-    const picks = suggest({ excludes: HER_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 19 * 60 + 30, weekend: false, seed: 7 });
+    const picks = suggest({ excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 19 * 60 + 30, weekend: false, seed: 7 });
     expect(picks[0].minutes).toBeLessThanOrEqual(60);
   });
 });

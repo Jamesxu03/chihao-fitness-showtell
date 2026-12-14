@@ -29,10 +29,10 @@ describe("intent routing", () => {
   });
   it("photos are always food logs", () => expect(route("", true).intent).toBe("log_food"));
   it("logs for the partner when asked", () => {
-    expect(forPartner("给Y记 一个苹果", "Y", "Yue")).toBe(true);
-    expect(forPartner("帮她记一下", "Y", null)).toBe(true);
-    expect(forPartner("Y 吃了牛肉面", "Y", null)).toBe(true);
-    expect(forPartner("一个苹果", "Y", null)).toBe(false);
+    expect(forPartner("给B记 一个苹果", "B", "Sam")).toBe(true);
+    expect(forPartner("帮她记一下", "B", null)).toBe(true);
+    expect(forPartner("B 吃了牛肉面", "B", null)).toBe(true);
+    expect(forPartner("一个苹果", "B", null)).toBe(false);
   });
   it("finds the meal", () => {
     expect(mealIn("昨晚 晚饭 牛肉面")).toBe("dinner");
