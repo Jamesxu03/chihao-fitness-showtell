@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens for the playful look (branch duolingo-ui), taken from the Figma page
+/* Tokens for the playful look, taken from the Figma page
    "Tonight · 1440 · Final". A cool grey frame, one indigo action colour with a darker lower
    edge, and the two fixed person colours, each with a soft tint for "your" side of the screen.
    Every pair used for text passes WCAG AA (4.5:1); control borders and dots pass 3:1.

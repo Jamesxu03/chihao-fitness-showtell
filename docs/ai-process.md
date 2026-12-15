@@ -52,7 +52,7 @@ Each recipe also records how far its source could be trusted (`"source_access": 
 
 ## 3. Building the challenge version in rounds, from a written goal
 
-The challenge work (14 Dec 2026, the `challenge` branch) was done with Claude Code in rounds. Three files steer it:
+The challenge work (14 Dec 2026, on a branch called `challenge`, since merged into `main`) was done with Claude Code in rounds. Three files steer it:
 
 - [CHALLENGE_GOAL.md](../CHALLENGE_GOAL.md): the goal in one sentence, the principles (decision first, evidence shown, every step reversible; borrowed thinking, not a borrowed look), a numbered **Must** list that defines done, a **James decides** list ("stop and ask; do not guess"), and a **Never** list (no real data, no invented confidence figures, no keys in commits). Its last section is the goal text pasted into Claude Code's `/goal`.
 - [CHALLENGE_PLAN.md](../CHALLENGE_PLAN.md): the order of work in phases 0 to 6, each with "done when", and what to cut if time runs short.

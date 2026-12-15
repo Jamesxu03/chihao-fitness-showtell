@@ -253,9 +253,9 @@ One pot is split into two plates. Pair fit says how close those two plates leave
 
 Pair fit applies to tonight's dinner (the Tonight screen and "what's for dinner tonight?" in Chat). A week's plan has no "today so far", so it ranks on the other reasons only.
 
-## 17. The playful look (branch `duolingo-ui`, 15 Dec 2026)
+## 17. The playful look (15 Dec 2026)
 
-This branch replaces the restrained look of version 3 with the design drawn in Figma on the page "Tonight · 1440 · Final". Sections 5, 6, 8 and 9 above describe version 3; where they disagree with this section, this section holds on this branch. The branch `english-polish` keeps version 3.
+This look replaces the restrained look of version 3 with the design drawn in Figma on the page "Tonight · 1440 · Final". Sections 5, 6, 8 and 9 above describe version 3; where they disagree with this section, this section holds.
 
 **What changed**
 
@@ -329,7 +329,7 @@ Three icons were drawn in code in the same manner as the five from Figma, so eve
 
 **Differences from the Figma file, on purpose**
 
-- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places. Each has an icon drawn for this branch (see Icons above).
+- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places. Each has an icon drawn for this look (see Icons above).
 - A slim strip above the header keeps the demo notice, the language switch, Settings and Reset.
 - "View as" keeps Alex and Sam in a fixed order and slides the thumb, instead of moving the chosen name to the front.
 - The sheets say "rough range" where the file says "estimated", to follow section 14.

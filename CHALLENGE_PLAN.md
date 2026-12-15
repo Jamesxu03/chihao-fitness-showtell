@@ -97,4 +97,4 @@ Do the phases in this order and stop where time ends: 1, 2 (demo path only), 3, 
 
 ## A note on the three-hour limit
 
-The challenge allows an existing solo project if that is stated. This plan is more than three hours of work. Keep the commits on this branch small and dated, so the README can say exactly what was done for the challenge and how long it took.
+The challenge allows an existing solo project if that is stated. This plan is more than three hours of work. Keep the commits small and dated, so the README can say exactly what was done for the challenge and how long it took.

@@ -1,6 +1,6 @@
 # Deploying the public demo
 
-For James. Step by step: a new Vercel project from the `challenge` branch, with its own new database and its own capped Gemini key. Nothing here has been done yet; no key or secret is in this repository, and none should be.
+For James. Step by step: a new Vercel project from the `main` branch of this repository, with its own new database and its own capped Gemini key. Nothing here has been done yet; no key or secret is in this repository, and none should be.
 
 **Keep the demo apart from the real app.** The demo signs visitors in with no password and "Reset demo" wipes the database. So it gets a new Vercel project and a new, empty database, never the real app's. (The reset refuses to run if it finds a person who is not a demo person, but do not rely on that.)
 
@@ -21,7 +21,7 @@ Without a key the demo still works: the fixed rules answer, and the grey demo ba
 
 1. Vercel → Add New → Project → import this repository.
 2. **Root Directory:** `web`. Framework: Next.js (detected). Leave the build and install commands as they are.
-3. Settings → Git → **Production Branch:** `challenge`. (Or deploy the branch as a preview and promote it; the production branch is simpler.)
+3. Settings → Git → **Production Branch:** `main` (the default; it is the only branch).
 4. Settings → Environment Variables, for Production:
 
 | Name | Value | Notes |
@@ -46,7 +46,7 @@ The demo restores its starting data once a day (and also on the first `/demo` vi
   ```json
   { "crons": [{ "path": "/api/cron/tick", "schedule": "0 4 * * *" }] }
   ```
-  Vercel sends `Authorization: Bearer <CRON_SECRET>` by itself. (This file is not in the repository yet, because the real app on `main` uses an external cron. Add it on the `challenge` branch only.)
+  Vercel sends `Authorization: Bearer <CRON_SECRET>` by itself. (This file is not in the repository yet, because the real app uses an external cron. Add it only for the demo deployment.)
 - **Or an external cron** (cron-job.org): once a day, `GET <APP_URL>/api/cron/tick` with the header `Authorization: Bearer <CRON_SECRET>`.
 
 Test it once by hand:
