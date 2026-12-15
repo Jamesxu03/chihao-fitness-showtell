@@ -1,6 +1,6 @@
-# 吃好练好
+# Eat well, train well
 
-A private chat-first web app (PWA) for two people. It has two pages, 聊天 and 今日.
+A private chat-first web app (PWA) for two people. It has two pages, Chat and Today. The interface is in English by default; Chinese is available from the language switch in Settings, or as the default with `DEFAULT_LANG=zh`.
 
 ## Run it on your computer
 
@@ -41,7 +41,7 @@ DEMO_MODE=1 PGLITE_DIR=./data/demo npm run dev   # its own database, never the r
 3. **Push reminders.**
    - Run `npx web-push generate-vapid-keys`.
    - Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT=mailto:...`.
-   - On the iPhone, open the site in Safari, then Share → Add to Home Screen. Open the app from the home screen and go to 设置 → 打开提醒. iOS only allows push for home-screen apps.
+   - On the iPhone, open the site in Safari, then Share → Add to Home Screen. Open the app from the home screen and go to Settings → Turn on notifications. iOS only allows push for home-screen apps.
 4. **Cron.**
    - Set a random `CRON_SECRET`.
    - Vercel Hobby cron runs only once a day, so use an external cron, for example cron-job.org every 15 minutes.
@@ -51,15 +51,15 @@ DEMO_MODE=1 PGLITE_DIR=./data/demo npm run dev   # its own database, never the r
 6. **WHOOP.**
    - Create an app at developer.whoop.com with redirect `<APP_URL>/api/whoop/callback` and scopes for recovery, sleep and offline access.
    - Set `WHOOP_CLIENT_ID` and `WHOOP_CLIENT_SECRET`.
-   - Then go to 设置 → 连接 WHOOP.
-7. **Garmin / Apple Health / scale.** 设置 shows an ingest URL and token. Use them in an iOS Shortcut that POSTs `{hrv, rhr, sleepHours, steps, weightKg}` once a day. Garmin can feed into Apple Health.
+   - Then go to Settings → Connect WHOOP.
+7. **Garmin / Apple Health / scale.** Settings shows an ingest URL and token. Use them in an iOS Shortcut that POSTs `{hrv, rhr, sleepHours, steps, weightKg}` once a day. Garmin can feed into Apple Health.
 
 Food photos are stored in the database (`photos` table) and shrunk on the phone before upload.
 
 ## Training
 
-- Say "开始练" in chat. The chat shows a short card that opens the full-screen session at `/workout/[id]`.
-- Each exercise has a table: 组 / 上次 / KG / 次 / ✓.
-- Tap ✓ to finish a set and start the rest timer. The timer has −15 / +15 / 跳过.
-- Tap the "上次" value to copy last time's set. Long-press a set number to delete it. "+ 加一组" adds a set.
+- Say "Start workout" in chat. The chat shows a short card that opens the full-screen session at `/workout/[id]`.
+- Each exercise has a table: Set / Previous / KG / Reps / ✓.
+- Tap ✓ to finish a set and start the rest timer. The timer has −15 / +15 / Skip.
+- Tap the "Previous" value to copy last time's set. Long-press a set number to delete it. "+ Add set" adds a set.
 - When you finish, the chat card updates and next time's weights are set from the reps you actually did.

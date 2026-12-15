@@ -1,0 +1,5 @@
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="6" cy="6.700" r="5" fill="#16458C" opacity=".45"/>
+<circle cx="6" cy="5.500" r="5" fill="url(#a)"/>
+<circle cx="4.400" cy="3.900" r="1.400" fill="#fff" opacity=".9"/>
+<defs><linearGradient id="a" x1="2" y1="1" x2="10" y2="10.500" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E6FA"/></linearGradient></defs></svg>

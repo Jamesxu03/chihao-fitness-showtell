@@ -13,7 +13,7 @@ import { household, type Household, type Reply } from "./agent/common";
 import type { ProposalCard, ProposalView } from "./agent/cards";
 import { markUndone, personActor, record, type Actor } from "./events";
 import { dict, t, type Lang } from "./i18n";
-import { addDays, fmtDay, localDay } from "./time";
+import { fmtDay } from "./time";
 import { kcalText, gramsText } from "./i18n/words";
 
 /**
@@ -100,22 +100,7 @@ async function openOf(kind: ProposalKind, userId: number | null = null) {
     .orderBy(desc(schema.proposals.id)).limit(1))[0] ?? null;
 }
 
-/**
- * kg a week from a straight line through the raw weigh-ins of the last 21 days. Not the smoothed
- * trend: that lags by a week or more, and a rule acting on it would chase old news.
- * Needs at least 6 weigh-ins over at least 10 days.
- */
-export function lineRate(ws: { day: string; kg: number }[]): number | null {
-  if (ws.length < 6) return null;
-  const t0 = Date.parse(ws[0].day);
-  const xs = ws.map((w) => (Date.parse(w.day) - t0) / 86400_000);
-  if (xs.at(-1)! - xs[0] < 10) return null;
-  const mx = xs.reduce((a, x) => a + x, 0) / xs.length;
-  const my = ws.reduce((a, w) => a + w.kg, 0) / ws.length;
-  const sxy = xs.reduce((a, x, i) => a + (x - mx) * (ws[i].kg - my), 0);
-  const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
-  return (sxy / sxx) * 7;
-}
+export { lineRate } from "./targets/line";
 
 /**
  * The weekly check-in rule: compare the weight's rate of change with the goal rate and, if they
@@ -123,8 +108,8 @@ export function lineRate(ws: { day: string; kg: number }[]): number | null {
  * never below the floor the target rule uses). Protein stays.
  */
 export async function targetCheck(u: User): Promise<TargetsData | null> {
-  const ws = (await weightTrend(u.id)).raw.filter((w) => w.day >= addDays(localDay(), -21));
-  const rate = lineRate(ws);
+  // The same number Today shows: weightTrend fits a straight line to the last three weeks of weigh-ins.
+  const rate = (await weightTrend(u.id)).rate;
   if (rate == null) return null;
   const goalRate = GOAL_RATE[u.goal as "gain" | "lose"];
   const tg = await targetsFor(u);

@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="6.85372" height="9.8871" viewBox="0 0 6.85372 9.8871" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="detached-spark">
+<path id="Vector" d="M3.72872 0.103453C2.68706 -0.41738 2.68706 1.14512 2.16622 2.18679C1.64539 3.74929 -0.437943 5.31179 0.0828906 7.39512C0.603724 9.47845 2.68706 10.5201 4.77039 9.47845C7.89539 7.91595 6.85372 4.79095 5.81206 3.22845C4.77039 2.18679 4.77039 0.624286 3.72872 0.103453Z" fill="url(#paint0_linear_0_185)"/>
+<path id="Vector_2" d="M3.20789 2.18679C2.68706 3.74929 1.12456 5.31179 1.64539 6.35345C2.16622 7.39512 2.68706 6.35345 2.68706 5.31179C3.20789 4.27012 4.24956 2.70762 3.20789 2.18679Z" fill="#FFE5B6" fill-opacity="0.8"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_185" x1="1.12456" y1="1.14512" x2="6.85372" y2="9.99929" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD18B"/>
+<stop offset="0.45" stop-color="#FFA343"/>
+<stop offset="1" stop-color="#E75B21"/>
+</linearGradient>
+</defs>
+</svg>

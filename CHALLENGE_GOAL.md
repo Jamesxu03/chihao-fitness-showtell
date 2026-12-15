@@ -1,6 +1,6 @@
 # Challenge goal
 
-This branch (`challenge`) adapts 吃好练好 for a Product Design Show & Tell challenge.
+This branch (`challenge`) adapts "Eat well, train well" for a Product Design Show & Tell challenge.
 `main` is the original app as it stood on 6 Dec 2026. Everything done for the challenge is the diff `main...challenge`.
 
 The steps are in [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md).
@@ -14,15 +14,17 @@ A reviewer who has never seen this app opens one link, with no login, in English
 3. makes the call with one action that writes back;
 4. can undo it.
 
-## What "more like Palantir" means here
+## Principles: decision first, evidence shown, every step reversible
 
-Borrow the way of thinking. Do not copy the look, the name or the logo.
+These are borrowed from how Palantir's products think. Borrow the way of thinking. Do not copy the look, the name or the logo.
 
 | Principle | In this app |
 |---|---|
 | Objects, links, actions | Person, Meal, Recipe, Product, Reading and Plan are the nouns. Every change is a named action. |
 | Decision first | The first screen is the decision (tonight's dinner), not a dashboard. |
-| AI proposes, with evidence | Every suggestion lists the reasons behind it. |
+| AI proposes, with evidence | Every suggestion lists the reasons behind it. The first reason is pair fit: how close one pot leaves each person to their own target. |
+| Say what was used | Each input is labelled "Used in ranking" or "Context only". No rule is hidden. |
+| Show the trade-off | When no option fits both people, the screen says so and shows who each option leaves short. |
 | Autonomy follows reversibility | Cheap and reversible: act, then offer undo. Affects both people or several days: propose, then wait for a yes. |
 | Every number has a source | Calories and protein show where they came from and a rough range. |
 | Everything is on the record | An activity log shows who or what did each thing, and offers undo. |
@@ -44,7 +46,7 @@ Borrow the way of thinking. Do not copy the look, the name or the logo.
    - Changing the week's plan, a person's targets or the shopping list is proposed first and applied only after a yes.
 8. **Activity log.** Lists every action with time, actor (a person, a rule or the model), the object and the change. Reversible entries offer undo.
 9. **Works on a laptop and a phone.** Tonight, the detail panel, the Why panel and the activity log are usable at 1440 px and 390 px wide.
-10. **Restrained look.** Neutral greys, four meaning colours (primary, success, warning, danger) and the two fixed person colours. No confetti and no 3D buttons on the demo path. `DESIGN.md` is updated to say why.
+10. **One clear look.** On this branch (`duolingo-ui`): the playful look from the Figma page "Tonight · 1440 · Final". Cool greys, four meaning colours and the two fixed person colours, one pressable primary button per screen, no confetti, and no motion under reduced motion. `DESIGN.md` section 17 says what changed and why. (On `english-polish` this item is still the restrained look.)
 11. **Checks pass.** In `web/`: `npx vitest run`, `npx eslint src` and `npx next build`.
 12. **Evidence.** Screenshots of the four screens in item 9, at both widths, are saved in `docs/screens/`.
 13. **Honest README.** The root `README.md` is in English and states:

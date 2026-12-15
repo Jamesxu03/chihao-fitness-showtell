@@ -1,10 +1,10 @@
-# DESIGN.md：默认设计规则（v3）
+# DESIGN.md: default design rules (v3)
 
-> 所有界面（Figma 和代码）默认遵守这份文件。改规则先改这里。
-> 来源：你给的 UI/UX 原则 + [design-review/REVIEW.md](design-review/REVIEW.md) 的四份评审结论 + [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md) 的"克制"原则。
-> 方向（v3，2026-12-14）：**灰色的框架，颜色只表达意思，每屏一个主按钮。**
+> Every interface (Figma and code) follows this file by default. To change a rule, change it here first.
+> Sources: the UI/UX principles you gave + the conclusions of the four reviews in [design-review/REVIEW.md](design-review/REVIEW.md) + the "restraint" principle in [CHALLENGE_GOAL.md](CHALLENGE_GOAL.md).
+> Direction (v3, 2026-12-14): **a grey frame, colour only carries meaning, one primary button per screen.**
 
-## Version 3 in brief (English)
+## Version 3 in brief
 
 **The trade-off, plainly.** Version 2 was playful on purpose: chunky 3D buttons, a bright colour for every kind of thing, a flame streak, full-screen celebrations and confetti. It was built to keep two people logging every day, one of whom finds it hard to stay focused. Version 3 gives some of that up. It is built to make one decision (what two people with opposite goals eat tonight) and its evidence easy to read: where each number came from, how rough it is, and who or what changed it. Colour that does not mean anything competes with the colour that does, so it goes.
 
@@ -17,200 +17,321 @@
 
 ---
 
-## 1. 产品层面的规则
+## 1. Product-level rules
 
-两个使用者中有一人很难保持专注，所以界面必须保持极简。v3 在这之上加了一条：第一屏是一个决定（今晚吃什么），它的证据要一眼看得清。
+One of the two users finds it hard to stay focused, so the interface has to stay minimal. v3 adds one rule on top of that: the first screen is one decision (what to eat tonight), and its evidence must be readable at a glance.
 
-- 第一屏是**今晚**（Tonight）：问题、两个人的输入、三个排好序的选项和理由。聊天、今日和记录（Activity）是另外三处。
-- **每屏只有一个主按钮**（实心的 primary 色）。其余是次要按钮（细灰边）或安静的文字按钮。一个决定点最多 4 个选项。
-- **便宜、可撤销的，先做再给撤销；影响两个人或好几天的，先提议**（见第 15 节）。
-- 火苗：只留页眉里的小火苗和天数，灰色。演示里没有大火苗卡片、没有全屏庆祝、没有彩带，今日页对方那一行也不显示火苗。
-- 主动提醒，但每件事只提醒一次（见第 10 节）。
+- The first screen is **Tonight**: the question, the two people's inputs, three ranked options and the reasons. Chat, Today and Activity are the other three places.
+- **One primary button per screen** (solid, in the primary colour). The rest are secondary buttons (thin grey border) or quiet text buttons. A decision point has at most 4 options.
+- **Cheap and reversible: do it first, then offer Undo. Affects both people or several days: propose first** (see section 15).
+- Flame: only the small flame and day count in the header stay, in grey. The demo has no large streak card, no full-screen celebration and no confetti, and the partner's row on Today shows no flame either.
+- Remind proactively, but only once per thing (see section 10).
 
-## 2. 示能与指示（Affordances & Signifiers）
+## 2. Affordances & Signifiers
 
-- **相关的东西放在一个容器里**：两人的份量放在同一张表，购物清单按超市区域分组。
-- 可点的东西必须看得出来：整行可点 → 右侧 `›`；按钮有实心底或细边；文字按钮用 primary 色；不可用 → 降低不透明度。
-- 当前页面在顶部切换器里是深色文字 + 下面一条 2px 的深色线；非当前页文字用次要色。不用胶囊描边。
-- **按下状态**：向下 1px，90ms。没有"厚底下沉"。
-- 键盘焦点：2px primary 色描边，永远看得见。
-- 不用会误导的控件：单选圈表示"选了还要确认"，一点就生效的选项不要用圆圈。
+- **Related things go in one container**: both people's portions sit in the same table, and the shopping list is grouped by supermarket aisle.
+- Anything tappable must look tappable: a whole row is tappable → `›` on the right; buttons have a solid fill or a thin border; text buttons use the primary colour; disabled → lower opacity.
+- In the top switcher, the current page is dark text + a 2px dark line underneath; the other pages use the secondary text colour. No pill outline.
+- **Pressed state**: 1px down, 90ms. No "sinking chunky base".
+- Keyboard focus: a 2px outline in the primary colour, always visible.
+- No misleading controls: a radio circle means "select, then confirm", so options that take effect on one tap must not use circles.
 
-## 3. 视觉层次
+## 3. Visual hierarchy
 
-- 用**大小、位置、对比**拉开层次，不靠加框和加色。
-- 最重要的在上面、最大；次要信息（时间、来源、范围）更小，用次要色。
-- 小节标题用 13px 大写灰字（"OPTIONS""INPUTS"），只做分组，不压在大标题上。
-- 同一个东西只说一次。
+- Build hierarchy with **size, position and contrast**, not by adding boxes and colour.
+- The most important thing is at the top and the largest; secondary information (time, source, range) is smaller and in the secondary colour.
+- Section labels are 13px grey capitals ("OPTIONS", "INPUTS"); they only group things and do not weigh on the main title.
+- Say each thing only once.
 
-## 4. 网格与间距
+## 4. Grid and spacing
 
-- **4 点网格**：间距只用 4 / 8 / 12 / 16 / 20 / 24 / 32。
-- 屏幕左右边距 20（1024px 以上 32）。
-- **组内 8，组间 24**。
-- 手机单列；1024px 以上今晚页三列（输入 / 选项 / 详情）。
+- **4-point grid**: spacing uses only 4 / 8 / 12 / 16 / 20 / 24 / 32.
+- Left and right screen margins are 20 (32 at 1024px and above).
+- **8 within a group, 24 between groups**.
+- One column on phones; at 1024px and above, Tonight has three columns (inputs / options / detail).
 
-## 5. 字体
+## 5. Type
 
-- 系统无衬线字体（SF Pro / Segoe UI / Roboto，中文苹方）。不用圆体。
-- 两个字重：Regular 400 和 Semibold 600。
-- 四个字号：
+- System sans-serif (SF Pro / Segoe UI / Roboto, PingFang for Chinese). No rounded typeface.
+- Two weights: Regular 400 and Semibold 600.
+- Four sizes:
 
-| 角色 | 字号 / 行高 | 字重 | 字距 |
+| Role | Size / line height | Weight | Letter spacing |
 |---|---|---|---|
-| Display（大数字） | 48 / 56 | Semibold | −2%（只用在数字上） |
+| Display (large numbers) | 48 / 56 | Semibold | −2% (numbers only) |
 | Title | 22 / 28 | Semibold | 0 |
-| Body | 16 / 24 | Regular；强调用 Semibold | 0 |
+| Body | 16 / 24 | Regular; Semibold for emphasis | 0 |
 | Caption | 13 / 18 | Regular | 0 |
 
-- 页面主标题（"What should Alex and Sam eat tonight?"）可以用 26–30px。
-- **所有数字都用等宽数字**：`body` 上直接设 `font-variant-numeric: tabular-nums`。
-- 输入框文字不小于 16px，否则 iPhone 会自动放大页面。
+- The main page title ("What should Alex and Sam eat tonight?") may use 26–30px.
+- **Every number uses tabular figures**: `font-variant-numeric: tabular-nums` is set directly on `body`.
+- Text in input fields is never smaller than 16px, otherwise iPhone zooms the page automatically.
 
-## 6. 颜色
+## 6. Colour
 
-**灰色框架 + 四个意思颜色 + 两个人的颜色。其余什么都不上色。** Token 写在 `web/src/app/globals.css`，测试会检查只有这些。
+**A grey frame + four meaning colours + the two people's colours. Nothing else gets colour.** The tokens are written in `web/src/app/globals.css`, and a test checks that these are the only ones.
 
-| Token | 浅色 | 深色 | 用途 |
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `bg` / `surface` | #FFFFFF | #111113 | 页面和卡片 |
-| `surface-2` | #F4F4F5 | #1C1C1F | 输入区底、选中的筛选、用户自己的消息 |
-| `line` | #E4E4E7 | #2E2E33 | 分隔线（只做装饰，不单独标出控件） |
-| `control` | #8A8A94 | #71717A | 输入框和次要按钮的边线 |
-| `text` / `text-2` | #18181B / #5C5C66 | #F4F4F5 / #A1A1AA | 正文 / 次要 |
-| `ink` | #18181B | #000000 | 提示条、遮罩 |
-| `primary`（+ hover、soft、on-primary） | #4338CA | #A5A0FF | 每屏唯一的主按钮、文字按钮、焦点 |
-| `success`（+ soft） | #157A3A | #4ADE80 | 完成、"+"理由、状态不错 |
-| `warning`（+ soft） | #B45309 | #FBBF24 | "−"理由、吃超了、恢复一般 |
-| `danger`（+ soft） | #C81E1E | #F87171 | 只用于出错和恢复差 |
-| `him` / `her`（+ soft） | #2167C8 / #C2410C | #2F6FD0 / #C2410C | 两个人：头像和人的标记。色相和 v2 一样，加深到白字过 AA |
+| `bg` / `surface` | #FFFFFF | #111113 | Page and cards |
+| `surface-2` | #F4F4F5 | #1C1C1F | Input area background, selected filter, the user's own messages |
+| `line` | #E4E4E7 | #2E2E33 | Dividers (decoration only, never the only thing that marks out a control) |
+| `control` | #8A8A94 | #71717A | Borders of input fields and secondary buttons |
+| `text` / `text-2` | #18181B / #5C5C66 | #F4F4F5 / #A1A1AA | Body / secondary |
+| `ink` | #18181B | #000000 | Toast, scrim |
+| `primary` (+ hover, soft, on-primary) | #4338CA | #A5A0FF | The one primary button per screen, text buttons, focus |
+| `success` (+ soft) | #157A3A | #4ADE80 | Done, "+" reasons, in good shape |
+| `warning` (+ soft) | #B45309 | #FBBF24 | "−" reasons, over target, middling recovery |
+| `danger` (+ soft) | #C81E1E | #F87171 | Only for errors and poor recovery |
+| `him` / `her` (+ soft) | #2167C8 / #C2410C | #2F6FD0 / #C2410C | The two people: avatars and person markers. Same hues as v2, darkened until white text passes AA |
 
-- 餐次、蛋白质、热量、火苗、冻结、购物、训练**都不再有自己的颜色**。
-- 吃超了：数字用 warning，加一句"明天照常就好"，不用红色。
-- 人的颜色只用在头像上，不用在文字或按钮上。
+- Meals, protein, calories, flame, freeze, shopping and training **no longer have a colour of their own**.
+- Over target: the number uses warning, with the line "Eat as normal tomorrow", and no red.
+- People colours are used only on avatars, never on text or buttons.
 
-**对比度（WCAG AA，2026-12-14 用脚本按 WCAG 公式算过）**
+**Contrast (WCAG AA, calculated on 2026-12-14 by a script using the WCAG formula)**
 
-| 组合 | 浅色 | 深色 | 要求 |
+| Pair | Light | Dark | Required |
 |---|---|---|---|
 | text / bg | 17.7 | 17.2 | 4.5 |
 | text-2 / bg | 6.6 | 7.4 | 4.5 |
 | text-2 / surface-2 | 6.0 | 6.6 | 4.5 |
-| on-primary / primary（主按钮） | 7.9 | 8.2 | 4.5 |
-| primary / bg（文字按钮） | 7.9 | 8.2 | 4.5 |
-| success / bg，success / success-soft | 5.4，4.9 | 10.8，9.1 | 4.5 |
-| warning / bg，warning / warning-soft | 5.0，4.6 | 11.3，9.5 | 4.5 |
-| danger / bg，danger / danger-soft | 5.7，5.0 | 6.8，6.2 | 4.5 |
-| 白字 / him，白字 / her（头像） | 5.5，5.2 | 4.9，5.2 | 4.5 |
-| control / bg（控件边线） | 3.4 | 3.9 | 3 |
+| on-primary / primary (primary button) | 7.9 | 8.2 | 4.5 |
+| primary / bg (text button) | 7.9 | 8.2 | 4.5 |
+| success / bg, success / success-soft | 5.4, 4.9 | 10.8, 9.1 | 4.5 |
+| warning / bg, warning / warning-soft | 5.0, 4.6 | 11.3, 9.5 | 4.5 |
+| danger / bg, danger / danger-soft | 5.7, 5.0 | 6.8, 6.2 | 4.5 |
+| white text / him, white text / her (avatars) | 5.5, 5.2 | 4.9, 5.2 | 4.5 |
+| control / bg (control borders) | 3.4 | 3.9 | 3 |
 
-- 改之前发现并改掉的：用 `opacity-60/70` 变淡的文字（已撤销的记录、已决定后的其他选项、撤销后的饮食卡）会掉到 3.3:1 左右，现在改成灰底或次要色加删除线；深色模式下"这组做完"的白勾在浅绿上只有 1.8:1，改成深色勾。
+- Found before the change and fixed: text faded with `opacity-60/70` (undone entries, the other options once one is decided, a meal card after Undo) dropped to about 3.3:1, and now uses a grey background, or the secondary colour with a strikethrough; in dark mode the white tick on "Set done" was only 1.8:1 on light green, and is now a dark tick.
 
-## 7. 深色模式
+## 7. Dark mode
 
-- 跟随系统设置（`prefers-color-scheme`），没有单独的开关。默认是浅色，所有截图都是浅色。
-- 规则和浅色一样：灰框架、四个意思颜色、两个人的颜色；卡片和背景同色，靠 `line` 区分，不靠阴影。
+- Follows the system setting (`prefers-color-scheme`); there is no separate switch. Light is the default, and all screenshots are light.
+- Same rules as light: grey frame, four meaning colours, the two people's colours; cards and background are the same colour, told apart by `line`, not by shadow.
 
-## 8. 阴影、图标、按钮
+## 8. Shadows, icons, buttons
 
-- **卡片**：白底 + 1px `line` 边线，圆角 12（`tile`）。选中的卡片：深色边线。
-- **阴影**：普通卡片不加阴影。只有**浮起来的东西**（提示条、底部面板）用柔和阴影。
-- **图标**：24px，描边 2px；小处用 18 或 16。
-- **按钮**（`web/src/components/ui.tsx`）：
-  - **主按钮**：primary 实心、白字、圆角 8、高 44–48。每屏一个，类名带 `btn-primary`，测试会数。
-  - **次要按钮**：白底 + 1px `control` 边线。
-  - **文字按钮**：primary 色文字，没有边框和底色，触控区仍然 44 高。撤销、暂不、"Why these numbers?"、更正都是这一种。
-  - 筛选和快捷回复：1px 边线的胶囊；选中 = 深色边线 + 灰底。
-  - 没有立体厚底，没有彩色描边。
-- 触控区域最小 44×44。
+- **Cards**: white background + 1px `line` border, corner radius 12 (`tile`). Selected card: dark border.
+- **Shadows**: ordinary cards have no shadow. Only **things that float** (toast, bottom sheet) get a soft shadow.
+- **Icons**: 24px, 2px stroke; 18 or 16 in small places.
+- **Buttons** (`web/src/components/ui.tsx`):
+  - **Primary button**: solid primary, white text, corner radius 8, height 44–48. One per screen; its class name includes `btn-primary`, and a test counts them.
+  - **Secondary button**: white background + 1px `control` border.
+  - **Text button**: text in the primary colour, no border and no fill, touch target still 44 high. Undo, Not now, "Why these numbers?" and Correct are all this kind.
+  - Filters and quick replies: pills with a 1px border; selected = dark border + grey fill.
+  - No 3D chunky base, no coloured outlines.
+- Minimum touch target is 44×44.
 
-## 9. 反馈、状态、微交互
+## 9. Feedback, states, micro-interactions
 
-**每个操作都要有回应**，状态和 v2 一样要画全：
+**Every action gets a response**, and, as in v2, every state has to be drawn:
 
-| 组件 | 状态 |
+| Component | States |
 |---|---|
-| 按钮 | 默认 / 按下 / 不可用 / 加载中 |
-| 输入框 | 默认 / 聚焦（primary 描边） / 出错（danger 描边 + 一句提示） |
-| 输入栏 | 空闲 / 打字中（麦克风变"发送"） / 录音中（红点、计时、实时文字、✕ / ✓） |
-| 饮食卡 | AI 估算中 / 已记下 + 撤销 / 失败 + 重试 |
-| 消息 | 发送中 / 已送达 / 没发出去 · 重试 |
+| Button | Default / pressed / disabled / loading |
+| Input field | Default / focused (primary outline) / error (danger outline + a one-line message) |
+| Composer | Idle / typing (the microphone becomes "Send") / recording (red dot, timer, live text, ✕ / ✓) |
+| Meal card | AI estimating / logged + Undo / failed + retry |
+| Message | Sending / delivered / not sent · retry |
 
-- 动效克制：只用 ease-out，160–300ms；出现时上移 6px 淡入。不用弹簧回弹、不摇曳、不撒彩带。
-- 记下后底部出现深色提示条"已记下 · 撤销"，10 秒后消失。
-- 打开"减少动态效果"时，所有动画关掉。
+- Motion is restrained: ease-out only, 160–300ms; things appear by fading in while moving up 6px. No spring bounce, no flickering, no confetti.
+- After logging, a dark toast "Logged · Undo" appears at the bottom and disappears after 10 seconds.
+- When "Reduce Motion" is on, all animation is switched off.
 
-## 10. 提醒（主动，但克制）
+## 10. Reminders (proactive, but restrained)
 
-| 时间 | 提醒（推送 + 聊天里的一条消息） |
+| When | Reminder (push + a message in the chat) |
 |---|---|
-| 每顿饭点（可调，默认 8:30 / 12:30 / 18:30） | "该吃午饭啦，吃了什么？拍一张就行" |
-| 饭点前 1 小时 | "今晚做番茄土豆炖牛肉？牛小排已经解冻了吗" |
-| 去 Waitrose 前 3 天 | 提议接下来 3 天的计划；按"应用"后才有清单 |
-| 去 Waitrose 当天早上 | 购物清单（按超市区域分组） |
-| 每周一上午 | 目标规则：体重和计划对不上时，提议新的每日目标（见第 15 节） |
-| 漏记的第二天早上 | "昨晚没记，一句话补上？"（补一下 / 跳过） |
-| 21:00，今天还没点亮且火苗 > 0 | "连续 5 天的火苗还亮着，说一句今天吃了什么就能保住。"（4 句轮换） |
+| Each mealtime (adjustable, default 8:30 / 12:30 / 18:30) | "Time for lunch. What are you having? A photo is enough" |
+| 1 hour before a mealtime | "Tomato and potato beef stew tonight? Have the short ribs defrosted yet" |
+| 3 days before the Waitrose shop | Proposes a plan for the next 3 days; the list only exists after "Apply" is pressed |
+| The morning of the Waitrose shop | The shopping list (grouped by supermarket aisle) |
+| Every Monday morning | The target rule: when weight and plan do not match, it proposes a new daily target (see section 15) |
+| The morning after a missed log | "Nothing logged last night. Add it in one sentence?" (Add it / Skip) |
+| 21:00, today not lit yet and flame > 0 | "The 5-day flame is still lit. Say what you ate today to keep it going." (4 lines in rotation) |
 
-- 每件事最多提醒一次，不追着催。晚上 22:00 以后不推送。
-- **没人理就退**：连续 3 天没记，只留午饭一条；连续 7 天没记，关于记录的提醒全停，等下一次记录再恢复。
-- 演示里不发提醒。
+- At most one reminder per thing, no chasing. No push notifications after 22:00.
+- **Back off when ignored**: after 3 days in a row with nothing logged, only the lunch reminder stays; after 7 days in a row with nothing logged, every reminder about logging stops, and they resume at the next log.
+- The demo sends no reminders.
 
-## 11. 照片上的文字
+## 11. Text on photos
 
-- 文字不直接压在照片上：用线性渐变（底部 0 → 60% 墨黑）或渐进模糊垫底。
-- 只用你们自己拍的照片：做过一次的菜会自动有缩略图；不用图库图和 AI 生成图。
+- Text never sits directly on a photo: put a linear gradient (0 → 60% ink black at the bottom) or a progressive blur underneath it.
+- Only use photos the two of you took yourselves: a dish that has been cooked once gets a thumbnail automatically; no stock photos and no AI-generated images.
 
-## 12. 文案
+## 12. Copy
 
-- 用名字或首字母，不用"你/他/她"这类代词。
-- 增肌的人看"还要吃"，减脂的人看"还能吃"。
-- 写成一句话，少用"·"拼接；中文标点用全角。
-- 来源不明的数字不显示；有来源的数字旁边写来源和粗略范围（第 14 节）。
+- Use names or initials, not pronouns such as "you", "he" or "she".
+- The person gaining muscle sees "Left to eat"; the person losing fat sees "Can still eat".
+- Write a full sentence and avoid joining fragments with "·"; Chinese copy uses full-width punctuation.
+- A number with no known source is not shown; a number with a source has the source and the rough range written next to it (section 14).
 
-## 13. 火苗（连续天数）
+## 13. The flame (streak)
 
-- 计算规则不变：当天记了任意一顿或练完一次就算点亮；每连续 7 天送 1 个冻结，最多 2 个；补记会把昨天也点亮；两个人都点亮的天数另算"一起 N 天"。
-- **页眉**：小火苗 + 天数，灰色（点亮 = 深灰，没点亮 = 浅灰），不动。
-- **演示里**：只有页眉的小火苗。没有大火苗卡片，没有全屏庆祝，没有彩带，今日页对方那一行没有火苗。
-- **真实 app 里**（两位真实使用者）：保留今日页的大火苗卡片和每天第一次点亮时的全屏一屏，用 v3 的颜色和字体，没有星星；里程碑那天和练完训练时的彩带只在真实 app 里出现。是否也去掉，见 QUESTIONS.md 第 13 问。
+- The counting rules have not changed: a day is lit once any meal is logged or one workout is finished that day; every 7 days in a row earns 1 freeze, up to 2; a late log lights yesterday as well; the days when both people are lit are counted separately as "Together for N days".
+- **Header**: small flame + day count, in grey (lit = dark grey, not lit = light grey), no animation.
+- **In the demo**: only the small flame in the header. No large streak card, no full-screen celebration, no confetti, and no flame on the partner's row on Today.
+- **In the real app** (the two real users): the large streak card on Today and the full-screen moment the first time each day is lit both stay, in the v3 colours and type, without sparkles; the confetti on milestone days and when a workout is finished appears only in the real app. Whether to remove these too: see question 13 in QUESTIONS.md.
 
-## 历史（History）
+## History
 
-**v2（2026-12-06，活泼版）**：白底，颜色放在按钮、图标、进度条和庆祝上；参考多邻国的活泼感但不用它的吉祥物和配色。规则要点：
-- 圆体 Nunito，正文 Bold、标题和数字 Black；Display 56 / Title 24。
-- 一组鲜亮颜色，每个实色配一个更深的 `shade` 做立体按钮的 4px 厚底：绿 = 主操作/完成，橙 = 火苗/热量，天蓝 = 导航/休息/冻结，葡萄紫 = 蛋白质/晚饭，莓红和阳光黄 = 忌口和早饭；用户消息是浅绿气泡，聊天卡片是更浅的绿底。
-- 卡片 2px 边线、圆角 20，可点的卡片也带厚底；当前页面用天蓝描边 + 浅蓝底的胶囊；按下时按钮"沉下去"。
-- 弹簧曲线 `cubic-bezier(.34,1.56,.64,1)`，列表逐个上滑，火苗摇曳，数字滚动，小勾画出。
-- 每天第一次点亮时全屏庆祝；里程碑和练完训练时加星星和彩带。
-- 为什么改：v2 是为了让两个人每天都愿意打开、愿意记；v3 要让一个决定和它的证据一眼看清（见上面的 "Version 3 in brief"）。
+**v2 (2026-12-06, the playful version)**: white background, with colour on buttons, icons, progress bars and celebrations; it took Duolingo's playfulness as a reference, but not its mascot or its palette. The main rules:
+- The rounded typeface Nunito, Bold for body, Black for titles and numbers; Display 56 / Title 24.
+- A set of bright colours, each solid colour paired with a darker `shade` that made the 4px chunky base of the 3D buttons: green = primary action/done, orange = flame/calories, sky blue = navigation/rest/freeze, grape purple = protein/dinner, berry red and sunny yellow = foods to avoid and breakfast; the user's messages were light green bubbles, and chat cards had an even lighter green background.
+- Cards had a 2px border and corner radius 20, and tappable cards had the chunky base too; the current page was a pill with a sky blue outline + light blue fill; buttons "sank" when pressed.
+- A spring curve `cubic-bezier(.34,1.56,.64,1)`, list items sliding up one by one, a flickering flame, rolling numbers, ticks that drew themselves.
+- A full-screen celebration the first time each day was lit; sparkles and confetti on milestones and when a workout was finished.
+- Why it changed: v2 was there to make two people want to open the app and log every day; v3 is there to make one decision and its evidence readable at a glance (see "Version 3 in brief" above).
 
-**v1**：纸色背景、绿色背景、深绿实色气泡都被否；背景始终是白的。
+**v1**: a paper-coloured background, a green background and solid dark green bubbles were all rejected; the background has always been white.
 
-## 14. 数字的来源和粗略范围（rough range）
+## 14. Where numbers come from, and their rough range
 
-每个热量和蛋白质数字旁边用灰色小字写来源和粗略范围，例："photo estimate · rough range 430–820 kcal, 21–40 g protein"（中文："照片估算 · 粗略范围 …"）。
+Next to every calorie and protein number, small grey text gives the source and the rough range, for example: "photo estimate · rough range 430–820 kcal, 21–40 g protein".
 
-| 来源 | 英文标签 | 中文标签 | 粗略范围 |
-|---|---|---|---|
-| 包装上的营养标签 | product label | 包装标签 | ±5% |
-| 菜谱（按菜谱的克数算） | recipe | 菜谱 | ±10% |
-| 打字或语音说的 | typed | 手动输入 | ±20% |
-| 照片估算 | photo estimate | 照片估算 | ±30% |
-| 通用食物表里的笼统条目（如"一份米饭"） | generic table | 通用表 | ±40% |
+| Source | Label | Rough range |
+|---|---|---|
+| The nutrition label on the pack | product label | ±5% |
+| A recipe (worked out from the recipe's grams) | recipe | ±10% |
+| Typed or spoken | typed | ±20% |
+| Photo estimate | photo estimate | ±30% |
+| A general entry in the generic food table (such as "a portion of rice") | generic table | ±40% |
 
-- 这是按来源定的**经验规则**，不是测出来的准确度。界面上只写"rough range / 粗略范围"，不写"准确率""置信度"或百分比的把握。
-- **合计**：把每一项的范围宽度相加（不是平方和开根号），所以合计的范围比任何一项都宽；来源不止一种时写"mixed sources / 多种来源"。
-- **还剩多少** = 目标 − 已吃的范围，所以剩余也带范围。
-- 显示时热量取整到 10，蛋白质取整到 1 g。已吃的范围下限不低于 0；"还剩多少"的下限可以是负数（可能已经吃超了），用真正的减号"−"显示。
-- 规则写在 `web/src/lib/sources.ts` 的 `RANGE` 里，改这里就全局生效。
-- 改过的一项（Why 面板里"更正"）来源变成"手动输入"，范围按 ±20% 算。
+- This is a **rule of thumb** set by source, not a measured accuracy. The interface only says "rough range", never "accuracy", "confidence" or a percentage of certainty.
+- **Totals**: the range widths of the items are added together (not the square root of the sum of squares), so the range of a total is wider than that of any one item; when there is more than one kind of source it says "mixed sources".
+- **What is left** = target − the range already eaten, so what is left has a range too.
+- On display, calories are rounded to 10 and protein to 1 g. The lower bound of the eaten range never goes below 0; the lower bound of "what is left" can be negative (the person may already be over), and is shown with a true minus sign "−".
+- The rule is written in `RANGE` in `web/src/lib/sources.ts`; a change there applies everywhere.
+- A corrected item ("Correct" in the Why panel) takes the source "typed", and its range is calculated at ±20%.
 
-## 15. 两级自主
+## 15. Two levels of autonomy
 
-- **便宜、可撤销的：先做，再给撤销。** 记一顿饭、"今晚做这个"、分给对方、收藏、在购物清单上打勾。做完马上生效，提示条上有"撤销"，记录页里也能撤销。
-- **影响两个人或好几天的：先提议，等一句"好"。** 这一周的计划、某人的每日目标、购物清单上加东西。提议卡写清楚"现在"和"之后"，两个按钮"Apply / 应用"和"Not now / 暂不"。按"应用"之前什么都不变；应用后写一条可以撤销的记录。
-- 谁提议的写在卡片上：某个人、一条固定规则，或模型。
-- 在购物清单上打勾仍然是"先做，再给撤销"；去 Waitrose 前的提醒只提议计划、不直接定（真实 app 里也一样），因为计划影响两个人和好几天。
-- 目标规则（每周一在真实 app 里跑一次；演示数据在初始化时跑一次）。它只提议，目标永远要有人按"应用"才会变：用最近 21 天的称重做直线拟合（至少 6 次、跨 10 天以上），和目标速度比；每天最多改 ±150 kcal，不低于 1,500（男）/ 1,200（女）kcal，差不到 50 kcal 不提。
-- 所有改动都进"记录 / Activity"页：时间、谁（人 / 固定规则 / 模型）、改了什么、之前和之后。撤销本身也写一条记录。
+- **Cheap and reversible: do it first, then offer Undo.** Logging a meal, "Cook this", sharing a meal with the other person, favouriting, ticking items off the shopping list. It takes effect straight away, "Undo" is offered at once (in a toast, or for "Cook this" in the panel next to both new numbers), and it can also be undone on the Activity page.
+- **Affects both people or several days: propose first, and wait for a "yes".** The plan for the week, a person's daily target, adding things to the shopping list. The proposal card states "Now" and "After" clearly, with two buttons, "Apply" and "Not now". Nothing changes until "Apply" is pressed; once applied, an entry that can be undone is written to the log.
+- The card says who proposed it: a person, a fixed rule, or the model.
+- Ticking items off the shopping list is still "do it first, then offer Undo"; the reminder before the Waitrose shop only proposes a plan and does not set it directly (the same in the real app), because a plan affects both people and several days.
+- The target rule (runs once every Monday in the real app; for the demo data it runs once at initialisation). It only proposes, and a target never changes until someone presses "Apply": it fits a straight line to the weigh-ins of the last 21 days (at least 6 weigh-ins, spanning 10 days or more) and compares it with the target rate; it changes a daily target by at most ±150 kcal, never goes below 1,500 (men) / 1,200 (women) kcal, and proposes nothing when the difference is under 50 kcal.
+- Every change goes onto the Activity page: the time, who (person / fixed rule / model), what changed, and before and after. An undo is itself written as an entry.
+
+## 16. Pair fit: the first reason behind tonight's ranking
+
+One pot is split into two plates. Pair fit says how close those two plates leave each person to their own day's target. It is the first reason behind the ranking on Tonight, and the only one with a score of its own.
+
+**The rule**, in `web/src/lib/recipes/fit.ts`:
+
+| | Counts as on target | Past that |
+|---|---|---|
+| Calories, on the side that works against the goal (short for the person gaining, over for the person losing) | within 10% of the day's target | each 1% of the target costs 2 points |
+| Calories, on the other side | within 20% of the day's target | each 1% costs 1 point |
+| Protein, when short | within 10% of the day's target | each 1% costs 1 point |
+| Protein, when over | always | nothing |
+
+- **Pair fit = 100 less both people's points**, never below 0. It reads 100 only when both people are on target for calories and protein; any miss reads 99 or less.
+- **Why 10%**: a recipe number is itself only ±10% (section 14), so a finer line would claim more than the numbers know. **Why 20% on the other side**: a plate leaves about 150 kcal for a snack, and for the person losing a little under is the goal, not a miss.
+- The plates are the ones the portion table shows, and the totals are the ones "Cook this" will log. The fit, the table and the log cannot disagree.
+
+**In the ranking** (`web/src/lib/recipes/suggest.ts`):
+
+- An option that fits both and can be ready tonight always ranks above one that does not.
+- After that the reasons add up as points. Pair fit is worth 1 point per 5 fit points (100 fit = 20 points). The others are small: a saved favourite +2, one pot +0.5, a weekend batch cook +1, cooked in the last 7 days −2.5 each time, too long for tonight −8 (−12 for a slow cooker), a lot of hands-on work on a weekday −1.
+- A random tenth of a point at most breaks exact ties. That is half a fit point, so chance never decides between options that differ.
+- Variety (a different main protein or cooking method) never costs fit: a look-alike dish is passed over only for one that fits at least as well.
+- No dish has a hidden head start. Before 15 Dec 2026 short-rib dishes got +3 that nobody could see. A preference is now a saved favourite, shown in the inputs. If a favourite is not among the three, a line under the options says what its fit is.
+
+**Used in ranking, or context only.** Every input row on Tonight carries one of two labels, with a filled or an empty square (shape, not colour):
+
+| Input | Label |
+|---|---|
+| Each person's calories and protein left, and their goal | Used in ranking |
+| Each person's exclusions | Used in ranking: filters the options |
+| Favourites; dishes cooked in the last 7 days; the time | Used in ranking |
+| Recovery; leftovers; the shelf | Context only |
+
+**When nothing fits both.** If none of the three options is on target for both people, the screen says "No option fits both tonight" in the warning colour and shows the trade-off instead of a quiet ranking: the best all-round option, the one closest for the first person, and the one closest for the second, each with a sentence saying who it leaves off target and by how much ("Alex ends 498 kcal short"). The person still decides; Cook this stays on all three.
+
+Pair fit applies to tonight's dinner (the Tonight screen and "what's for dinner tonight?" in Chat). A week's plan has no "today so far", so it ranks on the other reasons only.
+
+## 17. The playful look (branch `duolingo-ui`, 15 Dec 2026)
+
+This branch replaces the restrained look of version 3 with the design drawn in Figma on the page "Tonight · 1440 · Final". Sections 5, 6, 8 and 9 above describe version 3; where they disagree with this section, this section holds on this branch. The branch `english-polish` keeps version 3.
+
+**What changed**
+
+- **Type.** Nunito, a rounded face, served by the app itself (`next/font`), in weights 700 to 900. Chinese keeps the system font.
+- **Colour.** Cool greys, indigo `#5045d9` for the one action, and the two person colours (Alex `#245aa3`, Sam `#a44621`), each with a soft tint. Tokens are in `web/src/app/globals.css`. Every text pair passes WCAG AA; the lowest is Sam's colour on its tint, 5.5:1.
+- **The viewer's side first.** `tonightFor()` returns `viewerId`. The viewer's day is the large coloured block and the viewer's plate is the coloured block on each card. The partner is one grey line. The three options and their order are the same for both people.
+- **Few words, large numbers.** A card shows the dish, the time, pair fit and the viewer's plate. Everything else moved into four sheets: Daily details, How we ranked, Two plates and Dinner logged.
+- **One pressable button.** Cook this has a solid lower edge and sinks when pressed. It is still the only primary button on the screen.
+- **Icons.** Five clay icons (pot, flame, dumbbell, stopwatch, chef's hat), built from the Figma file's own layers in `web/public/clay` so that one layer can move.
+
+**What stayed**
+
+Every number keeps its source and its rough range (now inside Daily details and Two plates, with the same wording as before). The inputs are still marked "Used in ranking" or "Context only". The reasons behind the order, the pair-fit rule and the favourite that was left out are in How we ranked. Cook this can be undone, from the sheet and from the bar. The conflict strip appears when no option fits both.
+
+**Motion**
+
+| What | How | Why |
+|---|---|---|
+| Arrival | Sections rise 14 px and fade in, 60 ms apart | Shows the reading order once |
+| Picking a card | The indigo frame slides to the card; its tick draws; the stopwatch hand turns once; the bar's photo and name change | One thing moved, so one thing moves |
+| View as | The thumb slides; the colours cross-fade; the numbers roll. No page reload | Shows it is the same decision seen from the other side |
+| Cook this | The button sinks; the hat bobs while logging; the sheet springs in; the numbers behind it roll to the new day | The result of the action is visible at once |
+| Icons at rest | Steam rises from the pot; the flame flickers | Small signs of life, away from the numbers |
+
+Rules: only `transform` and `opacity` move, apart from the 14 px range dot, the line drawn through an undone row and the line drawn on the weight chart. Presses answer within 90 ms. Things that arrive use the curve `cubic-bezier(0.23, 1, 0.32, 1)` or a spring with a bounce of 0.2 or less. Under `prefers-reduced-motion` no icon moves, nothing slides and numbers change at once. There is no sound and no confetti.
+
+**Click feedback (added 15 Dec 2026)**
+
+Every control answers a press, and every action shows its result where the eye already is.
+
+| Control | While pressed | After |
+|---|---|---|
+| Primary button (Cook this, Apply) | Sinks 4 px into its lower edge in 70 ms; its icon squashes | Springs back with a small overshoot. While it works it keeps its width and shows a spinner or a moving icon |
+| Secondary button (Undo in the log, the second Apply) | Sinks 2 px into a grey lower edge | Springs back |
+| Quiet buttons, chips, header links | Shrink to 96% in 80 ms | Spring back. A wide row dips 1 px and tints instead, because scaling moves it too far |
+| Dinner card | Dips 2 px | The indigo frame slides to it, the tick draws, the stopwatch hand turns |
+| Cook this | as primary; the hat bobs while logging | "Dinner logged!" springs in, the tick draws, ten small dots burst around it |
+| Apply (a proposal) | as primary | The buttons give way to a green tick, "Applied" and a burst; after 0.9 s the card folds away and the new row arrives in the log with a glow that fades |
+| Not now | shrinks | "Not now. Nothing changed." then the card folds away |
+| Undo (log) | sinks; its arrow winds back while the server works | A line is drawn through the sentence, "Undone" pops in, and the undo arrives as its own row |
+| Undo (toast) | shrinks | A thin line on the toast runs out over the 10 s the action is offered |
+| Filter chips (Activity) | shrink | The soft pill slides to the chosen chip and the list fades to the new set |
+| Close (sheets) | shrinks | The cross turns a quarter under the pointer |
+| "Why these numbers?" | shrinks | Its arrow steps forward; the panel rises |
+
+How it is built:
+
+- `usePressFeedback` (in `web/src/components/press.ts`, mounted once in the Shell) marks the pressed control with `data-down` for at least 120 ms. CSS `:active` ends when the finger lifts, so without this a fast click shows almost nothing. A press from the keyboard gets the same mark.
+- Going down is quick and uses ease-out; letting go uses a spring. The two springs are CSS `linear()` curves in `globals.css` (`--spring`, `--spring-bouncy`).
+- The burst (`Sparks` in `ui.tsx`) is 8 to 10 dots within about 30 px of the tick. It is not confetti: nothing covers the screen, and it only follows Cook this and Apply.
+- Under `prefers-reduced-motion` a pressed control dims instead of moving, the burst is not shown, and results appear at once.
+
+Sources for these choices: Chrome's guidance on natural interactions (a press scale of about 0.97 over 150 ms, feedback that does not change layout), Emil Kowalski's "7 practical animation tips" (scale buttons on press, ease-out, never ease-in for interface motion), and Josh Comeau's "Building a magical 3D button" (a hard lower edge that the face sinks into). Duolingo's own values are not published; the lower edge follows that general technique.
+
+**Activity (added 15 Dec 2026)**
+
+- The page opens with one sentence in large type, as Tonight does: "Every change, and who made it."
+- The log is grouped by day. Each row leads with the sentence in bold; time, actor and object sit under it in grey. A rail joins the actor marks. A person is their avatar, a fixed rule is a grey cog, the model is an indigo spark; the words "Fixed rule" and "Model" are always next to the mark.
+- Five filters (All, People, Fixed rules, Model, Can undo), each with the number of rows it keeps. "Model" answers "what did the AI do?" in one press.
+- "Waiting for a yes" stays in its own column and keeps one primary button. When nothing is waiting it says so.
+
+**Icons (added 15 Dec 2026)**
+
+Three icons were drawn in code in the same manner as the five from Figma, so every place in the header has one: a speech bubble (Chat), a sun (Today) and a clipboard (Activity). Their layers are in `web/public/clay` (`chat-*`, `sun-*`, `log-*`). They are not in the Figma file yet. On arrival and under the pointer the dots hop, the rays turn, and the rows are ticked off. Any icon inside a pressed control squashes and springs back.
+
+**Weight chart on Today (added 15 Dec 2026)**
+
+- Weigh-ins are small grey dots placed by date. The dark line is a straight fit through the last three weeks. The latest weigh-in is a larger dot in the person's colour with its value; the first value and the two end dates are labelled; there is nothing else on the axes.
+- One function (`lineFit` in `web/src/lib/targets/line.ts`) gives the line on the chart, the "kg a week" next to it, the weeks to the goal, and the rate the weekly target rule acts on. Before, Today used the smoothed trend, which lags, and showed Sam −0.1 kg a week while the rule worked from −0.5.
+- Pointing at the chart reads off any weigh-in. A line under the chart says what it is drawn from, and a table for screen readers holds every value.
+
+**Differences from the Figma file, on purpose**
+
+- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places. Each has an icon drawn for this branch (see Icons above).
+- A slim strip above the header keeps the demo notice, the language switch, Settings and Reset.
+- "View as" keeps Alex and Sam in a fixed order and slides the thumb, instead of moving the chosen name to the front.
+- The sheets say "rough range" where the file says "estimated", to follow section 14.
+- "How we ranked" says "Fixed rules, no AI" where the file says "AI off", because the model can be on for chat while the ranking never uses it.
+- A recipe without a photograph shows the pot on a grey tile. Only the three dishes in the file have photographs.

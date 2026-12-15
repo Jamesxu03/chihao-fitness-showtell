@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="11.8601" height="11.3331" viewBox="0 0 11.8601 11.3331" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="left-handle">
+<path id="Vector" d="M9.61007 1.14675C5.67257 -1.10325 0.610073 0.021753 0.047573 3.95925C-0.514927 8.45925 3.98507 11.8343 9.61007 11.2718L11.8601 7.89675L10.7351 3.39675L9.61007 1.14675ZM8.48507 3.95925C6.23507 2.83425 3.42257 2.83425 3.42257 4.52175C3.42257 6.20925 5.67257 7.89675 8.48507 7.89675V3.95925Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_241)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_241" x1="5.11007" y1="0.584253" x2="10.7351" y2="12.3968" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9797F0"/>
+<stop offset="0.45" stop-color="#5758BC"/>
+<stop offset="1" stop-color="#303078"/>
+</linearGradient>
+</defs>
+</svg>

@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { htmlLang, LANG_COOKIE, LANG_MAX_AGE, t, type Dict, type Lang } from "@/lib/i18n";
 
-const LangContext = createContext<Lang>("zh");
+const LangContext = createContext<Lang>("en");
 
 /** The tab title and the home-screen name. English mode never shows Chinese characters. */
 const TITLE: Record<Lang, string> = { en: "Eat well, train well", zh: "吃好练好" };
@@ -49,7 +49,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
     <button type="button" disabled={busy}
       aria-label={other === "zh" ? "Switch the app to Chinese" : "切换到英文"}
       onClick={() => { setBusy(true); setLang(other); }}
-      className={`press h-11 rounded-lg px-2 font-bold ${className}`}>
+      className={`press h-11 rounded-lg px-2 font-semibold ${className}`}>
       {other === "zh" ? "Chinese" : "English"}
     </button>
   );

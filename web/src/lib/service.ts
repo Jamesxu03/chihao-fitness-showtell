@@ -3,7 +3,8 @@ import { and, eq, gte, lte, isNull, desc, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import type { User } from "./auth";
 import type { LoggedItem } from "./db/schema";
-import { computeTargets, trendSeries, weeklyRate, age, type Person } from "./targets/tdee";
+import { computeTargets, trendSeries, age, type Person } from "./targets/tdee";
+import { FIT_DAYS, lineFit } from "./targets/line";
 import { addDays, localDay, weekStart, mealAt, localClock, type Meal } from "./time";
 import { totals } from "./nutrition/estimate";
 import { record } from "./events";
@@ -114,20 +115,36 @@ export async function setFoodLogItems(id: number, items: LoggedItem[]) {
 export async function weightTrend(userId: number, today = localDay()) {
   const w = await weightsSince(userId, addDays(today, -60));
   const trend = trendSeries(w);
-  return { raw: w, trend, rate: weeklyRate(trend), latest: w.at(-1) ?? null };
+  // The weekly rate is a straight line through the last three weeks of weigh-ins: the number
+  // the weekly rule acts on, Today shows and the chart draws. The smoothed trend lags behind it.
+  const fitSince = addDays(today, -FIT_DAYS);
+  const fit = lineFit(w.filter((p) => p.day >= fitSince));
+  return { raw: w, trend, rate: fit?.rate ?? null, fit, fitSince, latest: w.at(-1) ?? null };
 }
 
 /** Each person's share of a meal: for tonight's dinner, what is left today; else the usual share. */
-export async function eatersFor(users: User[], tonight: boolean, slot: Slot = "dinner"): Promise<Eater[]> {
+/** What is left in a day, exactly. With `cooked`: as it stood before that cooked dinner's plates were logged. */
+export function beforeDinner(s: Awaited<ReturnType<typeof dayStatus>>, cooked?: string | null) {
+  const d = s.logs.filter((l) => cooked != null && l.meal === "dinner" && l.recipeId === cooked).reduce((a, l) => ({ kcal: a.kcal + l.kcal, protein: a.protein + l.protein }), { kcal: 0, protein: 0 });
+  return { kcalLeft: s.target.kcal - s.eaten.kcal + d.kcal, proteinLeft: s.target.protein - s.eaten.protein + d.protein };
+}
+
+/**
+ * What each person should get from this meal. `plan` is the Tonight screen's way: always plan
+ * from what is left in the day, whatever has been logged in the evening so far; and once tonight's
+ * dinner (`cooked`) is logged, from the day as it stood before it, so the options stay as they were.
+ */
+export async function eatersFor(users: User[], tonight: boolean, slot: Slot = "dinner", opts: { plan?: { cooked: string | null } } = {}): Promise<Eater[]> {
   const out: Eater[] = [];
   for (const u of users) {
     const s = await dayStatus(u);
     let kcal = s.target.kcal * MEAL_SHARE[slot];
     let protein = s.target.protein * MEAL_SHARE[slot];
-    if (slot === "dinner" && tonight && !s.meals.has("dinner")) {
+    if (slot === "dinner" && tonight && (opts.plan || !s.meals.has("dinner"))) {
+      const left = opts.plan ? beforeDinner(s, opts.plan.cooked) : { kcalLeft: s.remaining, proteinLeft: s.proteinLeft };
       // Leave a little room for a snack; never plan a plate below 60% or above 160% of the usual share.
-      kcal = Math.min(kcal * 1.6, Math.max(kcal * 0.6, s.remaining - 150));
-      protein = Math.min(protein * 1.6, Math.max(protein * 0.6, s.proteinLeft));
+      kcal = Math.min(kcal * 1.6, Math.max(kcal * 0.6, Math.round(left.kcalLeft) - 150));
+      protein = Math.min(protein * 1.6, Math.max(protein * 0.6, Math.max(0, Math.round(left.proteinLeft))));
     }
     out.push({ userId: u.id, initial: u.initial, color: u.color as Eater["color"], goal: u.goal as Eater["goal"], kcal: Math.round(kcal), protein: Math.round(protein) });
   }

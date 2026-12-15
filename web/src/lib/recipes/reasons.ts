@@ -4,6 +4,8 @@
  * must not be shown. Safe to import from client code.
  */
 import { dict, t, type Lang } from "../i18n";
+import { gramsText, kcalText } from "../i18n/words";
+import type { PairFit } from "./fit";
 import type { Reason } from "./suggest";
 
 export type ReasonLine = { text: string; /** +1 helped, 0 no penalty, −1 held it back. */ sign: 1 | 0 | -1 };
@@ -16,7 +18,16 @@ const dur = (m: number, lang: Lang) => (m >= 90 ? (lang === "en" ? `${Math.round
 
 const s = dict({
   en: {
-    short_ribs: "Short-rib dishes are ranked higher",
+    fit: (n: number, line: string) => `Pair fit ${n} of 100: ${line}`,
+    fitsBoth: "both end the day on target",
+    fitsOne: (who: string) => `${who} ends the day on target`,
+    ends: (who: string, what: string) => `${who} ends ${what}`,
+    kcalShort: (kcal: string) => `${kcal} short`,
+    kcalOver: (kcal: string) => `${kcal} over`,
+    proteinShort: (g: string) => `${g} short of protein`,
+    both: " and ",
+    next: "; ",
+    someoneFit: "someone",
     favourite: "Saved as a favourite",
     notRecent: "Not cooked in the last 7 days",
     recent: (n: number) => (n === 1 ? "Already cooked once in the last 7 days" : `Already cooked ${n} times in the last 7 days`),
@@ -32,7 +43,16 @@ const s = dict({
     someone: "the person losing weight",
   },
   zh: {
-    short_ribs: "牛小排的菜排得更靠前",
+    fit: (n, line) => `两人契合度 ${n}/100：${line}`,
+    fitsBoth: "两个人今天都在目标范围内",
+    fitsOne: (who) => `${who} 今天在目标范围内`,
+    ends: (who, what) => `${who} ${what}`,
+    kcalShort: (kcal) => `还差 ${kcal}`,
+    kcalOver: (kcal) => `多了 ${kcal}`,
+    proteinShort: (g) => `蛋白质还差 ${g}`,
+    both: "，",
+    next: "；",
+    someoneFit: "有人",
     favourite: "收藏过",
     notRecent: "最近 7 天没做过",
     recent: (n) => `最近 7 天已经做过 ${n} 次`,
@@ -49,16 +69,35 @@ const s = dict({
   },
 });
 
+export type Named = { userId: number; name: string };
+
 /**
- * One line per reason, in score() order (strongest first).
- * `losing` is the names of the people trying to lose weight, for the fat-loss line.
+ * Pair fit in words: who ends the day off target after this plate, and by how much. Rounded
+ * as the screen rounds them. With nobody off target it says so.
  */
-export function reasonLines(reasons: Reason[], lang: Lang, losing: string[]): ReasonLine[] {
+export function fitLine(fit: PairFit, lang: Lang, people: Named[]): string {
+  const w = t(s, lang);
+  if (fit.fitsAll) return fit.people.length === 2 ? w.fitsBoth : w.fitsOne(fit.people.map((p) => people.find((x) => x.userId === p.userId)?.name ?? w.someoneFit).join(w.both));
+  return fit.people.filter((p) => !p.fits).map((p) => {
+    const what = [
+      !p.kcalFits && (p.kcalAfter > 0 ? w.kcalShort(kcalText(Math.round(p.kcalAfter), lang)) : w.kcalOver(kcalText(Math.round(-p.kcalAfter), lang))),
+      !p.proteinFits && w.proteinShort(gramsText(Math.round(p.proteinShort), lang)),
+    ].filter(Boolean).join(w.both);
+    return w.ends(people.find((x) => x.userId === p.userId)?.name ?? w.someoneFit, what);
+  }).join(w.next);
+}
+
+/**
+ * One line per reason, in score() order (pair fit first, then the strongest).
+ * `losing` is the names of the people trying to lose weight, for the fat-loss line.
+ * `people` gives the names for the pair-fit line.
+ */
+export function reasonLines(reasons: Reason[], lang: Lang, losing: string[], people: Named[] = []): ReasonLine[] {
   const w = t(s, lang);
   return reasons.map((r): ReasonLine => {
     const sign = r.points > 0 ? 1 : r.points < 0 ? -1 : 0;
     switch (r.code) {
-      case "short_ribs": return { text: w.short_ribs, sign };
+      case "fit": return { text: w.fit(r.fit.fit, fitLine(r.fit, lang, people)), sign: r.fit.fitsAll ? 1 : -1 };
       case "favourite": return { text: w.favourite, sign };
       case "recent": return { text: r.times === 0 ? w.notRecent : w.recent(r.times), sign };
       case "fat_loss": return { text: w.fatLoss(losing.join(w.and) || w.someone), sign };

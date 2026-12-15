@@ -46,6 +46,9 @@ import { SettingsView } from "@/components/settings/Settings";
 import { WorkoutSession } from "@/components/workout/Session";
 import { shouldCelebrate, type StreakResp } from "@/components/streak/Celebrate";
 import { ToastProvider } from "@/components/ui";
+import { lineFit } from "../targets/line";
+import { t } from "../i18n";
+import { today as todayWords } from "../i18n/ui/today";
 import type { Lang } from "../i18n";
 
 import { desc, gt } from "drizzle-orm";
@@ -284,13 +287,12 @@ describe("demo path in English", () => {
       ...me.map((m, i) => ({ what: `demo bar ${i}`, node: <DemoBar demo={m.demo} meId={m.me.userId} /> })),
       ...me.map((m, i) => ({ what: `settings ${i}`, node: <ToastProvider><SettingsView d={m as never} /></ToastProvider> })),
       ...seen.today.map((d, i) => ({ what: `today ${i}`, node: <ToastProvider><TodayView d={d as never} /></ToastProvider> })),
-      // Tonight, with the panel showing each thing it can show.
+      // Tonight, with each sheet it can open.
       ...seen.tonight.flatMap((d, i) => ([
-        null, { kind: "decided" }, { kind: "leftovers" }, { kind: "shelf" },
-        ...d.options.map((o) => ({ kind: "option", id: o.id })),
-        ...d.people.map((p) => ({ kind: "person", userId: p.person.userId })),
+        null, { kind: "ranked" }, { kind: "details" }, { kind: "logged" },
+        ...d.options.map((o) => ({ kind: "plates", id: o.id })),
         ...d.people.flatMap((p) => p.meals.slice(0, 1).map((m) => ({ kind: "meal", id: m.id, userId: p.person.userId }))),
-      ] as Sel[]).map((sel) => ({ what: `tonight ${i} ${sel ? JSON.stringify(sel) : "(nothing picked)"}`, node: <ToastProvider><TonightView d={d} initial={sel} /></ToastProvider> }))),
+      ] as Sel[]).map((sel) => ({ what: `tonight ${i} ${sel ? JSON.stringify(sel) : "(no sheet)"}`, node: <ToastProvider><TonightView d={d} initial={sel} /></ToastProvider> }))),
       ...seen.activity.map((d, i) => ({ what: `activity ${i}`, node: <ToastProvider><ActivityView d={d} /></ToastProvider> })),
       ...seen.why.map((d, i) => ({ what: `why panel ${i}`, node: <ToastProvider><WhyView d={d} /></ToastProvider> })),
       { what: "chat, empty", node: <ChatEmpty /> },
@@ -319,35 +321,57 @@ describe("demo path in English", () => {
     expect(found).toEqual([]);
   });
 
-  it("Tonight on a phone: options first, then one line per person that opens on tap", () => {
-    const d = seen.tonight[0];
-    const out = html("en", <ToastProvider><TonightView d={d} /></ToastProvider>);
-    // Below 1024 px the grid shows the options (order-1) before the inputs (order-2).
-    expect(out).toMatch(/aria-labelledby="tonight-options" class="order-1 [^"]*lg:order-none/);
-    expect(out).toMatch(/aria-labelledby="tonight-inputs" class="order-2 [^"]*lg:order-none/);
-    // One closed line per person, plus the household, each hidden from 1024 px.
-    const lines = out.match(/<button[^>]*aria-expanded="false"[^>]*>/g) ?? [];
-    expect(lines).toHaveLength(d.people.length + 1);
-    for (const l of lines) expect(l).toContain("lg:hidden");
-    for (const p of d.people) expect(out).toContain(p.name);
+  it("Tonight leads with the viewer: your side first and in your colour, the partner on one line", () => {
+    // The first person's open evening, and the second person's view later the same day (dinner decided).
+    // That both see the same options in the same order is checked in tonight.test.ts, at one moment.
+    const a = seen.tonight[0], b = seen.tonight.at(-1)!;
+    expect(a.viewerId).not.toBe(b.viewerId);
+    for (const d of [a, b]) {
+      const me = d.people.find((p) => p.person.userId === d.viewerId)!, other = d.people.find((p) => p !== me)!;
+      const out = html("en", <ToastProvider><TonightView d={d} /></ToastProvider>);
+      // The viewer's day is the large coloured block, before the options; the partner is one line with Details.
+      const you = out.indexOf(`${me.name} · You`), partner = out.indexOf(`${other.name}  ·  `), options = out.indexOf('aria-labelledby="tonight-options"');
+      expect(you).toBeGreaterThan(0);
+      expect(partner).toBeGreaterThan(you);
+      expect(options).toBeGreaterThan(partner);
+      expect(out.slice(0, options)).toContain(me.person.color === "him" ? "bg-him-soft" : "bg-her-soft");
+      expect(out).not.toContain(`${other.name} · You`);
+      // Each card: the viewer's plate in the coloured block, the partner's on one grey line, and pair fit as a number.
+      const cards = out.slice(options).match(/<button[^>]*aria-pressed="(true|false)"/g) ?? [];
+      expect(cards).toHaveLength(d.options.length);
+      expect(cards.filter((c) => c.includes('aria-pressed="true"'))).toHaveLength(d.decided && !d.options.some((o) => o.id === d.decided!.recipeId) ? 0 : 1);
+      for (const o of d.options) {
+        const mine = o.effects.find((e) => e.userId === d.viewerId)!, theirs = o.effects.find((e) => e.userId !== d.viewerId)!;
+        expect(out).toContain(`>${mine.kcal.toLocaleString("en-GB")}</span>`);
+        expect(out).toContain(`${other.name}  ·  ${theirs.kcal.toLocaleString("en-GB")} kcal`);
+      }
+      expect(out.match(/>pair fit</g)).toHaveLength(d.options.length);
+    }
   });
 
-  it("Tonight's panel: the whole portion table, Total included, comes before Cook this", () => {
+  it("Two plates: the viewer's column first, energy and protein for both, then each plate's rough range", () => {
     const d = seen.tonight[0];
-    const out = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options[0].id }} /></ToastProvider>);
-    const panel = out.slice(out.indexOf("<aside"));
-    const total = panel.indexOf(">Total<"), cook = panel.indexOf(">Cook this<"), why = panel.indexOf("Why it ranks here");
-    expect(total).toBeGreaterThan(0);
-    expect(cook).toBeGreaterThan(total);
-    expect(why).toBeGreaterThan(cook);
-    // The button sits in the flow, not stuck over the table.
-    expect(panel.slice(0, cook)).not.toMatch(/sticky bottom-0/);
+    const me = d.people.find((p) => p.person.userId === d.viewerId)!, other = d.people.find((p) => p !== me)!;
+    const out = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "plates", id: d.options[0].id }} /></ToastProvider>);
+    const sheet = out.slice(out.indexOf('role="dialog"'));
+    expect(sheet).toContain(">Two plates<");
+    const head = sheet.slice(sheet.indexOf("<thead"), sheet.indexOf("</thead>"));
+    expect(head.indexOf(`>${me.name}<`)).toBeGreaterThan(0);
+    expect(head.indexOf(`>${other.name}<`)).toBeGreaterThan(head.indexOf(`>${me.name}<`));
+    const energy = sheet.indexOf(">Energy<"), protein = sheet.indexOf(">Protein<"), range = sheet.indexOf("Rough range per plate");
+    expect(energy).toBeGreaterThan(0);
+    expect(protein).toBeGreaterThan(energy);
+    expect(range).toBeGreaterThan(protein);
+    for (const pl of d.options[0].card.plates) expect(sheet).toContain(`>${pl.kcal.toLocaleString("en-GB")} kcal<`);
+    // Cook this is on the screen itself, once, not inside the sheet.
+    expect(sheet).not.toContain("btn-primary");
+    expect(out.match(/\bbtn-primary\b/g)).toHaveLength(1);
   });
 
   it("every calorie number on Tonight, Today, the log and the Why panel carries a source and a rough range", () => {
-    const tonightHtml = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "person", userId: seen.tonight[0].people[0].person.userId }} /></ToastProvider>);
+    const tonightHtml = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "details" }} /></ToastProvider>);
     expect(tonightHtml).toMatch(/(photo estimate|typed|recipe|product label|generic table|mixed sources) · rough range [\d,]+–[\d,]+ kcal/);
-    const option = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "option", id: seen.tonight[0].options[0].id }} /></ToastProvider>);
+    const option = html("en", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "plates", id: seen.tonight[0].options[0].id }} /></ToastProvider>);
     expect(option).toContain("Rough range");
     expect(option).toContain("recipe · rough range ±10%");
     const today = html("en", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
@@ -367,14 +391,63 @@ describe("demo path in English", () => {
     expect(shell).toContain(">Activity<");
   });
 
-  // DESIGN.md v3 (CHALLENGE_GOAL.md, Must 10): restraint on every screen of the demo path.
-  it("the demo path has no confetti, no 3D buttons and at most one primary button per screen", () => {
+  it("Tonight says which inputs the ranking uses, explains the order, and shows the trade-off when nothing fits both", () => {
+    const d = seen.tonight[0];
+    const out = html("en", <ToastProvider><TonightView d={d} /></ToastProvider>);
+    expect(out).not.toContain("No option fits both tonight");
+    expect(out).not.toMatch(/Short-rib dishes are ranked higher/);
+    // Daily details: every input carries one of the two labels; recovery, leftovers and the shelf are context only.
+    const details = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "details" }} /></ToastProvider>);
+    const inputs = details.slice(details.indexOf('role="dialog"'));
+    expect(inputs.match(/Used in ranking/g)!.length).toBeGreaterThanOrEqual(d.avoids.length + 1);
+    expect(inputs.match(/Context only/g)).toHaveLength(3 + 1);
+    expect(inputs).toContain("Leftovers: ");
+    expect(inputs).toContain("Shelf: ");
+    for (const p of d.people) expect(inputs).toContain(`${p.eaten.toLocaleString("en-GB")} / ${p.target.toLocaleString("en-GB")} kcal`);
+    // How we ranked: when, by what, each option's fit and reasons, the inputs used, and the favourite left out.
+    const ranked = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "ranked" }} /></ToastProvider>);
+    const why = ranked.slice(ranked.indexOf('role="dialog"'));
+    expect(why).toContain(`${d.now}  ·  Demo data  ·  Fixed rules, no AI`);
+    expect(why).toContain("Switching viewers keeps the same order.");
+    for (const o of d.options) {
+      expect(why).toContain(`${o.rank}. ${o.name.replaceAll("&", "&amp;").replaceAll("'", "&#x27;")}`);
+      expect(why).toContain(`${o.fit.score}  ·  ${o.fit.line.charAt(0).toUpperCase()}${o.fit.line.slice(1)}. `);
+    }
+    expect(why).toContain("100  ·  Both end the day on target. ");
+    expect(why.match(/On target: |Off target: /g)).toHaveLength(d.options.length);
+    expect(why).toContain("informed the ranking.");
+    // A saved favourite that is not among the three is named, with its fit, not dropped silently.
+    for (const x of d.passedOver) expect(why).toContain(`Not shown: ${x.name.replaceAll("'", "&#x27;")}, a saved favourite. Pair fit ${x.fit.score}: `);
+    expect(why).toContain("Pair fit starts at 100");
+
+    // The same day with nothing that fits both: the strip names the trade-off and each card its role.
+    const [alex, sam] = d.people;
+    const miss = (who: string) => ({ score: 80, fitsAll: false, line: `${who} ends 400 kcal short`, people: d.options[0].fit.people.map((p) => ({ ...p, kcalFits: false, fits: false })) });
+    const clash: Tonight = {
+      ...d, conflict: true,
+      options: d.options.map((o, i) => ({
+        ...o, fit: miss(i === 2 ? alex.name : sam.name),
+        roles: i === 0 ? [{ kind: "compromise" as const }, { kind: "closest" as const, userId: alex.person.userId }] : i === 2 ? [{ kind: "closest" as const, userId: sam.person.userId }] : [],
+      })),
+    };
+    // Rendered text escapes apostrophes ("Hazan's").
+    const esc = (x: string) => x.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
+    const hard = html("en", <ToastProvider><TonightView d={clash} /></ToastProvider>);
+    expect(hard).toContain("No option fits both tonight");
+    expect(hard).toContain(`Best all-round and closest for ${alex.name}: ${esc(d.options[0].name)}.`);
+    expect(hard).toContain(`Closest for ${sam.name}: ${esc(d.options[2].name)}.`);
+    expect(hard).toContain(`${alex.name} ends 400 kcal short.`);
+    expect(hard).not.toMatch(CHINESE);
+    expect(html("zh", <ToastProvider><TonightView d={clash} /></ToastProvider>)).toContain("今晚没有同时适合两个人的选择");
+  });
+
+  // One action per screen stays the rule in the playful look; so does "no confetti on the demo path".
+  it("the demo path has no confetti and at most one primary button per screen", () => {
     const v = views("en");
     const found = v.flatMap(({ what, node }) => {
       const out = html("en", node);
       const bad: string[] = [];
       if (/confetti/i.test(out)) bad.push(`${what}: confetti`);
-      if (/\bchunky\b/.test(out)) bad.push(`${what}: 3D (chunky) button`);
       const primaries = out.match(/\bbtn-primary\b/g)?.length ?? 0;
       if (primaries > 1) bad.push(`${what}: ${primaries} primary buttons`);
       return bad;
@@ -382,7 +455,9 @@ describe("demo path in English", () => {
     expect(found).toEqual([]);
     // Screens with a decision do have their one primary button.
     const d = seen.tonight[0];
-    expect(html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options[0].id }} /></ToastProvider>).match(/\bbtn-primary\b/g)).toHaveLength(1);
+    expect(html("en", <ToastProvider><TonightView d={d} /></ToastProvider>).match(/\bbtn-primary\b/g)).toHaveLength(1);
+    // The one primary button is the pressable one, with its lower edge.
+    expect(html("en", <ToastProvider><TonightView d={d} /></ToastProvider>)).toMatch(/class="btn-primary chunky /);
     expect(html("en", <ToastProvider><ActivityView d={seen.activity[0]} /></ToastProvider>).match(/\bbtn-primary\b/g)).toHaveLength(1);
     // The finished workout page in the demo has no confetti, but the real app may.
     for (const w of seen.workouts) expect((w as { demo?: boolean }).demo).toBe(true);
@@ -398,18 +473,65 @@ describe("demo path in English", () => {
     expect(shouldCelebrate({ me: lit, demo: false }, lit.today)).toBe(false);
   });
 
-  it("the colour tokens are neutral greys, four meaning colours and two person colours", async () => {
+  it("the colour tokens are cool greys, four meaning colours and two person colours; icon motion waits for the system setting", async () => {
     const { readFile } = await import("node:fs/promises");
     const css = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
     const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
     const names = [...root.matchAll(/--([a-z0-9-]+):/g)].map((m) => m[1]).filter((n) => n !== "float-shadow").sort();
     expect(names).toEqual([
-      "bg", "control", "danger", "danger-soft", "her", "her-soft", "him", "him-soft", "ink", "line",
-      "on-primary", "primary", "primary-hover", "primary-soft", "success", "success-soft",
-      "surface", "surface-2", "text", "text-2", "warning", "warning-soft",
+      "bg", "control", "danger", "danger-soft", "her", "her-ink", "her-soft", "him", "him-ink", "him-soft", "ink", "line",
+      "on-primary", "primary", "primary-edge", "primary-hover", "primary-soft", "success", "success-soft",
+      "surface", "surface-2", "surface-3", "text", "text-2", "track", "warning", "warning-soft",
     ]);
-    expect(css).not.toMatch(/\.chunky|\.flicker|\.twinkle/);
+    // Every icon animation sits inside the "motion allowed" block, so reduced motion gets none of it.
+    const allowed = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"), css.indexOf("@keyframes rise"));
+    expect(allowed).toContain("clay-steam");
+    expect(css.replace(allowed, "")).not.toMatch(/animation:[^;]*clay-/);
+    // The same holds for the click feedback: the burst, the drawn line, the winding arrow, the chart.
+    expect(allowed).toContain("@keyframes spark");
+    expect(css.replace(allowed, "")).not.toMatch(/animation:[^;]*(spark|strike|chart-line|toast-time|wind-back|pop-in|fresh)\b/);
+    // A press shows for at least 120 ms (data-down), and every pressable loses its movement under reduced motion.
+    expect(css).toContain(".press:is(:active, [data-down]):not(:disabled)");
+    expect(css).toContain(".chunky:is(:active, [data-down]):not(:disabled)");
+    expect(css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"))).toMatch(/\.press, \.chunky, \.edge, \.dish/);
     expect(css).toMatch(/body \{[^}]*tabular-nums/);
+  });
+
+  it("the activity log is grouped by day, filtered by who did it, and shows what was taken back", () => {
+    const first = seen.activity[0];
+    for (const r of first.rows) {
+      expect(r.time).toMatch(/^\d\d:\d\d$/);
+      expect(r.when).toBe(`${r.day} ${r.time}`);
+    }
+    const log = html("en", <ToastProvider><ActivityView d={first} /></ToastProvider>);
+    expect(log).toContain("Every change, and who made it.");
+    // One heading per run of the same day, and five filters with the number of rows each keeps.
+    expect(log.match(/<h3/g)).toHaveLength(new Set(first.rows.map((r) => r.day)).size);
+    expect(log).toMatch(/aria-pressed="true"[^>]*>(<span[^>]*><\/span>)?<span[^>]*>All<\/span>/);
+    for (const [label, n] of [["People", first.rows.filter((r) => r.actor.kind === "person").length], ["Fixed rules", first.rows.filter((r) => r.actor.kind === "rule").length],
+      ["Model", first.rows.filter((r) => r.actor.kind === "model").length], ["Can undo", first.rows.filter((r) => r.reversible && !r.undone).length]] as const) {
+      expect(log).toContain(`>${label}</span><span class="num relative text-[12px] font-black">${n}</span>`);
+    }
+    // After an undo from the log: the row is struck through and says so, and the undo is a row of its own.
+    const undone = html("en", <ToastProvider><ActivityView d={seen.activity[2]} /></ToastProvider>);
+    expect(undone).toContain('class="struck "');
+    expect(undone).toContain(">Undone<");
+    expect(seen.activity[2].rows.some((r) => r.isUndo)).toBe(true);
+  });
+
+  it("Today's weekly rate is the weekly rule's straight line, and the chart says what it is drawn from", () => {
+    const d = seen.today[0] as { me: { weight: { rate: number | null; fitSince: string; points: { day: string; kg: number }[] } } };
+    const w = d.me.weight;
+    const fit = lineFit(w.points.filter((p) => p.day >= w.fitSince));
+    expect(fit).not.toBeNull();
+    expect(w.rate).toBeCloseTo(fit!.rate, 9);
+    const page = html("en", <ToastProvider><TodayView d={d as never} /></ToastProvider>);
+    expect(page).toContain(`${w.points.length} weigh-ins · straight line through the last 3 weeks`);
+    expect(page).toMatch(/aria-label="Weight: \d+ weigh-ins from \d+ \w+ to \d+ \w+, [\d.]+ kg to [\d.]+ kg\. About [+−]?[\d.]+ kg a week\."/);
+    expect(page).toContain(`>${fit!.rate > 0 ? "+" : "−"}${Math.abs(fit!.rate).toFixed(1)} kg a week<`);
+    // A rest day's line ends at the reading, with no colon left behind.
+    expect(t(todayWords, "en").restWith("Recovery 41%: train as planned")).toBe("Rest day today. Recovery 41%");
+    expect(t(todayWords, "en").restWith("Recovery only 28%: go lighter today")).toBe("Rest day today. Recovery only 28%");
   });
 
   it("the home-screen name in English is Eat well, train well", async () => {
@@ -420,12 +542,13 @@ describe("demo path in English", () => {
     expect(JSON.stringify(en)).not.toMatch(CHINESE);
   });
 
-  it("the demo keeps the small flame in the header but not the large streak card", () => {
+  it("the demo has no large streak card; the header's small flame belongs to the real app", () => {
     const today = seen.today[0] as { demo: boolean };
     expect(today.demo).toBe(true);
     expect(html("en", <ToastProvider><TodayView d={today as never} /></ToastProvider>)).not.toContain("day streak");
     expect(html("en", <ToastProvider><TodayView d={{ ...today, demo: false } as never} /></ToastProvider>)).toContain("day streak");
-    // The header flame stays (an svg next to the count); the partner's row has none in the demo.
+    // Outside the demo the header shows the small flame (an svg next to the count); in the demo the
+    // viewer switch takes that place. The partner's row has no flame in the demo.
     expect(html("en", <Shell><p>page</p></Shell>)).toContain("<svg");
     const partnerRow = (out: string) => out.slice(out.lastIndexOf('<section class="tile overflow-hidden">'));
     expect(partnerRow(html("en", <ToastProvider><TodayView d={today as never} /></ToastProvider>))).not.toContain("<svg");
@@ -435,7 +558,7 @@ describe("demo path in English", () => {
   it("the language switch keeps Chinese", () => {
     const today = html("zh", <ToastProvider><TodayView d={seen.today[0] as never} /></ToastProvider>);
     expect(today).toMatch(CHINESE);
-    expect(html("zh", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "option", id: seen.tonight[0].options[0].id }} /></ToastProvider>)).toMatch(CHINESE);
+    expect(html("zh", <ToastProvider><TonightView d={seen.tonight[0]} initial={{ kind: "plates", id: seen.tonight[0].options[0].id }} /></ToastProvider>)).toMatch(CHINESE);
     expect(html("zh", <ChipsRow chips={defaultChips("zh")} />)).toMatch(CHINESE);
     // In English the switch offers Chinese, written in English.
     expect(html("en", <LangSwitch />)).toContain("Chinese");

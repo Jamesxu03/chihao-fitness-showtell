@@ -5,6 +5,7 @@ import { api, fmt } from "@/lib/client";
 import type { Today as TodayData } from "@/lib/today";
 import { Avatar, Chevron } from "../ui";
 import { TrendChart } from "../cards/Progress";
+import { VIEWER_EVENT } from "../ViewAs";
 import { Flame, Freezes, WeekRow } from "../streak/Flame";
 import { useLang } from "../I18n";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ const say = (t: string) => `/?say=${encodeURIComponent(t)}`;
 
 function Row({ href, onClick, label, children }: { href?: string; onClick?: () => void; label?: string; children: React.ReactNode }) {
   const cls = "flex min-h-16 items-center gap-3 px-4 py-3";
-  if (onClick) return <button type="button" onClick={onClick} aria-label={label} className={`press w-full text-left ${cls}`}>{children}<Chevron /></button>;
+  if (onClick) return <button type="button" onClick={onClick} aria-label={label} className={`press press-row w-full text-left ${cls}`}>{children}<Chevron /></button>;
   return href ? <Link href={href} className={`press ${cls}`}>{children}<Chevron /></Link> : <div className={cls}>{children}</div>;
 }
 
@@ -69,7 +70,7 @@ function StreakCard({ d }: { d: TodayData }) {
           <span className="flex -space-x-2"><Avatar initial={d.me.person.initial} color={d.me.person.color} size={26} /><Avatar initial={d.partner.person.initial} color={d.partner.person.color} size={26} /></span>
           <span className="flex-1 text-caption font-bold">
             {cb}<span className="num font-semibold">{d.couple.count}</span>{ca}
-            {!d.couple.litToday && <span className="text-text-2">{d.me.streak.litToday ? tt.waitFor(d.partner.person.initial) : d.partner.streak.litToday ? tt.partnerLogged(d.partner.person.initial, d.me.person.initial) : ""}</span>}
+            {!d.couple.litToday && <span className="text-text-2">{d.me.streak.litToday ? tt.waitFor(d.partner.name) : d.partner.streak.litToday ? tt.partnerLogged(d.partner.name, d.me.name) : ""}</span>}
           </span>
           <Flame size={16} state={d.couple.litToday ? "lit" : "unlit"} />
         </div>
@@ -87,12 +88,15 @@ export function Today() {
     const load = () => api<TodayData>("/api/today").then(setD).catch(() => setErr(true));
     load();
     const onVis = () => document.visibilityState === "visible" && load();
+    // "View as" changed the session: load the other person's day in place, without a page reload.
+    const onViewer = (e: Event) => { e.preventDefault(); load(); };
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    window.addEventListener(VIEWER_EVENT, onViewer);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener(VIEWER_EVENT, onViewer); };
   }, []);
 
-  if (err && !d) return <main className="px-5 pt-16 text-center text-text-2">{t(T, lang).noServer}</main>;
-  if (!d) return <main className="space-y-4 px-5 pt-6"><div className="skeleton h-44 w-full rounded-[20px]" /><div className="skeleton h-14 w-48" /><div className="skeleton h-4 w-full" /><div className="skeleton h-20 w-full rounded-[20px]" /></main>;
+  if (err && !d) return <main className="mx-auto w-full max-w-[480px] px-5 pt-16 text-center text-text-2">{t(T, lang).noServer}</main>;
+  if (!d) return <main className="mx-auto w-full max-w-[480px] space-y-4 px-5 pt-6"><div className="skeleton h-44 w-full rounded-[20px]" /><div className="skeleton h-14 w-48" /><div className="skeleton h-4 w-full" /><div className="skeleton h-20 w-full rounded-[20px]" /></main>;
   return <TodayView d={d} onChanged={() => api<TodayData>("/api/today").then(setD).catch(() => {})} />;
 }
 
@@ -116,12 +120,16 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
   const protPct = Math.min(100, Math.round((me.protein / Math.max(1, me.proteinTarget)) * 100));
 
   return (
-    <main className="flex-1 space-y-5 px-5 pb-12 pt-3">
+    // One column on a phone. From 1024 px: the day's food on the left, training, weight,
+    // shopping and the other person on the right.
+    <main className="mx-auto w-full max-w-[480px] flex-1 px-5 pb-12 pt-3 lg:max-w-[1040px] lg:px-8 lg:pt-6">
+     <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="space-y-5">
       {!d.demo && <StreakCard d={d} />}
 
       {/* The one hero number: what's left today. */}
       <section>
-        <p className="font-bold text-text-2">{over ? s.over(me.person.initial) : gain ? s.leftToEat(me.person.initial) : s.canStillEat(me.person.initial)}</p>
+        <p className="font-bold text-text-2">{over ? s.over(me.name) : gain ? s.leftToEat(me.name) : s.canStillEat(me.name)}</p>
         <p className="mt-0.5 leading-none"><span className={`num text-display font-semibold ${over ? "text-warning" : ""}`}>{fmt(Math.abs(me.remaining))}</span><span className="ml-1.5 font-extrabold text-text-2">{kcalUnit(lang)}</span></p>
         <Src e={me.est.left.kcal} className="mt-1" />
         <div className="bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={over ? { ["--fill" as string]: "var(--warning)" } : undefined}>
@@ -158,7 +166,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
                   <img src={`/api/photo/${m.photo}`} alt="" className="h-11 w-11 rounded-lg object-cover" />
                 ) : <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{line(name, m.title)}</span>
+                  <span className="line-clamp-3 font-bold">{line(name, m.title)}</span>
                   <span className="block text-caption text-text-2">{s.protein(g(m.protein))}</span>
                   <Src e={m.est} />
                 </span>
@@ -174,7 +182,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
               <Row key={key} href={key === "dinner" && p.cooked ? "/" : say(s.cook(p.name))}>
                 <IconTile tone={MEAL_TONE[key]}>{one[key]}</IconTile>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{text}</span>
+                  <span className="line-clamp-3 font-bold">{text}</span>
                   <span className="block text-caption font-bold text-text-2">{past ? s.eatenYet : p.leftover ? s.heatUp : p.meta}</span>
                 </span>
               </Row>
@@ -195,13 +203,15 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           return (
             <Row key={m.id} onClick={() => setWhy(m.id)} label={`${whyLabel} ${line(k ? mealLabel(k, lang) : m.meal, m.title)}`}>
               <IconTile tone={k ? MEAL_TONE[k] : "bg-surface-2 text-text-2"}>{k ? one[k] : m.meal.slice(0, 1)}</IconTile>
-              <span className="min-w-0 flex-1"><span className="block truncate font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption text-text-2">{s.protein(g(m.protein))}</span><Src e={m.est} /></span>
+              <span className="min-w-0 flex-1"><span className="line-clamp-3 font-bold">{line(k ? mealLabel(k, lang) : m.meal, m.title)}</span><span className="block text-caption text-text-2">{s.protein(g(m.protein))}</span><Src e={m.est} /></span>
               <span className="num font-black">{fmt(m.kcal)}</span>
             </Row>
           );
         })}
       </section>
+      </div>
 
+      <div className="space-y-5">
       <section className="tile divide-y divide-line overflow-hidden">
         {me.workout ? (
           <Row href={say(s.startWorkout)}>
@@ -220,7 +230,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-bold">{s.weight}<span className="num font-black">{me.weight.kg.toFixed(1)}</span> kg</span>
                 <span className="num text-caption font-bold text-text-2">
-                  {me.weight.rate != null ? s.perWeek(`${me.weight.rate > 0 ? "+" : ""}${me.weight.rate.toFixed(1)}`) : s.goal(me.weight.goalKg.toFixed(1))}
+                  {me.weight.rate != null ? s.perWeek(`${me.weight.rate > 0 ? "+" : me.weight.rate < 0 ? "−" : ""}${Math.abs(me.weight.rate).toFixed(1)}`) : s.goal(me.weight.goalKg.toFixed(1))}
                 </span>
               </div>
               {me.etaWeeks != null && (
@@ -228,7 +238,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
                   {me.etaWeeks === 0 ? s.goalReached(me.weight.goalKg.toFixed(1)) : s.eta(me.etaWeeks, me.weight.goalKg.toFixed(1))}
                 </p>
               )}
-              <div className="mt-2"><TrendChart points={me.weight.points} goalKg={me.weight.goalKg} height={56} /></div>
+              <div className="mt-3"><TrendChart key={me.person.color} points={me.weight.points} goalKg={me.weight.goalKg} color={me.person.color} since={me.weight.fitSince} /></div>
             </>
           ) : (
             <Link href="/" className="font-bold text-text-2">{s.weighIn}</Link>
@@ -249,8 +259,8 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
             <span className="min-w-0 flex-1">
               <span className="block font-bold">
                 {d.partner.remaining < -50
-                  ? s.partnerOver(d.partner.person.initial, kcalText(-d.partner.remaining, lang))
-                  : s.partnerLeft(d.partner.person.initial, d.partner.person.goal === "gain", kcalText(Math.max(0, d.partner.remaining), lang))}
+                  ? s.partnerOver(d.partner.name, kcalText(-d.partner.remaining, lang))
+                  : s.partnerLeft(d.partner.name, d.partner.person.goal === "gain", kcalText(Math.max(0, d.partner.remaining), lang))}
               </span>
               <Src e={d.partner.est.left.kcal} />
               <span className="block text-caption font-bold text-text-2">
@@ -262,6 +272,8 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
           </Row>
         </section>
       )}
+      </div>
+     </div>
       <WhySheet id={why} onClose={() => setWhy(null)} onChanged={onChanged} />
     </main>
   );

@@ -30,7 +30,7 @@ export const chat = dict({
     done: "Done",
     photoLog: "Log a meal with a photo",
     placeholderPhoto: "Add a note (optional)",
-    placeholder: "What was eaten, or what to cook?",
+    placeholder: "Log a meal, or ask me",
     message: "Message",
     send: "Send",
     speak: "Speak",

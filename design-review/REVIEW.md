@@ -1,73 +1,73 @@
-# Figma 界面评审汇总（2026-12-05）
+# Figma screen review summary (2026-12-05)
 
-评审对象：iPhone 14 Pro 的 4 个画面（`screens/` 里的截图）；iPhone 16 Pro 版布局相同。
-四份评审，各用一个规则来源：
+What was reviewed: 4 screens for iPhone 14 Pro (the screenshots in `screens/`); the iPhone 16 Pro version has the same layout.
+Four reviews, each using one source of rules:
 
-| 评审 | 规则来源 | 结论 |
+| Review | Rule source | Conclusion |
 |---|---|---|
-| A | pbakaus/impeccable（critique + 64 条"AI 味"反模式） | 27/40，"可以接受"档的上沿 |
-| B | jakubkrehel/skills（better-ui / typography / colors / layout / accessibility） | 1 处对比度不达标、1 处控件看不见、圆角不嵌套 |
-| C | Leonxlnx/taste-skill（视觉方向） | 干净但没个性，是"默认的健康 App" |
-| D | oil-ui + ui-ux-pro-max（流程和状态） | 记饮食流程有逻辑错误，缺很多状态 |
+| A | pbakaus/impeccable (critique + 64 "AI look" anti-patterns) | 27/40, the top of the "acceptable" band |
+| B | jakubkrehel/skills (better-ui / typography / colors / layout / accessibility) | 1 contrast failure, 1 control that cannot be seen, corner radii not nested |
+| C | Leonxlnx/taste-skill (visual direction) | Clean but with no personality, "the default health app" |
+| D | oil-ui + ui-ux-pro-max (flows and states) | The food-logging flow has a logic error, and many states are missing |
 
-括号里的字母 = 哪几份评审提到了同一个问题。
+The letters in brackets = which reviews raised the same issue.
 
 ---
 
-## 一、必须改（逻辑错误或多份评审一致）
+## 1. Must fix (logic errors, or several reviews agree)
 
-1. **记饮食："已记好"出现在确认之前（A, D）。**卡片还在问"对的/改一下"，下面已经说"记好了"；连点两次"对的"会记两遍。
-   → 改成直接记录 + 可撤销："✓ 已记下 · 约 620 大卡" + 一个"撤销"（10 秒）→ 之后变成小的"改"。助手的回复等保存成功后再发。
-2. **今日页有两个实心大按钮在抢（A, B, C, D）。**绿色"看份量和步骤"和黑色"记一下"。
-   → 底部改成和聊天页一样的输入栏（📷 / 说点什么 / 🎤），整张"下一件事"卡片可点、去掉里面的按钮。全 App 只有一种"开口"的方式。
-3. **菜谱选项的圆圈（单选）是误导（A, B, C, D）。**圆圈暗示"选好再确认"，实际一点就发。
-   → 去掉圆圈，整行可点、右侧加 ›；点了以后列表收起成选中的那一行，不再发"第一个"这种回显气泡。
-4. **颜色和"你"这类代词跟着手机走会反（A, B, C, D）。**在另一个人的手机上"你"会变成蓝色。
-   → 颜色绑定人而不是代词：增肌的人永远是蓝，减脂的人永远是珊瑚；文字里用名字或首字母代替代词。
-5. **对增肌的人来说"还能吃"是错的（C, D）。**增肌的目标是吃够，不是少吃。
-   → 增肌的人看到"今天还要吃 1,830 大卡"，减脂的人看到"今天还能吃 … 大卡"。
-6. **进度条和数字方向相反（A, B, D）。**大数字是"还剩"，进度条画的是"已吃 25%"。
-   → 进度条下加一行"已吃 620 / 2,450"，或进度条改成画"还剩"。
-7. **点击区域太小（A, B, C, D）。**快捷回复约 40px、头像 36px、"明细 3 样 ›"只有一行字高。
-   → 所有可点的东西至少 44px 高；头像视觉 36、点击区 44；"明细"做成 44px 的整行。
-8. **对比度（B, A）。**次要文字 #6B6B6B 在灰底 #ECEAE4 上只有 4.43:1（不达标）；单选圈和输入框边线 #E3E0D9 只有 1.2–1.3:1（几乎看不见）；减脂的人的珊瑚色 #E0705A 当文字只有 3.17:1。
-   → 次要文字改 #636363；输入框描边用 #87847E；减脂的人的颜色用作文字时用 #B04A33。
+1. **Food logging: "Logged" appears before confirmation (A, D).** The card is still asking "That's right / Change it" while the line below already says "It's logged"; tapping "That's right" twice logs it twice.
+   → Change to log straight away + undo: "✓ Logged · about 620 kcal" + an "Undo" (10 seconds) → after that it becomes a small "Edit". The assistant's reply is sent only after the save succeeds.
+2. **The Today page has two large solid buttons competing (A, B, C, D).** The green "See portions and steps" and the black "Log it".
+   → Change the bottom to the same input bar as the Chat page (📷 / Say something / 🎤), make the whole "Next up" card tappable and remove the button inside it. The whole app has only one way to "speak".
+3. **The circles (radio buttons) on the recipe options are misleading (A, B, C, D).** A circle suggests "choose, then confirm", but in fact one tap sends it.
+   → Remove the circles, make the whole row tappable and add a › on the right; after a tap the list collapses to the selected row, and no echo bubble such as "The first one" is sent.
+4. **Colours and pronouns such as "you" flip when they follow the phone (A, B, C, D).** On the other person's phone, "you" turns blue.
+   → Tie the colour to the person, not the pronoun: the person gaining muscle is always blue and the person losing fat is always coral; in text, use names or initials instead of pronouns.
+5. **"Can still eat" is wrong for the person gaining muscle (C, D).** The goal when gaining muscle is to eat enough, not to eat less.
+   → The person gaining muscle sees "Still need to eat 1,830 kcal today", and the person losing fat sees "Can still eat … kcal today".
+6. **The progress bar and the number point in opposite directions (A, B, D).** The big number is "remaining", but the progress bar draws "25% eaten".
+   → Add a line "Eaten 620 / 2,450" under the progress bar, or change the progress bar to draw "remaining".
+7. **Tap targets are too small (A, B, C, D).** Quick replies are about 40px, the avatar is 36px, and "Details: 3 items ›" is only one line of text high.
+   → Everything tappable is at least 44px high; the avatar is 36 visually with a 44 tap area; "Details" becomes a full 44px row.
+8. **Contrast (B, A).** Secondary text #6B6B6B on the grey background #ECEAE4 is only 4.43:1 (fails); the radio circle and the input border #E3E0D9 are only 1.2–1.3:1 (almost invisible); the coral #E0705A of the person losing fat is only 3.17:1 when used as text.
+   → Change secondary text to #636363; use #87847E for the input stroke; use #B04A33 when the colour of the person losing fat is used as text.
 
-## 二、建议改（让它更干净、更像"这两个人的"）
+## 2. Should fix (to make it cleaner and more "these two people's")
 
-9. **卡片里套卡片（A, C）。**份量卡里的蓝/粉两个小框在白卡里。→ 改成一张平的"两人份量表"：两列，表头是两人名字（各自颜色），行是 饭 / 牛肉 / 大卡，中间一条细线。这是整个产品最有辨识度的东西，三份评审都说保留并放大。
-10. **小标题 + "·"拼接太多（A, C）。**"下一件事 · 18:30"、"午饭 · 牛肉饭"、"腿 · 50 分钟 · 恢复 72%"。→ 写成一句话："18:30 做番茄土豆炖牛肉"、"牛肉饭，约 620 大卡"、"练腿 50 分钟"。
-11. **"恢复 72%"没有来源（A, C）。**→ 写成"状态不错，按计划练"，或者等真接上手表数据再显示。
-12. **绿色用在太多地方（B, C）。**你的聊天气泡、按钮、选中状态全是绿的。→ 你的气泡改成浅灰底 + 深色字，绿色（或主色）只留给"按了会发生事情"的东西。
-13. **字号太多太近（A, B）。**15 / 16 / 17 只差 1px。→ 只留 4 级：56 大数字 / 24 标题 / 16 正文（强调用加粗）/ 13 说明。数字用等宽数字（tabular-nums）。
-14. **圆角不嵌套（B）。**卡片圆角 20，里面的胶囊按钮圆角 22–24，内圆角比外圆角大。→ 卡片内的按钮圆角 12，卡片圆角 28；独立的按钮继续用胶囊。
-15. **一屏选择太多（A, D）。**"吃什么"一屏有 9 个可点的东西。→ 选菜之前不显示"出 3 天备菜 / 购物清单"；"多备 2 份"变成份量卡里的一个开关，不再单独问。
-16. **顶部栏是透明的，内容滚上去会撞到（A, D）。**→ 顶栏加半透明模糊背景，滚动后出现一条细线。
-17. **间距不分组（B）。**同一组内 8px，不同消息之间 24px。
+9. **Cards nested inside cards (A, C).** The two small blue/pink boxes in the portion card sit inside a white card. → Change to one flat "portions for two" table: two columns, the header is the two people's names (each in their own colour), the rows are rice / beef / kcal, with one thin line in the middle. This is the most recognisable thing in the whole product, and three reviews said to keep it and make it bigger.
+10. **Too many small labels joined with "·" (A, C).** "Next up · 18:30", "Lunch · beef rice", "Legs · 50 min · recovery 72%". → Write them as sentences: "Cook tomato and potato beef stew at 18:30", "Beef rice, about 620 kcal", "Leg day, 50 min".
+11. **"Recovery 72%" has no source (A, C).** → Write "You're in good shape, train as planned", or wait until real watch data is connected before showing it.
+12. **Green is used in too many places (B, C).** Your chat bubbles, the buttons and the selected state are all green. → Change your bubbles to a light grey background + dark text, and keep green (or the primary colour) only for things where "pressing makes something happen".
+13. **Too many font sizes, too close together (A, B).** 15 / 16 / 17 differ by only 1px. → Keep only 4 levels: 56 big number / 24 heading / 16 body (bold for emphasis) / 13 caption. Use tabular figures (tabular-nums) for numbers.
+14. **Corner radii are not nested (B).** The card radius is 20 and the pill buttons inside it have a radius of 22–24, so the inner radius is larger than the outer one. → Buttons inside cards get radius 12 and cards get radius 28; standalone buttons stay as pills.
+15. **Too many choices on one screen (A, D).** The "What to eat" screen has 9 tappable things. → Do not show "Make a 3-day prep plan / shopping list" before a dish is chosen; "Prep 2 extra portions" becomes a toggle in the portion card and is no longer asked separately.
+16. **The top bar is transparent, and content scrolling up runs into it (A, D).** → Give the top bar a translucent blurred background, with a thin line appearing after scrolling.
+17. **Spacing does not group things (B).** 8px within the same group, 24px between different messages.
 
-## 三、还没画、但必须有的状态（D 为主）
+## 3. States not drawn yet that must exist (mainly D)
 
-按优先级：
-1. 饮食卡的三种状态：记录中 / 已记 + 撤销 / 失败 + 重试
-2. AI 在看照片："在看照片… → 在估算份量…" + 占位卡片
-3. 录音中：红点、计时、波形、实时文字、✕ 取消 / ✓ 发送；麦克风没授权时的提示
-4. 键盘弹起：输入栏贴着键盘、快捷回复隐藏、有字时麦克风变"发送"、拼音选字时回车不发送
-5. 训练卡（当前动作、第几组、"这组做完"大按钮、自动休息计时）和体重卡（预填 72.3、±0.1、一个"记下"）
-6. 今日页的几种情况：还没开始、18:30 过了没做、昨天没记（"一句话补上？"）、吃超了（中性灰，不用红色）、减脂的人那一侧的视角
+In priority order:
+1. The three states of the meal card: logging / logged + undo / failed + retry
+2. The AI is looking at the photo: "Looking at the photo… → Estimating portions…" + a placeholder card
+3. Recording: red dot, timer, waveform, live text, ✕ cancel / ✓ send; the prompt shown when the microphone has not been authorised
+4. Keyboard up: the input bar sits on top of the keyboard, quick replies are hidden, the microphone becomes "Send" when there is text, and Return does not send while choosing characters in pinyin input
+5. Training card (current exercise, which set, a large "Set done" button, automatic rest timer) and weight card (prefilled with 72.3, ±0.1, one "Log" button)
+6. The cases for the Today page: not started yet, 18:30 has passed and nothing was cooked, nothing logged yesterday ("Fill it in with one sentence?"), over the target (neutral grey, not red), and the view from the side of the person losing fat
 
-## 四、需要你们决定的方向（评审之间有分歧）
+## 4. Directions for you to decide (the reviews disagree)
 
-| 问题 | 选项 A | 选项 B |
+| Question | Option A | Option B |
 |---|---|---|
-| 主色 | 保留绿色 #1F7A5A，只用于可点的东西（A, B 的意见） | "家里的饭桌"：去掉品牌绿，按钮用墨黑，颜色只来自两人的颜色和食物照片（C 的意见） |
-| 背景 | 保留米白 #F5F4F0（被 A 标为"AI 常用的奶油色"） | 改成 iOS 系统灰 #F2F2F7，或 C 的纸色 #F4F1EA + 白卡 #FFFDF8 |
-| 深色模式 | 以后再做 | 现在就定深色配色（晚上做饭、记录多在暗处，A 建议） |
-| 照片 | 菜谱暂时只有文字 | 只用你们自己拍的照片：做过一次的菜自动有缩略图（C 建议，不用图库图和 AI 图） |
+| Primary colour | Keep the green #1F7A5A, used only for tappable things (the view of A and B) | "The dinner table at home": drop the brand green, use ink black for buttons, and let colour come only from the two people's colours and the food photos (the view of C) |
+| Background | Keep the off-white #F5F4F0 (flagged by A as "the cream colour AI often uses") | Change to the iOS system grey #F2F2F7, or C's paper colour #F4F1EA + white card #FFFDF8 |
+| Dark mode | Do it later | Settle the dark palette now (cooking and logging in the evening mostly happen in dim light, suggested by A) |
+| Photos | Recipes are text only for now | Use only photos you take yourselves: a dish that has been cooked once automatically gets a thumbnail (suggested by C, no stock images and no AI images) |
 
-## 五、四份评审都说要保留的
+## 5. What all four reviews said to keep
 
-- 今日页一个大数字 + 一句具体建议（"晚饭多吃点肉"）
-- 聊天输入栏：相机 / 文字 / 麦克风
-- "一锅两吃"左右并排的份量（产品最核心的辨识点）
-- 平的卡片、没有阴影
-- "对的 / 改一下"这种短而友好的选项（但要改成"直接记 + 撤销"）
+- On the Today page, one big number + one specific suggestion ("Eat more meat at dinner")
+- The chat input bar: camera / text / microphone
+- The side-by-side portions of "One pot, two plates" (the product's most distinctive feature)
+- Flat cards, no shadows
+- Short, friendly options such as "That's right / Change it" (but to be changed to "log straight away + undo")

@@ -50,7 +50,7 @@ Should these be **removed**, **rewritten as made-up**, or **kept**, before anyon
 - **`design-review/screens/*.png`.** James will check them himself. Do not edit images.
 - **Git history.** Do not rewrite it. The repository stays private.
 
-*Applied:* `PLAN.md`, `app-teardown-and-plan.md`, `DESIGN.md`, `design-review/REVIEW.md`, `recipes/recipe-research.md` and the code comments now say "the person gaining" / "the person losing" (增肌的人 / 减脂的人) or "one person" / "the other person". The tests use made-up round numbers and neutral names. The setup form no longer comes pre-filled with a real name, initials or exclusions. The images and the history were not touched.
+*Applied:* `PLAN.md`, `app-teardown-and-plan.md`, `DESIGN.md`, `design-review/REVIEW.md`, `recipes/recipe-research.md` and the code comments now say "the person gaining" / "the person losing" or "one person" / "the other person". The tests use made-up round numbers and neutral names. The setup form no longer comes pre-filled with a real name, initials or exclusions. The images and the history were not touched.
 
 ## 2. Names of the two made-up demo people (Phase 1)
 
@@ -112,18 +112,18 @@ Phase 2 translated the demo path but did not change *what* it says. Three items 
 | Detail | Where a reviewer sees it | Generic option |
 |---|---|---|
 | **Waitrose** (your main supermarket) | Today (the line about how many items on the Waitrose list are left), the shopping list card, the help text, recipe sources ("Waitrose"), product names on the shelf. | "the supermarket" in the interface text. The recipe source links to waitrose.com would stay, because they credit the recipe. |
-| **Short ribs** (your favourite product) | A quick reply under the chat ("Short ribs" / 牛小排), and 17 of the 49 recipes. The text no longer says "your favourite" (I removed that). | Replace that quick reply with "Something quick". The recipes would stay. |
+| **Short ribs** (your favourite product) | A quick reply under the chat ("Short ribs"), and 17 of the 49 recipes. The text no longer says "your favourite" (I removed that). | Replace that quick reply with "Something quick". The recipes would stay. |
 | **London** | It's not shown as text, but every day and time in the demo is London time. | Leave it. The demo needs one time zone, and it doesn't identify anyone. |
 
 **Answered (14 Dec 2026).** Keep all three: Waitrose, the short-ribs quick reply, and London time.
 
 ## 8. The app's English name
 
-The interface needs a name in English mode, and Chinese characters cannot appear there. I used **"Eat well, train well"**, the translation in the README, as the browser tab title. The home-screen name in `public/manifest.webmanifest` is still 吃好练好. Keep this name, or choose another?
+The interface needs a name in English mode, and Chinese characters cannot appear there. I used **"Eat well, train well"**, the translation in the README, as the browser tab title. The home-screen name in `public/manifest.webmanifest` is still the Chinese name. Keep this name, or choose another?
 
 **Answered (14 Dec 2026).** "Eat well, train well". Use it as the home-screen name in English mode as well.
 
-*Applied:* in English mode the page links an English manifest whose home-screen name is "Eat well, train well". Chinese mode keeps 吃好练好.
+*Applied:* in English mode the page links an English manifest whose home-screen name is "Eat well, train well". Chinese mode keeps the Chinese name.
 
 ## 9. The rough range for a generic-table match (Phase 4, 14 Dec 2026)
 

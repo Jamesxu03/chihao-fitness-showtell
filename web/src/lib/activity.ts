@@ -123,6 +123,8 @@ type Snap = { logId?: number; userId?: number; title?: string; recipeId?: string
 
 export type ActivityRow = {
   id: number; at: string; when: string;
+  /** The same moment in two parts, for a log grouped by day: "Today" and "12:41". */
+  day: string; time: string;
   actor: { kind: "person" | "rule" | "model"; name: string; userId?: number; initial?: string; color?: "him" | "her" };
   object: string; objectType: string;
   text: string; change: string | null;
@@ -133,14 +135,15 @@ export type ActivityRow = {
   reversible: boolean; undone: boolean; isUndo: boolean;
 };
 
-function whenText(at: Date, lang: Lang): string {
+function whenParts(at: Date, lang: Lang): { day: string; time: string } {
   const w = t(s, lang);
   const day = localDay(at);
   const c = localClock(at);
-  const hm = `${String(c.hh).padStart(2, "0")}:${String(c.mm).padStart(2, "0")}`;
   const today = localDay();
-  const label = day === today ? w.today : day === addDays(today, -1) ? w.yesterday : fmtDay(day, lang);
-  return `${label} ${hm}`;
+  return {
+    day: day === today ? w.today : day === addDays(today, -1) ? w.yesterday : fmtDay(day, lang),
+    time: `${String(c.hh).padStart(2, "0")}:${String(c.mm).padStart(2, "0")}`,
+  };
 }
 
 /** Lower-case a food title inside an English sentence ("as chicken rice"); recipe names keep their capital. */
@@ -270,8 +273,9 @@ async function rowOf(e: EventRow, h: Household, lang: Lang, byId: Map<number, Ev
     default:
       text = `${A}: ${e.action}`;
   }
+  const when = whenParts(e.at, lang);
   return {
-    id: e.id, at: e.at.toISOString(), when: whenText(e.at, lang), actor,
+    id: e.id, at: e.at.toISOString(), when: `${when.day} ${when.time}`, day: when.day, time: when.time, actor,
     object: w.objects[e.objectType] ?? e.objectType, objectType: e.objectType,
     text, change, est, mealId,
     reversible: e.reversible, undone: Boolean(e.undoneAt), isUndo: e.undoOf != null,

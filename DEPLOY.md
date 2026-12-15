@@ -63,7 +63,7 @@ Use a private (incognito) window, so no old cookie or language choice gets in th
 - [ ] `<APP_URL>/demo` opens the Tonight screen **without a login**, in English.
 - [ ] The grey bar says "Demo with made-up people and data", shows Alex and Sam, and says whether the AI model is on.
 - [ ] The question reads "What should Alex and Sam eat tonight?", with three options and their reasons.
-- [ ] Pick option 1: the panel shows both plates, Total and rough range. **Cook this** changes both people's numbers.
+- [ ] Option 1 is open on the right on a laptop (tap it on a phone): the panel shows both plates, Total and rough range. **Cook this** changes both people's numbers.
 - [ ] **Undo** puts both numbers back.
 - [ ] Activity shows the cook and the undo, with the time and "Alex".
 - [ ] A logged meal opens "Why these numbers?"; **Correct** saves and adds a row to Activity.

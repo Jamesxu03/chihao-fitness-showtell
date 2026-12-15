@@ -11,7 +11,7 @@ Read first: `web/AGENTS.md` (this Next.js version differs from older ones), `DES
 | Pages | `web/src/app/` | Chat (`page.tsx`), `today/`, `workout/[id]/`, `settings/`, `setup/`, `login/` |
 | Intent routing | `web/src/lib/agent/route.ts` | Fixed rules first; anything unclear goes to Gemini |
 | Meal logging | `web/src/lib/agent/food.ts` | Rule parser, then Gemini for unknown dishes and photos |
-| Dinner ranking | `web/src/lib/recipes/suggest.ts` | `score()` adds and subtracts points; the reasons exist but are not shown |
+| Dinner ranking | `web/src/lib/recipes/suggest.ts`, `fit.ts` | `score()` adds and subtracts points and returns the reasons. Since 15 Dec 2026 the first reason is pair fit (`fit.ts`), from both people's remaining calories and protein |
 | Actions | `web/src/lib/agent/actions.ts` | `runAction()` already has `food.undo`, `portion.cook`, `plan.pick` |
 | Today data | `web/src/lib/today.ts` | Per-person remaining calories, protein, weight trend, readiness |
 | Data | `web/src/lib/db/schema.ts` | One household per database. `food_logs.source` and `wearable_daily.source` already exist |

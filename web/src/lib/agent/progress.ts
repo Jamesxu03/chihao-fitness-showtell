@@ -160,18 +160,18 @@ export async function summaryCard(h: Household, period: SummaryCard["period"]): 
       const st = await dayStatus(u);
       line = remainingLine(u, st.remaining, st.proteinLeft, h.lang);
     } else if (!intake.length) {
-      line = w.noLogs(u.initial);
+      line = w.noLogs(u.name);
     } else {
       const diff = avgKcal! - tg.kcal;
       const kcalPart = Math.abs(diff) <= 120 ? w.kcalOk : diff < 0 ? w.kcalUnder(Math.abs(diff)) : w.kcalOver(diff);
       const pPart = avgProtein! >= tg.protein * 0.9 ? w.proteinOk : w.proteinShort(Math.round(tg.protein - avgProtein!));
       const wPart = weightChange != null ? w.weightTrend(signed(weightChange)) : "";
-      line = w.line(u.initial, kcalPart, pPart, wPart);
-      if (goal === "gain" && diff < -150) nexts.push(w.addRice(u.initial));
-      if (goal === "lose" && diff > 150) nexts.push(w.halveCarbs(u.initial));
-      if (avgProtein! < tg.protein * 0.9) nexts.push(w.addEggs(u.initial));
+      line = w.line(u.name, kcalPart, pPart, wPart);
+      if (goal === "gain" && diff < -150) nexts.push(w.addRice(u.name));
+      if (goal === "lose" && diff > 150) nexts.push(w.halveCarbs(u.name));
+      if (avgProtein! < tg.protein * 0.9) nexts.push(w.addEggs(u.name));
     }
-    if (period !== "day" && intake.length < Math.ceil(n * 0.7) && intake.length > 0) nexts.push(w.logMore(u.initial));
+    if (period !== "day" && intake.length < Math.ceil(n * 0.7) && intake.length > 0) nexts.push(w.logMore(u.name));
     people.push({
       person: ref(u), daysLogged: intake.length, days: n, avgKcal, targetKcal: tg.kcal, avgProtein, targetProtein: tg.protein,
       weightChange, rate, weeksToGoal, line, avgEst,

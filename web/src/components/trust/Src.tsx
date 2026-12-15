@@ -16,12 +16,14 @@ export function srcText(e: Est | Est2, lang: ReturnType<typeof useLang>): string
   if (k.src === "none") return s.src.none;
   const [lo, hi] = shownRange(k, "kcal");
   const unit = lang === "en" ? " kcal" : " 大卡";
-  // What is left can go below zero (it may already be over): show a real minus sign.
+  // What is left can go below zero (it may already be over): show a real minus sign, for
+  // calories and protein alike, and write "−240 to 540" instead of a dash after a minus.
   const signed = (n: number) => (n < 0 ? `−${fmt(-n)}` : fmt(n));
-  let range = s.range(signed(lo), `${signed(hi)}${unit}`);
+  const span = (a: number, b: number) => s.span(signed(a), signed(b), a < 0);
+  let range = s.rangeOf(`${span(lo, hi)}${unit}`);
   if (two) {
     const [plo, phi] = shownRange(e.protein, "g");
-    range += lang === "en" ? `, ${plo}–${phi} g protein` : `，蛋白质 ${plo}–${phi} 克`;
+    range += s.proteinSpan(span(plo, phi));
   }
   return s.srcLine(s.src[k.src], range);
 }

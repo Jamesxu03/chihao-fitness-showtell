@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17" height="11.6892" viewBox="0 0 17 11.6892" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="toque-band">
+<path id="Vector" d="M0 0.488146C3.54167 -0.574354 13.1042 0.133979 17 2.25898L16.2917 9.34231C15.9375 11.1131 12.3958 12.1756 7.79167 11.4673C3.54167 11.1131 0 10.0506 0 8.27981V0.488146Z" fill="url(#paint0_linear_0_158)"/>
+<path id="Vector_2" d="M1.41667 2.61314C1.77083 2.25898 2.47917 2.25898 2.83333 2.61314L2.47917 7.57148C2.47917 8.27981 1.77083 8.27981 1.41667 7.92564V2.61314Z" fill="white" fill-opacity="0.65"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_158" x1="1.41667" y1="1.19648" x2="15.9375" y2="11.8215" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.4" stop-color="#F2F1FF"/>
+<stop offset="0.75" stop-color="#D5D5F1"/>
+<stop offset="1" stop-color="#9996D0"/>
+</linearGradient>
+</defs>
+</svg>

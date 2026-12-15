@@ -47,7 +47,7 @@ export const today = dict({
     workoutToday: (title: string) => `Today: ${title}`,
     /** Rest day with the readiness line minus its training advice. */
     restWith: (readiness: string | null) => {
-      const note = (readiness ?? "").replace(/,?\s*(train|go)\b.*$/i, "").trim();
+      const note = (readiness ?? "").replace(/[:,]?\s*(train|go)\b.*$/i, "").trim();
       return note ? `Rest day today. ${note}` : "Rest day today";
     },
     weight: "Weight ",

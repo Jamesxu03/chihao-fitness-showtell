@@ -1,0 +1,14 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="8" y="8.500" width="32" height="36" rx="6.500" fill="url(#e)"/>
+<rect x="8" y="6" width="32" height="36" rx="6.500" fill="url(#a)"/>
+<rect x="11.500" y="10" width="25" height="28.500" rx="3.800" fill="url(#p)"/>
+<path opacity=".8" d="M11.200 20V13.800c0-2.300 1.600-4.200 3.800-4.600" stroke="#C9D4EC" stroke-width="1.700" stroke-linecap="round"/>
+<rect x="17" y="4.200" width="14" height="8" rx="3.600" fill="#B5480F" opacity=".55"/>
+<rect x="17" y="2.800" width="14" height="8" rx="3.600" fill="url(#c)"/>
+<path opacity=".8" d="M19.800 6.300c.5-.9 1.400-1.400 2.600-1.500" stroke="#FFE2B8" stroke-width="1.300" stroke-linecap="round"/>
+<defs>
+<linearGradient id="a" x1="10" y1="7" x2="38" y2="41" gradientUnits="userSpaceOnUse"><stop stop-color="#A3B0CE"/><stop offset=".45" stop-color="#7584A8"/><stop offset="1" stop-color="#4C587A"/></linearGradient>
+<linearGradient id="e" x1="8" y1="30" x2="40" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#4C587A"/><stop offset="1" stop-color="#343E5C"/></linearGradient>
+<linearGradient id="p" x1="13" y1="10" x2="35" y2="38.500" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFEF6"/><stop offset=".6" stop-color="#F6EFD9"/><stop offset="1" stop-color="#E3D8B8"/></linearGradient>
+<linearGradient id="c" x1="18" y1="3" x2="30" y2="11" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB45C"/><stop offset=".5" stop-color="#FF8A2E"/><stop offset="1" stop-color="#E2601A"/></linearGradient>
+</defs></svg>

@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15.6021" height="16.4333" viewBox="0 0 15.6021 16.4333" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ivory-dial">
+<path id="Vector" d="M8.9352 15.3774C12.6172 14.7942 15.0943 11.1155 14.4679 7.16074C13.8416 3.20597 10.3489 0.472757 6.6669 1.05593C2.98487 1.63911 0.507776 5.31784 1.13415 9.27261C1.76052 13.2274 5.25317 15.9606 8.9352 15.3774Z" fill="#4C6284"/>
+<path id="Vector_2" d="M8.62653 14.632C12.104 14.0813 14.4415 10.5946 13.8476 6.8444C13.2536 3.09419 9.95303 0.500539 6.47556 1.05132C2.99809 1.60209 0.660558 5.08873 1.25453 8.83894C1.84851 12.5892 5.14906 15.1828 8.62653 14.632Z" fill="url(#paint0_linear_0_194)"/>
+<path id="Vector_3" opacity="0.7" d="M2.17605 5.71667C2.67605 3.21667 4.67605 1.71667 6.67605 1.59167C7.30105 1.54167 7.42605 1.84167 6.80105 1.96667C4.67605 2.41667 3.17605 3.84167 2.55105 5.84167C2.42605 6.21667 2.05105 6.21667 2.17605 5.71667Z" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_194" x1="2.84381" y1="2.89211" x2="13.6102" y2="13.3365" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFFEF3"/>
+<stop offset="0.6" stop-color="#F5EEDC"/>
+<stop offset="1" stop-color="#D9CDB5"/>
+</linearGradient>
+</defs>
+</svg>

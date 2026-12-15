@@ -5,7 +5,7 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
-  const title = data.title || "吃好练好";
+  const title = data.title || "Eat well, train well";
   // Home-screen icon badge until today is logged (installed app, iOS 16.4+).
   if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(1).catch(() => {});
   event.waitUntil(self.registration.showNotification(title, {

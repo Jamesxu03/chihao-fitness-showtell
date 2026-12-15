@@ -22,7 +22,7 @@ export async function household(me: User, lang?: Lang): Promise<Household> {
 }
 
 export function ref(u: User): PersonRef {
-  return { userId: u.id, initial: u.initial, color: u.color as PersonRef["color"], goal: u.goal as PersonRef["goal"] };
+  return { userId: u.id, initial: u.initial, name: u.name, color: u.color as PersonRef["color"], goal: u.goal as PersonRef["goal"] };
 }
 
 export type Reply = { text?: string | null; card?: Card | null };
@@ -64,11 +64,11 @@ const line = dict({
 });
 
 /** "还要吃" / "left to eat" for the person gaining, "还能吃" / "can still eat" for the person losing (DESIGN.md §12). */
-export function remainingLine(u: Pick<User, "initial" | "goal">, remaining: number, proteinLeft: number, lang: Lang = "zh"): string {
+export function remainingLine(u: Pick<User, "name" | "goal">, remaining: number, proteinLeft: number, lang: Lang = "zh"): string {
   const s = t(line, lang);
-  if (remaining < -50) return s.over(u.initial, kcalText(-remaining, lang));
-  if (remaining <= 50) return s.done(u.initial);
-  return s.left(u.initial, u.goal === "gain", kcalText(remaining, lang), proteinLeft >= 10 ? proteinLeft : null);
+  if (remaining < -50) return s.over(u.name, kcalText(-remaining, lang));
+  if (remaining <= 50) return s.done(u.name);
+  return s.left(u.name, u.goal === "gain", kcalText(remaining, lang), proteinLeft >= 10 ? proteinLeft : null);
 }
 
 export const EXCLUDE_ZH: Record<string, string> = { seafood: "海鲜", fish: "鱼", pork: "猪肉", lamb: "羊肉", venison: "鹿肉", beef: "牛肉", chicken: "鸡肉", dairy: "奶制品", gluten: "麸质" };

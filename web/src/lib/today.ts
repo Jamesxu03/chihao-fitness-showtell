@@ -33,7 +33,8 @@ async function personToday(u: User, lang: Lang) {
   const next = nextTemplate(goal, lastDone?.templateId ?? null);
   return {
     streak,
-    etaWeeks: goalEta(trendKg, u.goalWeightKg, w.rate),
+    // Weeks to the goal from where the fitted line is today, at the line's rate.
+    etaWeeks: goalEta(w.fit?.to.kg ?? trendKg, u.goalWeightKg, w.rate),
     person: ref(u),
     name: u.name,
     target: s.target.kcal,
@@ -49,9 +50,9 @@ async function personToday(u: User, lang: Lang) {
     })),
     weight: w.latest ? {
       kg: w.latest.kg, day: w.latest.day, trendKg: w.trend.at(-1)?.kg ?? null, rate: w.rate,
-      startKg: u.startWeightKg, goalKg: u.goalWeightKg,
+      startKg: u.startWeightKg, goalKg: u.goalWeightKg, fitSince: w.fitSince,
       points: w.raw.slice(-30).map((p, i, arr) => ({ day: p.day, kg: p.kg, trend: w.trend[w.trend.length - arr.length + i]?.kg ?? p.kg })),
-    } : { kg: null, day: null, trendKg: null, rate: null, startKg: u.startWeightKg, goalKg: u.goalWeightKg, points: [] },
+    } : { kg: null, day: null, trendKg: null, rate: null, startKg: u.startWeightKg, goalKg: u.goalWeightKg, fitSince: w.fitSince, points: [] },
     readiness: r,
     workout: wk ? { title: templateTitle(wk.templateId, wk.title, lang), status: wk.status }
       : trainingDay ? { title: templateTitle(next.id, next.title, lang), status: "planned" } : null,

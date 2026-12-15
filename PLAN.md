@@ -1,128 +1,128 @@
-# 两个人的健身饮食助手：计划（网页版优先）
+# A fitness and food assistant for two people: plan (web version first)
 
-> 更新：2026-12-05
-> 决定：先做**网页应用（PWA）**，Safari 打开后"添加到主屏幕"即可使用；以后再用同一套代码包装成 iOS App。
-> 竞品拆解和算法细节见 [app-teardown-and-plan.md](app-teardown-and-plan.md)。
+> Updated: 2026-12-05
+> Decision: build a **web app (PWA)** first. Open it in Safari and choose "Add to Home Screen" to use it; later, wrap the same code as an iOS app.
+> For the competitor teardown and algorithm details, see [app-teardown-and-plan.md](app-teardown-and-plan.md).
 
 ---
 
-## 0. 项目目标
+## 0. Project goal
 
-**做一个只给共用一个厨房的两个人用的网页应用：每天不用动脑就知道吃什么、顺手记下吃了和练了什么，让增肌的人稳步增肌、减脂的人稳步减脂。**
+**Build a web app only for two people who share one kitchen: every day they know what to eat without having to think, and log what they ate and how they trained along the way, so that the person gaining muscle gains steadily and the person losing fat loses steadily.**
 
-第一版（阶段 1–3）算完成，要同时满足：
+The first version (phases 1–3) counts as done when all of the following are met:
 
-| # | 标准 | 怎么检查 |
+| # | Standard | How to check |
 |---|---|---|
-| 1 | 记一餐不超过 10 秒：拍一张照片或说一句话，直接记下，可撤销 | 两人各自掐表试 5 次 |
-| 2 | 打开今日页 3 秒内看懂两件事：还要吃 / 还能吃多少、下一顿做什么 | 不解释，直接给对方看 |
-| 3 | "今晚吃什么"给 3 个选项，点一下就按两人目标分好份量；只用 Waitrose 能买到的食材，自动避开减脂的人的忌口，牛小排优先 | 连续 7 天的推荐里，没有一道违反忌口 |
-| 4 | 饭点提醒一次，去 Waitrose 前 3 天自动收到按区域分好的清单 | 手机主屏幕版能收到推送 |
-| 5 | 两人真的在用：连续 4 周，每人每周至少有 5 天有记录 | 看记录天数 |
-| 6 | 体重往目标走：增肌的人每周约 +0.25–0.5 kg，减脂的人每周约 −0.25–0.75 kg（按 3 周体重趋势看，不看单日） | 今日页的体重趋势 |
+| 1 | Logging a meal takes no more than 10 seconds: take one photo or say one sentence, it is logged straight away and can be undone | Each of the two times it with a stopwatch, 5 tries each |
+| 2 | Within 3 seconds of opening the Today page, two things are clear: how much is still to eat / can still be eaten, and what to cook for the next meal | Show it to the other person without explaining |
+| 3 | "What's for dinner tonight" gives 3 options, and one tap splits the portions by the two people's goals; it uses only ingredients sold at Waitrose, automatically avoids the foods the person losing fat does not eat, and puts beef short ribs first | In 7 consecutive days of recommendations, not one dish breaks the food restrictions |
+| 4 | One reminder at mealtimes, and 3 days before a Waitrose trip a list grouped by store section arrives automatically | The phone home-screen version receives push notifications |
+| 5 | Both people really use it: for 4 consecutive weeks, each person has logs on at least 5 days a week | Count the days with logs |
+| 6 | Weight moves towards the goal: about +0.25–0.5 kg a week for the person gaining muscle, about −0.25–0.75 kg a week for the person losing fat (judged on the 3-week weight trend, not single days) | The weight trend on the Today page |
 
-**不在第一版里**：上架 App Store、社交和分享、抓取 Waitrose 官网、手表和小米秤直连（阶段 5 和"以后"再做）。
+**Not in the first version**: App Store release, social and sharing features, scraping the Waitrose website, direct connection to the watches and the Xiaomi scale (to be done in phase 5 and "Later").
 
-界面一律遵守 [DESIGN.md](DESIGN.md)。
+The interface always follows [DESIGN.md](DESIGN.md).
 
 ---
 
-## 1. 两个使用者
+## 1. The two users
 
-| | 增肌的人 | 减脂的人 |
+| | Person gaining muscle | Person losing fat |
 |---|---|---|
-| 目标 | 增肌 | 减脂 |
-| 忌口 | 无 | 海鲜、猪肉、羊肉、鹿肉 |
-| 额外 | 每周可单独加几次三文鱼、猪肉 | — |
-| 手表 | 佳明 | WHOOP |
-| 共同 | 牛肉吃得最多；两人中有一人很难保持专注 → 界面必须极简 | |
-| 买菜 | 英国，主要在 **Waitrose**；最爱 Waitrose 的牛小排（short ribs） | |
+| Goal | Muscle gain | Fat loss |
+| Foods avoided | None | Seafood, pork, lamb, venison |
+| Extra | Can have salmon or pork on their own a few times a week | - |
+| Watch | Garmin | WHOOP |
+| Shared | Beef is what they eat most; one of the two finds it very hard to stay focused → the interface must be extremely simple | |
+| Shopping | UK, mainly at **Waitrose**; their favourite is Waitrose beef short ribs | |
 
 ---
 
-## 2. 五个核心功能（按优先级）
+## 2. Five core features (in priority order)
 
-1. **食谱推荐**
-   - 每顿饭给 2–3 个选项，点一下就选定。
-   - 一起吃的菜默认以牛肉、鸡肉、蛋、豆制品、蔬菜为主，自动排除减脂的人的忌口。
-   - "一锅两吃"：同一道菜，按各自目标给出不同份量（增肌的人多饭多肉，减脂的人多菜少油）。
-   - 可以出 3 天或 7 天的备菜计划，附合并好的购物清单和备菜步骤。
-   - 营养均衡：蛋白质优先，脂肪有下限，同一道菜一周内不重复太多次。
-2. **饮食记录**：照片、语音、打字都行，可以混着用（拍照 + 说"饭吃了一半"）。默认粗略估算，想准就报克数。
-3. **训练**：类似 Hevy。提前排计划；练的时候显示上次的重量和次数，建议这次做多少；一组一点"完成"。
-4. **手表数据**：读 WHOOP 的恢复分和睡眠、佳明的睡眠和训练（身体电量能不能拿到要实测）。状态差的日子，建议降低训练强度。
-5. **督促和反馈**：输入初始体重和目标；每天一句话提醒，每 3 天、每周、每月各一次总结；体重直接跟助手说，或者拍一下秤的读数。
-6. **提醒**：到饭点说"该吃饭啦，吃了什么？"；饭前 1 小时提醒今晚做什么（要不要解冻）；去 Waitrose 前 3 天把接下来几天的菜和购物清单准备好；漏记了第二天一句话补。每件事只提醒一次，22:00 后不推送。详见 [DESIGN.md](DESIGN.md) 第 10 节。
-7. **只用 Waitrose 能买到的食材**：
-   - 食谱只从"我们的 Waitrose 货架"里选食材；牛小排（short ribs）设为最爱，优先出现在推荐里。
-   - 货架的来源：Open Food Facts 里标注 Waitrose 的商品（约 2,900 个，含 British Beef Short Ribs）+ 你们自己加的（拍一下货架标签或小票就加进去）。
-   - 营养数据：商品包装上有的用商品数据；生鲜（肉、菜、水果）常常没有，用英国官方食物成分表 CoFID 的通用数据。
-   - 不抓取 Waitrose 官网（违反它的使用条款）；价格和是否有货暂时不显示。
-   - 购物清单按 Waitrose 的区域分组（肉、蔬果、冷藏、干货），合并两人份量。
+1. **Recipe recommendations**
+   - 2–3 options for each meal; one tap picks one.
+   - Shared dishes are based on beef, chicken, eggs, soy products and vegetables by default, and automatically exclude the foods the person losing fat avoids.
+   - "One pot, two plates": the same dish, with different portions for each person's goal (more rice and meat for the person gaining muscle, more vegetables and less oil for the person losing fat).
+   - It can produce a 3-day or 7-day meal-prep plan, with a combined shopping list and prep steps.
+   - Balanced nutrition: protein first, a minimum for fat, and the same dish not repeated too often within a week.
+2. **Food logging**: photo, voice and typing all work, and can be mixed (a photo + saying "ate half the rice"). Rough estimates by default; give the grams if you want it accurate.
+3. **Training**: similar to Hevy. Plan sessions in advance; during a session it shows last time's weight and reps and suggests what to do this time; one tap on "Done" per set.
+4. **Watch data**: reads the recovery score and sleep from WHOOP, and sleep and training from Garmin (whether Body Battery is available needs testing). On days when condition is poor, it suggests lowering training intensity.
+5. **Nudges and feedback**: enter the starting weight and the goal; a one-sentence reminder every day, and a summary every 3 days, every week and every month; tell the assistant your weight directly, or take a photo of the scale reading.
+6. **Reminders**: at mealtimes it says "Time to eat. What did you have?"; 1 hour before the meal it reminds you what to cook tonight (and whether anything needs defrosting); 3 days before a Waitrose trip it gets the dishes for the coming days and the shopping list ready; a missed log is filled in the next day with one sentence. Each thing is reminded only once, and there are no push notifications after 22:00. See section 10 of [DESIGN.md](DESIGN.md) for details.
+7. **Only ingredients sold at Waitrose**:
+   - Recipes only pick ingredients from "our Waitrose shelf"; beef short ribs are set as the favourite and appear first in recommendations.
+   - Where the shelf comes from: the products tagged Waitrose in Open Food Facts (about 2,900, including British Beef Short Ribs) + the ones you add yourselves (take a photo of a shelf label or a receipt to add them).
+   - Nutrition data: where the product packaging has it, use the product data; fresh food (meat, vegetables, fruit) often has none, so use the generic data from CoFID, the UK's official food composition tables.
+   - No scraping of the Waitrose website (it breaks its terms of use); prices and stock availability are not shown for now.
+   - The shopping list is grouped by Waitrose section (meat, fruit and veg, chilled, dry goods) and combines both people's portions.
 
 ---
 
-## 3. 界面：只有两个页面
+## 3. Interface: only two pages
 
-**聊天页（主页）**：一个输入框，旁边是 📷 和 🎤 按钮。
+**Chat page (home)**: one input box, with 📷 and 🎤 buttons beside it.
 
-| 你说 / 发 | 助手回 |
+| You say / send | The assistant replies |
 |---|---|
-| 午饭照片 + "饭吃了一半" | 卡片："约 620 大卡 · 蛋白质 38 g" [✓ 确认] [改] |
-| "今晚吃什么" | 3 张菜卡片，点一张 → 两人各自的份量 |
-| "出下周备菜计划" | 7 天菜单 + 购物清单 + 周日备菜步骤 |
-| "开始练腿" | 训练卡片：每组显示上次的成绩，点 ✓ 完成 |
-| "今天 72.3" | 记录体重，回一句趋势 |
-| "这周怎么样" | 周总结：吃得如何、练得如何、离目标还有多远 |
+| Lunch photo + "ate half the rice" | Card: "About 620 kcal · protein 38 g" [✓ Confirm] [Edit] |
+| "What's for dinner tonight" | 3 dish cards, tap one → each person's portions |
+| "Make next week's meal-prep plan" | 7-day menu + shopping list + Sunday prep steps |
+| "Start leg day" | Training card: each set shows last time's result, tap ✓ to finish it |
+| "72.3 today" | Logs the weight and replies with one sentence on the trend |
+| "How was this week" | Weekly summary: how the eating went, how the training went, how far there is to go to the goal |
 
-**今日页**（只读，一眼看完）：今天还能吃多少 · 今晚吃什么 · 今天练什么 · 体重趋势。
+**Today page** (read-only, taken in at a glance): how much can still be eaten today · what's for dinner tonight · today's training · weight trend.
 
-**为容易分心的使用者做的规则**
-- 没有表单，没有多层菜单；任何记录都是一句话或一张照片。
-- 助手主动开口：早上推送今日菜单；到饭点没记录就提醒一次，不追着催。
-- 漏记不责备。连续天数用宽容的"火苗"（记一顿就算、自动冻结、可补记），见 DESIGN.md §13。
-- 每条回复都短，最多给 3 个选项。
-- 数字（热量、份量、训练重量）由固定公式和食物库算，AI 只负责听懂和说话，所以同一顿饭不会今天算 500、明天算 800。
+**Rules for a user who is easily distracted**
+- No forms, no nested menus; every log is one sentence or one photo.
+- The assistant speaks first: it pushes today's menu in the morning; if nothing is logged by mealtime it reminds once and does not keep nagging.
+- No blame for missed logs. The streak uses a forgiving "flame" (one logged meal counts, it freezes automatically, and logs can be filled in later), see DESIGN.md §13.
+- Every reply is short, with at most 3 options.
+- Numbers (calories, portions, training weights) are calculated by fixed formulas and the food database; the AI is only responsible for understanding and talking, so the same meal will not come out as 500 today and 800 tomorrow.
 
 ---
 
-## 4. 技术方案
+## 4. Technical approach
 
-| 部分 | 选择 | 为什么 |
+| Part | Choice | Why |
 |---|---|---|
-| 网页前端 | Next.js（React），手机优先，PWA | 添加到主屏幕后全屏，以后用 Capacitor 包装成 App 时可直接复用 |
-| 部署 | Vercel（免费档） | 一个网址，两人都能访问，更新自动生效 |
-| 数据库 + 登录 + 照片存储 | Supabase（免费档） | 只有你们俩的账号能登录 |
-| AI | 你的 **Gemini API**（读照片、听语音、对话、调用工具） | 密钥只放在服务器端，不暴露在网页里 |
-| 语音 | 浏览器录音 → 直接发给 Gemini 识别 | 中文效果比浏览器自带的识别好 |
-| 提醒 | Web 推送（iOS 16.4 以上、添加到主屏幕后支持） | |
-| 食物库 | Waitrose 商品（Open Food Facts）+ 英国 CoFID 通用营养数据 + 你们自己的常吃菜 | 只推荐 Waitrose 能买到的食材 |
-| 手表 | WHOOP 官方接口；佳明个人数据接口（待实测） | 都在服务器端拉取，不经过手机 |
+| Web front end | Next.js (React), mobile first, PWA | Full screen once added to the Home Screen, and can be reused directly when wrapped as an app with Capacitor later |
+| Deployment | Vercel (free tier) | One URL, both people can reach it, updates take effect automatically |
+| Database + login + photo storage | Supabase (free tier) | Only your two accounts can log in |
+| AI | Your **Gemini API** (reads photos, listens to voice, chats, calls tools) | The key is kept on the server only and is not exposed in the web page |
+| Voice | Browser recording → sent straight to Gemini for recognition | Works better for Chinese than the browser's built-in recognition |
+| Reminders | Web Push (supported on iOS 16.4 and above, once added to the Home Screen) | |
+| Food database | Waitrose products (Open Food Facts) + UK CoFID generic nutrition data + your own regular dishes | Only recommends ingredients sold at Waitrose |
+| Watches | WHOOP official API; Garmin personal data API (to be tested) | Both are pulled on the server and do not go through the phone |
 
-**网页版做不到的（以后变 App 时再加）**：蓝牙直连小米秤、读取"Apple 健康"。在此之前，体重靠说一句或拍照。
+**What the web version cannot do (to be added when it becomes an app)**: direct Bluetooth connection to the Xiaomi scale, reading Apple Health. Until then, weight is entered by saying it or taking a photo.
 
 ---
 
-## 5. 开发阶段
+## 5. Development phases
 
-| 阶段 | 内容 | 做完后能用到 |
+| Phase | Content | What you can use once it is done |
 |---|---|---|
-| **1** | 登录、两人档案（目标、忌口）、聊天页、饮食记录（照片/语音/文字）、今日页 | 每天对话记饮食，看到热量和蛋白质 |
-| **2** | 记体重、热量目标按体重趋势每周自动调整、每天/3 天/每周反馈、饭点提醒和漏记补录 | 知道每天该吃多少，到点被提醒 |
-| **3** | Waitrose 货架、食谱推荐（只用 Waitrose 食材，牛小排优先）、一锅两吃、3 天/7 天备菜计划、去 Waitrose 前 3 天的购物提醒和分区清单 | 每天知道烧什么、去 Waitrose 买什么 |
-| **4** | 训练计划和记录、重量建议 | 替代 Hevy |
-| **5** | WHOOP 和佳明数据、按恢复情况调整训练、月度报告 | 状态差的日子自动降强度 |
-| 以后 | Capacitor 包装成 iOS App：蓝牙连秤、"Apple 健康" | |
+| **1** | Login, two profiles (goal, foods avoided), Chat page, food logging (photo/voice/text), Today page | Log food by chatting every day and see calories and protein |
+| **2** | Weight logging, calorie target adjusted automatically every week from the weight trend, daily/3-day/weekly feedback, mealtime reminders and filling in missed logs | Know how much to eat each day, and get reminded on time |
+| **3** | Waitrose shelf, recipe recommendations (Waitrose ingredients only, beef short ribs first), one pot two plates, 3-day/7-day meal-prep plans, shopping reminder 3 days before a Waitrose trip with a list grouped by section | Know every day what to cook and what to buy at Waitrose |
+| **4** | Training plans and logging, weight suggestions | Replaces Hevy |
+| **5** | WHOOP and Garmin data, training adjusted to recovery, monthly report | Intensity drops automatically on days when condition is poor |
+| Later | Wrap as an iOS app with Capacitor: Bluetooth scale, Apple Health | |
 
 ---
 
-## 6. 需要你来做的事
+## 6. Things you need to do
 
-| 什么时候 | 事情 |
+| When | What |
 |---|---|
-| 阶段 1 开始前 | 准备好 Gemini API 密钥（放进本地配置文件，不要发在聊天里） |
-| 阶段 1 上线前 | 注册 Supabase 和 Vercel（免费档）；我会告诉你每一步点哪里 |
-| 阶段 5 | 授权 WHOOP（戴 WHOOP 的人登录一次）；在 Garmin Connect 里生成个人数据接口密钥 |
-| 一直 | 两个人每天用，并告诉我哪里麻烦 |
+| Before phase 1 starts | Have the Gemini API key ready (put it in the local config file, do not post it in the chat) |
+| Before phase 1 goes live | Sign up for Supabase and Vercel (free tier); I will tell you where to click at each step |
+| Phase 5 | Authorise WHOOP (the person wearing the WHOOP logs in once); generate a personal data API key in Garmin Connect |
+| Always | Both people use it every day and tell me what is a hassle |
 
-本地开发不需要任何账号：先在这台电脑上跑起来，你用手机连同一个 Wi-Fi 就能试用。注意：Safari 只在 HTTPS 网址下允许用麦克风，所以手机上的语音输入要等部署到 Vercel 后才能测；拍照和打字在本地就能测。
+Local development needs no accounts at all: get it running on this computer first, and you can try it from your phone on the same Wi-Fi. Note: Safari only allows the microphone on HTTPS URLs, so voice input on the phone cannot be tested until it is deployed to Vercel; photos and typing can be tested locally.
