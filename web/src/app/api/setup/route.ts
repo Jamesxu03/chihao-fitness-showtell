@@ -5,6 +5,9 @@ import { allUsers, createSession, hashPassword, newIngestToken } from "@/lib/aut
 import { errorResponse, json } from "@/lib/api";
 import { saveWeight } from "@/lib/agent/progress";
 import { demoMode } from "@/lib/demo/mode";
+import { t } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
+import { auth } from "@/lib/i18n/ui/auth";
 
 const Person = z.object({
   name: z.string().trim().min(1).max(30),
@@ -54,7 +57,7 @@ export async function POST(req: Request) {
     await createSession(ids[0]);
     return json({ ok: true });
   } catch (e) {
-    if (e instanceof z.ZodError) return json({ error: "请检查填写的内容", issues: e.issues }, 400);
+    if (e instanceof z.ZodError) return json({ error: t(auth, await getLang()).checkForm, issues: e.issues }, 400);
     return errorResponse(e);
   }
 }

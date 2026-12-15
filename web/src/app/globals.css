@@ -114,6 +114,8 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
 
 /* Focus is always visible, in the primary colour. */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* A heading that only receives focus from code (a panel title, after a pick) shows no ring. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 
 /* In the components layer, so utilities such as border-text can override them. */
 @layer components {

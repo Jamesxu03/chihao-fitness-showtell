@@ -41,11 +41,12 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
     );
   };
   return (
-    <ToastProvider>
-      <div className={`mx-auto flex min-h-dvh flex-col ${wide ? "max-w-[1440px]" : "max-w-[480px]"}`}>
+    <ToastProvider lift={path === "/"}>
+      {/* The demo bar and the header span the window on every page; only the page below them is narrow or wide. */}
+      <div className="flex min-h-dvh flex-col">
         {demo && me && <DemoBar demo={demo} meId={me.userId} />}
         <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
-          <div className="flex h-14 items-center justify-between gap-1 px-3 sm:px-5">
+          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-1 px-3 sm:px-5 lg:px-8">
             <Link href="/today" aria-label={streak ? s.streakOf(streak.count, streak.litToday) : s.streak} className="press flex h-11 min-w-11 items-center gap-1">
               <Flame size={18} state={streak?.litToday ? "lit" : "unlit"} />
               <span className={`num text-[15px] font-semibold ${streak?.litToday ? "text-text" : "text-text-2"}`}>{streak?.count ?? 0}</span>
@@ -57,7 +58,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
             </Link>
           </div>
         </header>
-        {children}
+        <div className={`mx-auto flex w-full flex-1 flex-col ${wide ? "max-w-[1440px]" : "max-w-[480px] lg:max-w-[600px]"}`}>{children}</div>
       </div>
     </ToastProvider>
   );

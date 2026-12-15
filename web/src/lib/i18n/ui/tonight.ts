@@ -51,6 +51,8 @@ export const tonight = dict({
     decidedNote: "Logged as dinner for both.",
     decidedElsewhere: "This was decided from the other person's view. Switch to them to undo it.",
     nowLeft: "Now",
+    /** Under a person's new number, once dinner is logged. */
+    beforeDinner: (before: string, plate: string) => `Before dinner: ${before}. This plate: ${plate}.`,
     // Objects
     today: "Today so far",
     target: (kcal: string, protein: string) => `Target ${kcal} and ${protein} protein`,
@@ -112,6 +114,7 @@ export const tonight = dict({
     decidedNote: "两个人的晚饭都记上了。",
     decidedElsewhere: "这是在另一个人的视角里定的，切换到对方才能撤销。",
     nowLeft: "现在",
+    beforeDinner: (before, plate) => `晚饭前：${before}。这一盘：${plate}。`,
     today: "今天到现在",
     target: (kcal, protein) => `目标 ${kcal}，蛋白质 ${protein}`,
     eaten: (kcal, protein) => `已吃 ${kcal}，蛋白质 ${protein}`,

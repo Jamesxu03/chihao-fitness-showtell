@@ -7,7 +7,7 @@
  *   t(s, lang).left(420)
  *
  * The language comes from the `lang` cookie (see ./server.ts and components/I18n.tsx).
- * /demo sets English; the switch in the demo bar and in settings keeps Chinese available.
+ * English is the default; the switch in the demo bar and in settings keeps Chinese available.
  * Safe to import from both server and client code.
  */
 export type Lang = "en" | "zh";

@@ -33,44 +33,52 @@ export function DemoBar({ demo, meId }: { demo: DemoInfo; meId: number }) {
   const viewAs = (userId: number) => go(userId, () => api("/api/demo/view-as", { body: { userId } }));
   const reset = () => go("reset", () => api("/api/demo/reset", { method: "POST" }));
 
+  // On a phone the reason is left out so the whole line fits on one row.
   const model = demo.model.mode === "model"
     ? `AI model on${demo.model.left != null ? `, ${demo.model.left} calls left this hour` : ""}`
-    : `AI model off (${demo.model.reason === "limit" ? "demo limit reached" : "no key set"}): fixed rules only`;
+    : <>AI model off<span className="hidden md:inline"> ({demo.model.reason === "limit" ? "demo limit reached" : "no key set"})</span>: fixed rules only</>;
+  const btn = "press flex h-11 items-center rounded-lg px-2 font-semibold";
 
+  // One row on a laptop. On a phone: the controls on one row, and one line of text under it.
   return (
-    <div lang="en" className="border-b border-line bg-surface-2 px-5 py-2 text-caption text-text-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="font-bold text-text">Demo with made-up people and data</span>
-        <span className="flex items-center gap-1" role="group" aria-label="View as">
-          <span>View as</span>
+    <div lang="en" className="border-b border-line bg-surface-2 text-caption text-text-2">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2 px-3 sm:gap-x-3 sm:px-5 lg:px-8">
+        <span className="font-semibold text-text">Demo</span>
+        <span className="hidden md:inline">Made-up people and data</span>
+        <span className="flex items-center gap-0.5" role="group" aria-label="View as">
+          <span className="mr-1 hidden sm:inline">View as</span>
           {demo.people.map((p) => {
             const on = p.userId === meId;
             return (
               <button key={p.userId} type="button" aria-pressed={on} disabled={busy != null && !on}
                 onClick={() => !on && viewAs(p.userId)}
                 title={`${p.name}, ${p.goal === "gain" ? "gaining" : "losing"}`}
-                className={`press flex h-11 items-center gap-1.5 rounded-lg px-2 ${on ? "bg-surface font-bold text-text" : "text-text-2"}`}>
-                <Avatar initial={p.initial} color={p.color} size={22} />
+                className={`press my-1 flex h-9 items-center gap-1.5 rounded-lg px-2 ${on ? "bg-surface font-semibold text-text shadow-[0_0_0_1px_var(--line)]" : "text-text-2 hover:text-text"}`}>
+                <Avatar initial={p.initial} color={p.color} size={20} />
                 <span>{p.name}</span>
               </button>
             );
           })}
         </span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <p role="status">{model}{err && <span className="ml-2 font-bold text-danger">{err}</span>}</p>
-        <span className="ml-auto flex items-center gap-1">
-          {!confirm && <LangSwitch className="text-text" />}
+        <p role="status" className="order-last w-full pb-2 lg:order-none lg:w-auto lg:pb-0">
+          {confirm ? "Restore the starting data for everyone using the demo?" : <><span className="md:hidden">Made-up data. </span>{model}</>}
+          {err && <span className="ml-2 font-semibold text-danger">{err}</span>}
+        </p>
+        <span className="ml-auto flex items-center">
           {confirm ? (
             <>
-              <span>Restore the starting data for everyone using the demo?</span>
-              <button type="button" className="press h-11 rounded-lg px-2 font-bold text-danger" disabled={busy != null} onClick={reset}>
+              <button type="button" className={`${btn} text-danger`} disabled={busy != null} onClick={reset}>
                 {busy === "reset" ? "Resetting…" : "Reset"}
               </button>
-              <button type="button" className="press h-11 rounded-lg px-2 font-bold" disabled={busy != null} onClick={() => setConfirm(false)}>Cancel</button>
+              <button type="button" className={`${btn} text-text`} disabled={busy != null} onClick={() => setConfirm(false)}>Cancel</button>
             </>
           ) : (
-            <button type="button" className="press h-11 rounded-lg px-2 font-bold text-text" onClick={() => setConfirm(true)}>Reset demo</button>
+            <>
+              <LangSwitch className="text-text" />
+              <button type="button" className={`${btn} text-text`} aria-label="Reset demo" onClick={() => setConfirm(true)}>
+                <span className="sm:hidden">Reset</span><span className="hidden sm:inline">Reset demo</span>
+              </button>
+            </>
           )}
         </span>
       </div>

@@ -47,7 +47,7 @@ Click in this order. Say one sentence per step.
 1. Open the demo link in a private window. No login, English, the Tonight screen. (`tonight-1440.png`)
 2. Point at the grey bar: made-up people, "View as" Alex or Sam, Reset demo.
 3. Click option 1. The panel opens with the two-person portion table from one pot, Total and rough range included. (`tonight-detail-1440.png`)
-4. Press **Cook this**, the one primary button on the screen. Both people's numbers change; a toast offers Undo. (`tonight-cooked-1440.png`)
+4. Press **Cook this**, the one primary button on the screen. Both people's numbers change; the panel shows each new number, what it was before dinner, and Undo. (`tonight-cooked-1440.png`)
 5. Press **Undo**. Both numbers go back.
 6. Click Alex in the inputs, then a logged meal: the Why panel. Press **Correct** on one item and change the grams. (`why-correct-1440.png`)
 7. Open **Activity**. The cook, the undo and the correction are all there, with who did each. Press **Apply** on the target proposal, then **Undo** on its row.

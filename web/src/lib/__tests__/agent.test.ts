@@ -5,6 +5,8 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 
 process.env.PGLITE_DIR = "memory://";
+// These tests cover the Chinese interface; English is the default.
+process.env.DEFAULT_LANG = "zh";
 delete process.env.GEMINI_API_KEY;
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));
 

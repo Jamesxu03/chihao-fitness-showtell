@@ -71,7 +71,8 @@ type ToastT = { id: number; text: string; action?: { label: string; run: () => v
 const ToastCtx = createContext<(t: Omit<ToastT, "id">) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+/** `lift` raises the toast above the chat's input bar; elsewhere it sits at the bottom of the window. */
+export function ToastProvider({ children, lift = false }: { children: ReactNode; lift?: boolean }) {
   const [toast, setToast] = useState<ToastT | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const show = useCallback((t: Omit<ToastT, "id">) => {
@@ -84,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       {toast && (
-        <div key={toast.id} className="pointer-events-none fixed inset-x-0 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 flex justify-center px-5" role="status">
+        <div key={toast.id} className={`pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-5 ${lift ? "bottom-[calc(140px+env(safe-area-inset-bottom))]" : "bottom-[calc(20px+env(safe-area-inset-bottom))]"}`} role="status">
           <div className="rise pointer-events-auto flex items-center gap-3 rounded-lg bg-ink py-2 pl-4 pr-2 text-white shadow-float">
             <span className="text-[15px]">{toast.text}</span>
             {toast.action && (

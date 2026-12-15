@@ -1,6 +1,6 @@
 # Challenge goal
 
-This branch (`challenge`) adapts 吃好练好 for a Product Design Show & Tell challenge.
+This branch (`challenge`) adapts "Eat well, train well" for a Product Design Show & Tell challenge.
 `main` is the original app as it stood on 6 Dec 2026. Everything done for the challenge is the diff `main...challenge`.
 
 The steps are in [CHALLENGE_PLAN.md](CHALLENGE_PLAN.md).

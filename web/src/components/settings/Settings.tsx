@@ -18,6 +18,7 @@ export type SettingsData = {
   ai: boolean;
   push: { configured: boolean; publicKey: string | null; subscribed: boolean };
   whoop: { configured: boolean; connected: boolean };
+  demo: object | null;
 };
 
 const field = "mt-1 h-12 w-full rounded-xl border border-control bg-surface px-4 text-[16px] outline-none focus:border-2 focus:border-primary";
@@ -181,6 +182,10 @@ export function SettingsView({ d, reload = async () => {} }: { d: SettingsData; 
       </Section>
       <div className="mt-4"><Button variant="primary" size="md" className="w-full" onClick={save} loading={saving}>{s.save}</Button></div>
 
+      {d.demo ? (
+        // A reviewer has nothing to set up: no keys, tokens, passwords or sign-out in the demo.
+        <Section title={s.other}><p className="text-text-2">{s.demoNote}</p></Section>
+      ) : (<>
       <Section title={s.notifications}>
         {!d.push.configured ? (
           <p className="text-text-2">{s.noPushKeys[0]}<code className={code}>npx web-push generate-vapid-keys</code>{s.noPushKeys[1]}</p>
@@ -234,6 +239,7 @@ export function SettingsView({ d, reload = async () => {} }: { d: SettingsData; 
         <p className="text-text-2">{d.ai ? s.aiOn : s.aiOff}</p>
         <div className="mt-3"><Button onClick={async () => { await api("/api/logout", { body: {} }); window.location.replace("/login"); }}>{s.signOut}</Button></div>
       </Section>
+      </>)}
     </main>
   );
 }

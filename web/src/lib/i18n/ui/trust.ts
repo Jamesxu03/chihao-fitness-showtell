@@ -9,6 +9,10 @@ export const trust = dict({
     // Sources and rough ranges (DESIGN.md, section 14)
     src: { photo: "photo estimate", typed: "typed", recipe: "recipe", label: "product label", table: "generic table", mixed: "mixed sources", none: "nothing logged yet" } as Record<Src, string>,
     range: (lo: string, hi: string) => `rough range ${lo}–${hi}`,
+    /** A range that starts below zero reads "−240 to 540": a dash after a minus sign is hard to read. */
+    span: (lo: string, hi: string, belowZero: boolean) => (belowZero ? `${lo} to ${hi}` : `${lo}–${hi}`),
+    rangeOf: (span: string) => `rough range ${span}`,
+    proteinSpan: (span: string) => `, ${span} g protein`,
     rangePct: (pct: number) => `rough range ±${pct}%`,
     srcLine: (src: string, range: string) => `${src} · ${range}`,
     rangeRow: "Rough range",
@@ -70,6 +74,9 @@ export const trust = dict({
   zh: {
     src: { photo: "照片估算", typed: "手动输入", recipe: "菜谱", label: "包装标签", table: "通用表", mixed: "多种来源", none: "还没记" },
     range: (lo, hi) => `粗略范围 ${lo}–${hi}`,
+    span: (lo, hi, belowZero) => (belowZero ? `${lo} 到 ${hi}` : `${lo}–${hi}`),
+    rangeOf: (span) => `粗略范围 ${span}`,
+    proteinSpan: (span) => `，蛋白质 ${span} 克`,
     rangePct: (pct) => `粗略范围 ±${pct}%`,
     srcLine: (src, range) => `${src} · ${range}`,
     rangeRow: "粗略范围",

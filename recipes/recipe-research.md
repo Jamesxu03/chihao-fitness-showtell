@@ -1,476 +1,476 @@
-# 两人餐食菜谱调研(英国 · Waitrose 采购)
+# Recipe research for two-person meals (UK · shopping at Waitrose)
 
-> 调研日期:2026-12-05
-> 对象:共用一个厨房的两个人。增肌的人什么都吃,可每周单独加几次三文鱼;减脂的人**不吃任何鱼/海鲜、猪肉、羊肉、鹿肉**。共享菜一律按减脂的人的限制来做。
-> 偏好:牛肉为主,最爱 Waitrose 牛小排(beef short ribs),都爱意大利菜;两人中有一人很难保持专注,所以界面要极简、做法要简单,优先:一锅出、电饭锅、烤盘、慢炖锅、批量做。
+> Research date: 2026-12-05
+> For: two people who share one kitchen. The muscle-gain person eats everything and can add salmon separately a few times a week; the fat-loss person **eats no fish/seafood, pork, lamb or venison**. Shared dishes always follow the fat-loss person's restrictions.
+> Preferences: mostly beef, with Waitrose beef short ribs the favourite, and both love Italian food; one of the two finds it very hard to stay focused, so the interface must be minimal and the methods simple, with priority given to: one-pot, rice cooker, baking tray, slow cooker, batch cooking.
 
-## 先读这几条
+## Read these first
 
-1. **数据规则**:下面的 URL 都是本次调研里真的搜到或打开过的。点赞、评分、热量和蛋白质只照抄来源给的数字。来源没给的就留空;写了「估算」的是我自己的估计。食材量都已按 2 人份粗略换算(批量菜另有说明)。
-2. **哪些来源打得开,哪些打不开**(说实话):
-   - ✅ 能打开全文:RecipeTin Eats、Pinch of Yum、Skinnytaste、Korean Bapsang、Tiger(虎牌电饭煲官网)、Andy Cooks、BBC Good Food 中东站(bbcgoodfoodme.com)、By Andrea Janssen、Seattle Times 存档、什么值得买(smzdm)。
-   - ⚠️ 只看到搜索摘要:**Waitrose 菜谱页**(直接抓取时连接被拒,数字和配料都来自搜索引擎摘要,做之前请在官网核对);**小红书**(网页要登录才能看,只拿到标题和搜索摘要,没登录也没绕过);**Reddit**(不允许抓取,搜索结果里也几乎没有 reddit.com 原帖,只有镜像站或媒体转述)。
-   - ❌ 打不开:**下厨房**(跳到人机验证 captcha,没去绕过)、知乎(返回空页)、BBC Good Food 英国站(屏蔽了爬虫)、Delicious magazine / Just One Cookbook / Eating Bird Food(403)。B 站的搜索结果和主题不相关。
-3. **减脂的人的「隐形海鲜」雷区**(很重要,app 应自动标红):**蚝油**(用牡蛎做的)、**鱼露**、**凤尾鱼/鳀鱼**(意式菜常见)、**伍斯特酱 Worcestershire sauce**(含凤尾鱼)、**多数韩式泡菜 kimchi**(常放鱼露或虾酱)、虾皮、XO 酱。替换建议:蚝油 → 素蚝油(香菇做的),或生抽加少许糖和老抽;凤尾鱼 → 少量白味噌或生抽;伍斯特酱 → 不含凤尾鱼的版本(如 Henderson's Relish,Waitrose 有没有货需确认);kimchi → 标明 vegan 的泡菜(看配料表)。
-4. **意式猪肉替换**:pancetta、guanciale、培根 → 直接不放,多加蘑菇(干牛肝菌 porcini 很提味),或者用 **bresaola(意式风干牛肉)**;煮汤时可以扔一块帕玛森芝士边(Parmesan rind)增加鲜味。
+1. **Data rules**: every URL below was actually found in a search or opened during this research. Likes, ratings, calories and protein are copied only from the figures the source gives. Where the source gives nothing, the field is left blank; anything marked "estimate" is my own estimate. Ingredient quantities have all been roughly scaled to serve 2 (batch dishes are noted separately).
+2. **Which sources opened and which did not** (to be honest):
+   - ✅ Full text opened: RecipeTin Eats, Pinch of Yum, Skinnytaste, Korean Bapsang, Tiger (the rice cooker brand's official site), Andy Cooks, BBC Good Food Middle East (bbcgoodfoodme.com), By Andrea Janssen, the Seattle Times archive, SMZDM ("What's Worth Buying").
+   - ⚠️ Search snippets only: **Waitrose recipe pages** (the connection was refused when fetched directly; the figures and ingredients all come from search engine snippets, so please check on the official site before cooking); **Xiaohongshu (RED)** (the web pages need a login, so I only got titles and search snippets; I did not log in or work around it); **Reddit** (does not allow scraping, and the search results contained almost no original reddit.com posts, only mirror sites or media reports).
+   - ❌ Could not open: **Xiachufang** (redirected to a captcha check, which I did not try to get round), Zhihu (returned an empty page), BBC Good Food UK (blocks crawlers), Delicious magazine / Just One Cookbook / Eating Bird Food (403). Bilibili's search results were not relevant to the topic.
+3. **"Hidden seafood" traps for the fat-loss person** (very important, the app should flag these in red automatically): **oyster sauce** (made from oysters), **fish sauce**, **anchovies** (common in Italian dishes), **Worcestershire sauce** (contains anchovies), **most Korean kimchi** (often contains fish sauce or shrimp paste), dried baby shrimp, XO sauce. Suggested swaps: oyster sauce → vegetarian oyster sauce (made from shiitake mushrooms), or light soy sauce with a little sugar and dark soy sauce; anchovies → a little white miso or light soy sauce; Worcestershire sauce → an anchovy-free version (such as Henderson's Relish; whether Waitrose stocks it needs checking); kimchi → kimchi labelled vegan (check the ingredients list).
+4. **Swapping out Italian pork**: pancetta, guanciale, bacon → simply leave them out and add more mushrooms (dried porcini add a lot of flavour), or use **bresaola (Italian air-dried beef)**; when making soup you can drop in a piece of Parmesan rind for extra savouriness.
 
-### 小红书「一锅出」热度背景(二手数据)
-小红书页面打不开,下面这些数字来自什么值得买文章的转述,**我没法核实原帖**:
-- 「一锅四吃」视频 22 万赞、9.7 万收藏;「打工人拒绝外卖一周晚餐不重样」合集 7.9 万赞、8.7 万收藏;低卡虾仁焖饭的收藏数比点赞还多。出处:https://post.smzdm.com/p/a70pdneg/
-- 「电饭锅一锅出,三菜一汤一主食」9.4 万赞、2455 条评论;「30 分钟 12 道低卡干净饭」1 万赞。出处:https://post.smzdm.com/p/apqvp8xx/
-- 两篇文章总结的评论区高频翻车点(建议 app 里做成提示):**米饭夹生**(加了菜后水要比平时**少一点**,因为肉和菜会出水);**土豆胡萝卜不熟**(切小块,或先单独煎/煮一下);**肉腥**(先焯水或煎上色);**嫩菜和鸡蛋最后放**;煮好后**焖 10 分钟**再开盖。
+### Background on Xiaohongshu (RED) "one-pot" popularity (second-hand data)
+The Xiaohongshu pages would not open; the figures below come from SMZDM articles that report them, and **I cannot verify the original posts**:
+- The "One pot, four dishes" video has 220,000 likes and 97,000 saves; the collection "Office workers say no to takeaway: a week of dinners with no repeats" has 79,000 likes and 87,000 saves; the low-calorie prawn one-pot rice has more saves than likes. Source: https://post.smzdm.com/p/a70pdneg/
+- "Rice cooker one-pot: three dishes, a soup and a staple" has 94,000 likes and 2455 comments; "12 low-calorie clean meals in 30 minutes" has 10,000 likes. Source: https://post.smzdm.com/p/apqvp8xx/
+- The most common failures in the comments, as summarised by the two articles (worth turning into tips in the app): **undercooked rice** (once other ingredients are added, use **slightly less** water than usual, because the meat and vegetables release water); **potatoes and carrots not cooked through** (cut them small, or fry/boil them separately first); **meat tasting gamey** (blanch it or brown it first); **add tender vegetables and eggs last**; once cooked, **leave to steam for 10 minutes** before lifting the lid.
 
 ---
 
-## 🏆 Top 10 首选(给这两个人)
+## 🏆 Top 10 picks (for these two people)
 
-| # | 菜名 | 类别 | 设备 | 为什么选它 |
+| # | Dish | Category | Equipment | Why it was chosen |
 |---|---|---|---|---|
-| 1 | S1 红酒炖牛小排 (RecipeTin Eats) | 4, 2 | 铸铁锅/烤箱 · 慢炖锅 · 高压锅 | 他们最爱的牛小排;评分 4.96(342 票);一份 44g 蛋白;3 种锅都写了时间,可一次做 4–5 份 |
-| 2 | S2 慢炖牛小排肉酱 Beef Rib Ragù (Waitrose) | 3, 4, 2 | 铸铁锅 | 意大利菜 + 牛小排二合一,而且是 Waitrose 自己的菜谱;一次做 8 份分装冷冻,一个月能吃好几顿 |
-| 3 | S6 高压锅牛小排肉酱 (Pinch of Yum) | 3, 4, 2 | 电压力锅 | 牛小排最快的做法,55 分钟出锅;用现成番茄酱,步骤很少 |
-| 4 | I4 托斯卡纳黑胡椒红酒炖牛肉 Peposo | 3, 2, 1 | 慢炖锅 | 只有 7 种材料,不用煎,全部倒进锅里就行;一份 44g 蛋白,很适合容易分心的人 |
-| 5 | R1 电饭锅一锅出鸡腿饭 (Andy Cooks) | 2 | 电饭锅 | 原方就是 2 人份,米和鸡一起按一次键;很适合一锅两吃 |
-| 6 | I2 一锅猎人烩鸡配米粒面 Cacciatore with orzo | 3, 2 | 烤盘/深烤盘 | 意大利菜,全程一个烤盘在烤箱里完成,米粒面 orzo 和鸡一起熟 |
-| 7 | F5 烤盘沙威玛鸡 (Skinnytaste) | 1, 2 | 烤盘 | 一份 370 kcal、40g 蛋白;切好拌好送进烤箱,中间不用管 |
-| 8 | I6 一锅牛肉千层面 ricotta & basil (Waitrose) | 3, 1 | 一个锅 | 用 5% 瘦牛肉末加扁豆,一份 440 kcal、38g 蛋白;减脂的人想吃千层面时首选 |
-| 9 | F1 小红书「260 大卡懒人牛肉煲」 | 1, 2 | 一个锅 | 牛肉减脂餐,整锅 260 kcal、31g 蛋白(博主自己算的) |
-| 10 | S3 酱香黏糯焖牛小排 Sticky soy-braised (Waitrose) | 4, 2 | 铸铁锅 · 高压锅 · 慢炖锅 | Waitrose 原版牛小排,用料都在 Waitrose 买得到;三种锅都有时间;配米饭,增肌的人多吃饭,减脂的人多吃菜 |
+| 1 | S1 Braised Beef Short Ribs in Red Wine Sauce (RecipeTin Eats) | 4, 2 | Cast-iron casserole/oven · slow cooker · pressure cooker | Their favourite, beef short ribs; rated 4.96 (342 votes); 44g protein per serving; times are given for all 3 kinds of pot, and you can make 4–5 servings at once |
+| 2 | S2 Slow-cooked Beef Rib Ragù (Waitrose) | 3, 4, 2 | Cast-iron casserole | Italian food and beef short ribs in one, and it is Waitrose's own recipe; make 8 servings at once, portion and freeze, enough for several meals over a month |
+| 3 | S6 Instant Pot Short Rib Ragu (Pinch of Yum) | 3, 4, 2 | Electric pressure cooker | The fastest way to cook short ribs, ready in 55 minutes; uses ready-made tomato sauce and has very few steps |
+| 4 | I4 Peposo, Tuscan beef stewed in red wine and black pepper | 3, 2, 1 | Slow cooker | Only 7 ingredients, no browning, just tip everything into the pot; 44g protein per serving, well suited to someone who is easily distracted |
+| 5 | R1 Rice Cooker Chicken Rice (Andy Cooks) | 2 | Rice cooker | The original recipe already serves 2, and the rice and chicken cook together at one press of the button; well suited to one pot, two plates |
+| 6 | I2 Chicken Cacciatore One-pot with Orzo | 3, 2 | Baking tray/deep roasting tin | Italian, done from start to finish in one tin in the oven, with the orzo cooking along with the chicken |
+| 7 | F5 Chicken Shawarma Sheet Pan Dinner (Skinnytaste) | 1, 2 | Baking tray | 370 kcal and 40g protein per serving; chop, toss and put in the oven, with nothing to do in between |
+| 8 | I6 One-pan Beef Lasagne with Ricotta & Basil (Waitrose) | 3, 1 | One pan | Uses 5% fat lean beef mince plus lentils, 440 kcal and 38g protein per serving; first choice when the fat-loss person wants lasagne |
+| 9 | F1 Xiaohongshu "260 kcal lazy beef pot" | 1, 2 | One pot | A beef fat-loss meal, 260 kcal and 31g protein for the whole pot (the blogger's own calculation) |
+| 10 | S3 Sticky Soy-braised Beef Short Ribs (Waitrose) | 4, 2 | Cast-iron casserole · pressure cooker · slow cooker | Waitrose's own short rib recipe, with every ingredient available at Waitrose; times for all three kinds of pot; served with rice, so the muscle-gain person eats more rice and the fat-loss person eats more vegetables |
 
-**一锅两吃的通用规则**(下面每道菜都适用,只在需要时另写):整锅按「肉 + 菜 + 汁」一起做,**碳水分开装**:增肌的人约 200–250g 熟饭/面并多拿 30–50% 的肉;减脂的人约 80–100g 熟饭/面(或换成菜花碎、多一份蔬菜),拿瘦一点的肉块,牛小排的汁要先撇去表面的油。增肌的人每周 2–3 次可以另外烤一块三文鱼(烤箱同温度放进去烤 12–15 分钟),**单独装盘,不要碰到共用的锅**。
-
----
-
-## 类别说明
-1 = 减脂高蛋白 · 2 = 一锅出/电饭锅/慢炖/烤盘 · 3 = 意大利菜 · 4 = 牛小排
+**General rules for one pot, two plates** (these apply to every dish below and are only spelled out again where needed): cook the whole pot as "meat + vegetables + sauce" together and **plate the carbs separately**: the muscle-gain person has about 200–250g cooked rice/pasta and takes 30–50% more meat; the fat-loss person has about 80–100g cooked rice/pasta (or swaps it for cauliflower rice or an extra portion of vegetables), takes the leaner pieces of meat, and skims the fat off the surface of the short rib sauce first. 2–3 times a week the muscle-gain person can roast a piece of salmon separately (put it in the oven at the same temperature for 12–15 minutes), **plated separately and kept away from the shared pot**.
 
 ---
 
-## A. 牛小排专区(类别 4)
-
-### S1 红酒炖牛小排 Braised Beef Short Ribs in Red Wine Sauce
-- **类别**:4, 2 · **来源**:RecipeTin Eats https://www.recipetineats.com/braised-beef-short-ribs-in-red-wine-sauce/
-- **热度**:4.96/5(342 票),817 条评论;搜「短肋排 最佳做法」时它是被引用最多的一篇
-- **2 人份食材**:牛小排 2–3 块(约 800g–1kg,带骨)、洋葱 ½、胡萝卜 1、芹菜 1 根、蒜 2 瓣、番茄膏 1 汤匙、干红 250ml、牛高汤 250ml、百里香、月桂叶
-- **步骤**:① 牛排调味后煎上色 ② 炒洋葱、胡萝卜、芹菜、蒜,再加番茄膏 ③ 倒红酒和高汤,把牛排放回去泡在汁里 ④ 盖盖慢炖到肉一戳就散 ⑤ 捞出肉,把汁收浓或过滤后浇上
-- **时间/设备**:烤箱 160°C 3 小时 / 灶上小火 2.5 小时 / 高压锅 1 小时 / 慢炖锅低档 8 小时或高档 5 小时
-- **减脂的人能吃吗**:能
-- **Waitrose**:牛小排、红酒、高汤块都好买
-- **一锅两吃**:✅ 增肌的人配土豆泥或意面,减脂的人配菜花泥或烤蔬菜,汁冷藏后把凝固的油刮掉
-- **能提前做吗**:✅ 隔夜更好吃,能放 3 天,也能冷冻
-- **营养**:545 kcal,44g 蛋白/份(来源给的,按 5 份算)
-
-### S2 慢炖牛小排肉酱 Slow-cooked Beef Rib Ragù
-- **类别**:3, 4, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/slow-cooked-beef-rib-ragu(只看到搜索摘要)
-- **热度**:4 星(9 条评价)
-- **食材**(原方 8 人份,建议照原量做、分装冷冻):牛小排 2kg、胡萝卜、芹菜、洋葱、蒜、迷迭香、月桂叶、罐头碎番茄、浓郁型红酒 500ml
-- **步骤**:① 牛排裹一层面粉,煎上色 ② 放进铸铁锅,加蔬菜、红酒、番茄 ③ 小火炖约 3 小时,到肉能拆开 ④ 把汁过滤后收浓,肉撕碎放回去 ⑤ 配土豆泥、意面或软玉米糊 polenta
-- **时间/设备**:总共约 3.5 小时 · 铸铁锅(也可以改成慢炖锅,按 S1 的时间)
-- **减脂的人能吃吗**:能
-- **Waitrose**:原方就是 Waitrose 的;polenta 也有卖
-- **一锅两吃**:✅ 增肌的人吃宽面 pappardelle,减脂的人少放一点面、多配烤西葫芦,或者直接吃一碗肉酱配沙拉
-- **能提前做吗**:✅ 很适合冷冻分装
-- **营养**:来源没给
-
-### S3 酱香黏糯焖牛小排 Sticky Soy-braised Beef Short Ribs
-- **类别**:4, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/sticky-soy-braised-beef-short-ribs(只看到搜索摘要)
-- **食材**(原方 4 人份,2 人吃两顿):牛小排 1kg、小葱头 shallot 400g、蒜、姜、八角、老抽、牛高汤 500ml、青柠 1 个
-- **步骤**:① 牛排煎上色 ② 炒 shallot、蒜、姜,加入液体 ③ 盖盖小火炖 2–3 小时 ④ 开盖再炖 40–45 分钟收汁 ⑤ 静置 15 分钟,挤青柠汁
-- **时间/设备**:约 4 小时 20 分钟;旧版菜谱写了高压锅 50–60 分钟、慢炖锅低档 6–8 小时
-- **减脂的人能吃吗**:能
-- **Waitrose**:八角、老抽都有(老抽认 dark soy sauce)
-- **一锅两吃**:✅ 增肌的人配黏米饭或芥末土豆泥,减脂的人配蒸西兰花或小白菜
-- **能提前做吗**:✅ 能放 3 天
-- **营养**:来源没给
-
-### S4 慢炖牛小排塞烤土豆 Slow-cooked Beef Short Rib & Jackets
-- **类别**:4, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/slow-cooked-beef-short-rib-jackets(只看到搜索摘要)
-- **食材**(原方 6 人份):牛小排、琥珀艾尔啤酒 400ml、老抽 2 汤匙、生抽 1 汤匙、大烤土豆、橄榄油,吃的时候淋点米醋
-- **步骤**:① 牛排煎好,倒啤酒煮开 ② 加约 400ml 水和两种酱油 ③ 盖盖进烤箱 3–3.5 小时,土豆放在旁边的烤架上一起烤 ④ 肉撕碎拌回汁里,塞进切开的土豆
-- **时间/设备**:准备 15 分钟,烹饪约 4 小时 · 烤箱一次出两样
-- **减脂的人能吃吗**:能
-- **一锅两吃**:✅ 增肌的人吃一整个土豆,减脂的人吃半个配沙拉
-- **能提前做吗**:✅ 原文说可以提前做好,吃的时候再热
-- **营养**:来源没给
-
-### S5 烤箱 BBQ 牛小排 Barbecue Beef Short Ribs
-- **类别**:4, 2 · **来源**:Waitrose https://waitrose.com/ecom/recipe/barbecue-beef-short-ribs(只看到搜索摘要)
-- **食材**:牛小排、伍斯特酱、第戎芥末、烟熏红椒粉,摘要里还提到波本威士忌
-- **步骤**:涂酱 → 烤箱预热 150°C 低温慢烤 → 最后刷酱烤上色
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:伍斯特酱里有凤尾鱼,要换成不含鱼的版本,或者用生抽加苹果醋代替
-- **一锅两吃**:✅ 增肌的人配烤土豆,减脂的人配卷心菜沙拉
-- **能提前做吗**:✅
-- **营养**:来源没给
-
-### S6 高压锅牛小排肉酱 Instant Pot Short Rib Ragu
-- **类别**:3, 4, 2 · **来源**:Pinch of Yum https://pinchofyum.com/instant-pot-short-rib-ragu
-- **热度**:4.9/5(81 条评价)
-- **2 人份食材**(原方 8 份,建议做一半):带骨牛小排约 450g、洋葱 ½、蒜 1 瓣、红酒 2 汤匙、现成意面番茄酱约 350g、水少量、辣椒碎;意面或 gnocchi
-- **步骤**:① 用压力锅的炒菜档把牛排煎上色 ② 炒洋葱和蒜,倒红酒把锅底的焦香刮起来 ③ 加番茄酱和水,用炖肉档压 35 分钟,自然泄压 ④ 拆肉去骨,把汁收稠并撇油
-- **时间/设备**:总共 55 分钟 · 电压力锅
-- **减脂的人能吃吗**:能(现成番茄酱要看配料表,有的含凤尾鱼)
-- **Waitrose**:Waitrose 自有品牌的番茄酱就行
-- **一锅两吃**:✅ 增肌的人吃意面,减脂的人少放意面,多加菠菜
-- **能提前做吗**:✅
-- **营养**:317 kcal,23.6g 蛋白/份(来源给的,8 份,不含意面)
-
-### S7 韩式炖牛小排 Galbi-jjim(갈비찜)
-- **类别**:4, 2 · **来源**:Korean Bapsang https://www.koreanbapsang.com/galbijjim-korean-braised-beef-short/ ;Maangchi 版本 https://www.maangchi.com/recipe/galbi-jjim(只看到评论区片段)
-- **2 人份食材**:韩式切法的牛小排约 800g、生抽、味醂或糖、蒜、姜、洋葱、白萝卜、香菇、胡萝卜、葱、芝麻油;Korean Bapsang 原方用梨来腌肉嫩肉
-- **步骤**:① 泡水 30 分钟去血 ② 和香料一起焯 10 分钟,留着汤 ③ 汤冷藏后去掉油 ④ 拌好酱汁(可以提前一天)⑤ 加汤煮 20–30 分钟,再放萝卜、菇、胡萝卜煮 20 分钟 ⑥ 开盖收汁,淋芝麻油
-- **时间/设备**:炖约 60–70 分钟 · 一个锅(高压锅也行)
-- **减脂的人能吃吗**:能(原方没有海鲜)
-- **Waitrose**:白萝卜可以用 mooli 或 daikon,没有就用芜菁 turnip;梨换成 Conference 梨;Waitrose 的肋排一般是英式厚切,请肉柜切成 5cm 小段
-- **一锅两吃**:✅ 增肌的人配米饭,减脂的人多吃萝卜和菇
-- **能提前做吗**:✅ 能放 3 天
-- **营养**:来源没给
-
-### S8 电饭锅韩式泡菜炖牛小排 Korean Braised Short Ribs in a Rice Cooker
-- **类别**:4, 2 · **来源**:Tiger 虎牌官网 https://www.tiger-corporation.com/en/usa/feature/recipe/rice-cooker/korean-braised-short-ribs-in-a-rice-cooker/
-- **食材**(原方 3–4 人份):牛小排 450g、洋葱、土豆 1 个、胡萝卜 2 根、荷兰豆 60g、泡菜 1 杯、蒜、生抽 2 汤匙、糖 1 汤匙、豆瓣酱 tobanjan 1 茶匙、牛高汤 1 杯、水 1 杯
-- **步骤**:① 煎牛排(可省)② 电饭锅选慢炖 Slow Cook 档,放牛排、洋葱、泡菜和调料,煮 60 分钟 ③ 加土豆、胡萝卜、荷兰豆,煮 30 分钟 ④ 搅一搅调味,再煮 30 分钟
-- **时间/设备**:约 2 小时 15 分钟 · **电饭锅(要有慢炖档)**
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:泡菜必须选 vegan 版(很多泡菜放了鱼露或虾酱);豆瓣酱可以换成韩式辣酱 gochujang
-- **Waitrose**:泡菜和 gochujang 以店里实际有货为准
-- **一锅两吃**:✅
-- **能提前做吗**:✅
-- **营养**:来源没给
-
-### S9 五香香茅焖牛小排 Five Spice & Lemongrass Short Ribs
-- **类别**:4, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/five-spice-lemongrass-short-ribs(只看到搜索摘要)
-- **概要**:盖着铸铁锅进烤箱焖,总共约 3.5 小时;Waitrose 播客 Dish 推荐配 Penfolds Shiraz
-- **减脂的人能吃吗**:要先确认配料表里有没有鱼露(越南风味的菜经常放),有就用生抽代替
-- **一锅两吃**:✅ · **能提前做吗**:✅ · **营养**:来源没给
-
-### S10 仙粉黛红酒焖牛肋配柑橘 Gremolata
-- **类别**:4, 3 · **来源**:Waitrose https://www.waitrose.com/content/waitrose/en/home/recipes/recipe_directory/z/zinfandel-beef-ribswithcitrusgremolata.html(只看到搜索摘要,第二次搜索没能确认详情)
-- **概要**:红酒低温慢焖,最后撒一把 gremolata(柠檬皮 + 欧芹 + 蒜)。可以直接把 S1 的做法和 I8 的 gremolata 拼起来
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ · **能提前做吗**:✅
-
-### S11 牛小排羽衣甘蓝汤面配辣椒油 Beef Short Rib & Kale Noodle Soup
-- **类别**:4, 1 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/beef-short-rib-kale-noodle-soup-with-chilli-oil(只看到搜索摘要)
-- **概要**:先把牛小排炖到脱骨,炖肉的汤直接当面汤
-- **减脂的人能吃吗**:能(辣椒油要看配料,有的放了虾米)
-- **一锅两吃**:✅ 增肌的人面多,减脂的人面少、甘蓝多,也可以把面换成魔芋面(Waitrose 有 konjac noodles 的话)
-- **能提前做吗**:✅ 汤和肉分开放,能放 3 天
-
-### S12 高压锅红烧牛排骨(下厨房)
-- **类别**:4, 2 · **来源**:下厨房搜索摘要(页面要人机验证打不开,**具体 URL 没核实**)
-- **概要**:冷水下锅加料酒焯水 → 小火把肥肉的牛油煸出来,再把排骨炒干到焦香 → 加冰糖、酱油 → 高压锅压约 25 分钟 → 大火收汁
-- **减脂的人能吃吗**:能(不放蚝油就行)
-- **Waitrose**:冰糖换成白砂糖或 demerara 糖;料酒换成 dry sherry
-- **一锅两吃**:✅ · **能提前做吗**:✅
-
-### S13 白萝卜清炖牛小排汤(小红书)
-- **类别**:4, 1, 2 · **来源**:小红书问答聚合页「如何炖牛排骨汤」https://www.xiaohongshu.com/mobile/question/7891(只有搜索摘要)
-- **步骤**:① 冷水下锅,加料酒、姜片焯水,把血沫去干净 ② 换清水,加姜和一整个洋葱切块,大火开后转小火炖 1 小时以上 ③ 捞掉洋葱和姜,放白萝卜再炖 20 分钟 ④ 出锅前再放盐、白胡椒、葱花
-- **时间/设备**:约 1.5–2 小时 · 一个锅(高压锅能缩短到 30–40 分钟)
-- **减脂的人能吃吗**:能,**是牛小排里最适合减脂的做法**(汤冷了以后把油刮掉)
-- **一锅两吃**:✅ 增肌的人加米饭或面,减脂的人喝汤吃萝卜
-- **能提前做吗**:✅ · **营养**:来源没给
-
-### S14 电饭锅牛小排焖饭(改编)
-- **类别**:4, 2 · **来源**:这是**我改编的**,参考了小红书「高压锅炖牛排骨」https://www.xiaohongshu.com/mobile/question/2178866 和下厨房「排骨焖饭」的搜索摘要。**搜索结果里没有找到原样的牛小排焖饭菜谱**
-- **思路**:牛小排肉厚,不能生的直接和米一起焖。先用 S3 或 S13 的方法(或高压锅 25–30 分钟)把肉炖到七八成软 → 拆骨切块,连少量汤汁铺在洗好的米上,水比平时少 ⅓ → 按煮饭键 → 焖 10 分钟后拌开
-- **减脂的人能吃吗**:能 · **一锅两吃**:⚠️ 饭和肉已经混在一起,只能按盛的多少来分,减脂的人那份旁边多配一盘菜
-- **能提前做吗**:✅ 炖好的肉可以冷冻,想吃的时候直接焖饭
+## Category key
+1 = high-protein fat loss · 2 = one-pot/rice cooker/slow cooker/baking tray · 3 = Italian · 4 = beef short ribs
 
 ---
 
-## B. 意大利菜(类别 3)
+## A. Beef short ribs (category 4)
 
-### I1 Marcella Hazan 博洛尼亚肉酱 Bolognese
-- **类别**:3 · **来源**:Seattle Times 转载 https://archive.seattletimes.com/archive/20060510/bolognese10/recipe-marcella-hazans-bolognese-sauce ;NYT Cooking 的版本说至少要 4 小时
-- **2 人份 ×2 顿食材**:牛肉末(chuck 部位)340g、洋葱、芹菜、胡萝卜、全脂牛奶 240ml、干白 240ml、整颗番茄罐头约 350g、肉豆蔻、黄油加一点油
-- **步骤**:① 黄油加油炒软洋葱,再放芹菜和胡萝卜 ② 下牛肉末炒散,调味 ③ 倒牛奶煮到收干,磨一点肉豆蔻 ④ 倒白酒煮到收干,再加番茄 ⑤ 开盖用最小火炖 3 小时以上,干了就加水
-- **设备**:一个厚底锅;也可以在第 ④ 步后移进慢炖锅,用低档(这是我的改法)
-- **减脂的人能吃吗**:能,**原方只用牛肉**,不用像现代版那样加猪肉
-- **一锅两吃**:✅ 增肌的人吃一大盘意面,减脂的人少吃点面,配烤西葫芦条或蔬菜面
-- **能提前做吗**:✅ 很适合批量冷冻 · **营养**:来源没给
+### S1 Braised Beef Short Ribs in Red Wine Sauce
+- **Category**: 4, 2 · **Source**: RecipeTin Eats https://www.recipetineats.com/braised-beef-short-ribs-in-red-wine-sauce/
+- **Popularity**: 4.96/5 (342 votes), 817 comments; when searching for "short ribs best method" it was the most-cited article
+- **Ingredients for 2**: 2–3 beef short ribs (about 800g–1kg, bone-in), ½ onion, 1 carrot, 1 celery stick, 2 garlic cloves, 1 tbsp tomato purée, 250ml dry red wine, 250ml beef stock, thyme, bay leaves
+- **Steps**: ① Season the ribs and brown them ② Fry the onion, carrot, celery and garlic, then add the tomato purée ③ Pour in the wine and stock and return the ribs so they sit in the liquid ④ Cover and cook slowly until the meat falls apart when prodded ⑤ Lift out the meat, then reduce or strain the sauce and pour it over
+- **Time/equipment**: oven at 160°C for 3 hours / hob on a low heat for 2.5 hours / pressure cooker 1 hour / slow cooker 8 hours on low or 5 hours on high
+- **OK for the fat-loss person?**: Yes
+- **Waitrose**: beef short ribs, red wine and stock cubes are all easy to buy
+- **One pot, two plates**: ✅ The muscle-gain person has it with mash or pasta, the fat-loss person with cauliflower mash or roasted vegetables; chill the sauce and scrape off the set fat
+- **Make ahead?**: ✅ Tastes better the next day, keeps for 3 days and can be frozen
+- **Nutrition**: 545 kcal, 44g protein/serving (source figure, based on 5 servings)
 
-### I2 一锅猎人烩鸡配米粒面 Chicken Cacciatore One-pot with Orzo
-- **类别**:3, 2 · **来源**:BBC Good Food(中东站)https://www.bbcgoodfoodme.com/recipes/chicken-cacciatore-one-pot-orzo/ ;Waitrose 的同款(6 人份,约 50 分钟)https://www.waitrose.com/ecom/recipe/chicken-cacciatore
-- **2 人份食材**:带骨带皮鸡腿 3 个、米粒面 orzo 150g、樱桃番茄罐头 1 罐、红酒 125ml、洋葱 ½、蒜 1 瓣、鸡汤块 ½ 块(加 150ml 水)、香醋 ½ 汤匙、香草;可选刺山柑和绿橄榄
-- **步骤**:① 鸡腿皮朝上,220°C 烤 20–25 分钟到皮脆 ② 取出鸡,烤盘里放洋葱和蒜烤软 ③ 倒入红酒、番茄、高汤、orzo、香醋 ④ 把鸡放回去再烤约 20 分钟,静置 10 分钟
-- **时间/设备**:准备 5 分钟,烹饪 55 分钟 · 一个深烤盘
-- **减脂的人能吃吗**:能(没有培根和凤尾鱼)
-- **一锅两吃**:✅ 减脂的人吃去皮的鸡加小半份 orzo,再配沙拉
-- **能提前做吗**:✅ 能放 3 天(orzo 会吸汁,热的时候加一点水)
-- **营养**:573 kcal,26g 蛋白/份(来源给的,按 4 份算)
+### S2 Slow-cooked Beef Rib Ragù
+- **Category**: 3, 4, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/slow-cooked-beef-rib-ragu (search snippet only)
+- **Popularity**: 4 stars (9 reviews)
+- **Ingredients** (the original serves 8; best made in full, then portioned and frozen): 2kg beef short ribs, carrot, celery, onion, garlic, rosemary, bay leaves, tinned chopped tomatoes, 500ml full-bodied red wine
+- **Steps**: ① Coat the ribs in flour and brown them ② Put them in a cast-iron casserole with the vegetables, red wine and tomatoes ③ Simmer gently for about 3 hours, until the meat can be pulled apart ④ Strain and reduce the sauce, shred the meat and return it ⑤ Serve with mash, pasta or soft polenta
+- **Time/equipment**: about 3.5 hours in total · cast-iron casserole (can also be done in a slow cooker, using the S1 times)
+- **OK for the fat-loss person?**: Yes
+- **Waitrose**: the original recipe is Waitrose's own; polenta is sold there too
+- **One pot, two plates**: ✅ The muscle-gain person has pappardelle; the fat-loss person has a little less pasta and more roasted courgette, or simply a bowl of ragù with salad
+- **Make ahead?**: ✅ Very good for freezing in portions
+- **Nutrition**: not given by the source
 
-### I3 RecipeTin 猎人烩鸡 Chicken Cacciatore
-- **类别**:3, 2 · **来源**:https://www.recipetineats.com/chicken-cacciatore-italian-chicken-stew/
-- **热度**:4.91/5(50 票)
-- **2 人份食材**:带骨鸡腿 2 个、鸡小腿 2 个、洋葱 ½、蘑菇 125g、红甜椒 1 个、番茄膏、红酒、鸡汤、碎番茄 ½ 罐、卡拉马塔橄榄、迷迭香、月桂叶
-- **步骤**:煎鸡 → 炒香料和蔬菜 → 加番茄膏 → 倒红酒收掉约 75% → 加高汤和番茄,鸡放回去盖盖炖 20 分钟 → 开盖加橄榄再炖 10 分钟
-- **时间/设备**:约 70 分钟 · 一个锅
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:原方里可选的 3 条凤尾鱼要去掉,原作者建议的替代品鱼露也不能用,改放 1 茶匙白味噌或生抽
-- **一锅两吃**:✅ 增肌的人配土豆泥,减脂的人配菜花泥
-- **能提前做吗**:✅ · **营养**:495 kcal,37g 蛋白/份(来源给的,6 份,不含土豆泥)
+### S3 Sticky Soy-braised Beef Short Ribs
+- **Category**: 4, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/sticky-soy-braised-beef-short-ribs (search snippet only)
+- **Ingredients** (the original serves 4, so two meals for 2): 1kg beef short ribs, 400g shallots, garlic, ginger, star anise, dark soy sauce, 500ml beef stock, 1 lime
+- **Steps**: ① Brown the ribs ② Fry the shallots, garlic and ginger, then add the liquid ③ Cover and simmer gently for 2–3 hours ④ Uncover and simmer for another 40–45 minutes to reduce the sauce ⑤ Rest for 15 minutes, then squeeze over the lime juice
+- **Time/equipment**: about 4 hours 20 minutes; an older version of the recipe gives 50–60 minutes in a pressure cooker or 6–8 hours on low in a slow cooker
+- **OK for the fat-loss person?**: Yes
+- **Waitrose**: star anise and dark soy sauce are both stocked (look for the label "dark soy sauce")
+- **One pot, two plates**: ✅ The muscle-gain person has it with sticky rice or mustard mash, the fat-loss person with steamed broccoli or pak choi
+- **Make ahead?**: ✅ Keeps for 3 days
+- **Nutrition**: not given by the source
 
-### I4 托斯卡纳黑胡椒红酒炖牛肉 Peposo
-- **类别**:3, 2, 1 · **来源**:By Andrea Janssen https://www.byandreajanssen.com/peposo-italian-slow-cooked-beef-in-red-wine/
-- **热度**:还没有评分
-- **2 人份 ×2 顿食材**:牛肩肉 chuck 约 900g(Waitrose 可以用 braising steak 或 beef shin)、蒜 6 瓣、迷迭香 3 枝、黑胡椒粒 3 汤匙、基安蒂 Chianti 红酒 300ml、盐、月桂叶 2 片
-- **步骤**:① 牛肉切 2–3cm 的块 ② 所有材料倒进慢炖锅,**不用先煎** ③ 低档炖 6–8 小时 ④ 挑掉香草,调味
-- **时间/设备**:动手约 10 分钟 · 慢炖锅
-- **减脂的人能吃吗**:能
-- **一锅两吃**:✅ 增肌的人配烤面包或 polenta,减脂的人配四季豆或菠菜
-- **能提前做吗**:✅ 能放 3 天,也能冷冻
-- **营养**:491 kcal,44g 蛋白/份(来源给的,4 份)
+### S4 Slow-cooked Beef Short Rib & Jackets
+- **Category**: 4, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/slow-cooked-beef-short-rib-jackets (search snippet only)
+- **Ingredients** (the original serves 6): beef short ribs, 400ml amber ale, 2 tbsp dark soy sauce, 1 tbsp light soy sauce, large baking potatoes, olive oil, with a splash of rice vinegar to serve
+- **Steps**: ① Brown the ribs, pour in the ale and bring to the boil ② Add about 400ml water and the two soy sauces ③ Cover and cook in the oven for 3–3.5 hours, with the potatoes baking on the oven shelf alongside ④ Shred the meat, stir it back into the sauce and spoon it into the split potatoes
+- **Time/equipment**: 15 minutes prep, about 4 hours cooking · the oven turns out both things at once
+- **OK for the fat-loss person?**: Yes
+- **One pot, two plates**: ✅ The muscle-gain person has a whole potato, the fat-loss person half a potato with salad
+- **Make ahead?**: ✅ The original says it can be made ahead and reheated to serve
+- **Nutrition**: not given by the source
 
-### I5 一锅牛肉扁豆千层面 One-pan Beef & Lentil Lasagne
-- **类别**:3, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/one-pan-beef-lentil-lasagne(只看到搜索摘要)
-- **热度**:3.5/5(13 条评价)
-- **食材**(原方 4 人份):15% 脂肪的牛肉末 750g、扁豆罐头 400g、番茄泥 passata、千层面皮
-- **时间/设备**:约 35 分钟 · 一个平底锅
-- **减脂的人能吃吗**:能
-- **一锅两吃**:✅ 增肌的人吃两块,减脂的人吃一块配沙拉
-- **能提前做吗**:✅
-- **营养**:页面写的是 737 kcal、57.5g 蛋白,摘要没说明是不是每份(从数字看应该是每份)
+### S5 Barbecue Beef Short Ribs
+- **Category**: 4, 2 · **Source**: Waitrose https://waitrose.com/ecom/recipe/barbecue-beef-short-ribs (search snippet only)
+- **Ingredients**: beef short ribs, Worcestershire sauce, Dijon mustard, smoked paprika; the snippet also mentions bourbon
+- **Steps**: coat with the sauce → slow-roast at a low temperature in an oven preheated to 150°C → brush with sauce at the end and roast until browned
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: Worcestershire sauce contains anchovies, so swap it for a fish-free version, or use light soy sauce plus cider vinegar instead
+- **One pot, two plates**: ✅ The muscle-gain person has it with roast potatoes, the fat-loss person with coleslaw
+- **Make ahead?**: ✅
+- **Nutrition**: not given by the source
 
-### I6 一锅牛肉千层面 One-pan Beef Lasagne with Ricotta & Basil
-- **类别**:3, 1, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/one-pan-beef-lasagne-with-ricotta-basil(只看到搜索摘要)
-- **食材**:5% 瘦牛肉末、扁豆罐头、ricotta 芝士、罗勒、千层面皮
-- **减脂的人能吃吗**:能,**是千层面里最适合减脂的人减脂的一款**
-- **一锅两吃**:✅ · **能提前做吗**:✅
-- **营养**:页面写 440 kcal、38g 蛋白(没写明是不是每份)
+### S6 Instant Pot Short Rib Ragu
+- **Category**: 3, 4, 2 · **Source**: Pinch of Yum https://pinchofyum.com/instant-pot-short-rib-ragu
+- **Popularity**: 4.9/5 (81 reviews)
+- **Ingredients for 2** (the original makes 8 servings; halving it is suggested): about 450g bone-in beef short ribs, ½ onion, 1 garlic clove, 2 tbsp red wine, about 350g ready-made tomato pasta sauce, a little water, chilli flakes; pasta or gnocchi
+- **Steps**: ① Brown the ribs using the pressure cooker's sauté setting ② Fry the onion and garlic, then pour in the wine and scrape up the browned bits from the base ③ Add the tomato sauce and water, cook for 35 minutes on the meat/stew setting and let the pressure release naturally ④ Take the meat off the bone, then thicken the sauce and skim off the fat
+- **Time/equipment**: 55 minutes in total · electric pressure cooker
+- **OK for the fat-loss person?**: Yes (check the ingredients list on ready-made tomato sauce, as some contain anchovies)
+- **Waitrose**: Waitrose own-brand tomato sauce will do
+- **One pot, two plates**: ✅ The muscle-gain person has pasta; the fat-loss person has less pasta and more spinach
+- **Make ahead?**: ✅
+- **Nutrition**: 317 kcal, 23.6g protein/serving (source figure, 8 servings, pasta not included)
 
-### I7 牛肉丸白豆一锅炖 Meatball & Cannellini Bean One-pot
-- **类别**:3, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/meatball-and-cannellini-bean-one-pot(只看到搜索摘要)
-- **2 人份食材**:牛肉丸约 170g(原方是 Eat Flexi 牛肉番茄红椒丸)、洋葱、蒜、胡萝卜、月桂叶、红酒 60ml、番茄膏、白腰豆 1 罐、牛高汤约 375ml、百里香、黑叶甘蓝 cavolo nero
-- **步骤**:煎肉丸 → 炒香料 → 加红酒、番茄膏、豆子和高汤 → 肉丸放回去炖约 15 分钟 → 拌进甘蓝
-- **时间/设备**:约 50 分钟 · 一个锅
-- **减脂的人能吃吗**:能(买肉丸时确认是纯牛肉的)
-- **一锅两吃**:✅ 增肌的人加一块面包,减脂的人不吃面包
-- **能提前做吗**:✅ · **营养**:约 535 kcal、25g 蛋白、13g 纤维/份(来源给的)
+### S7 Korean Braised Beef Short Ribs, Galbi-jjim (갈비찜)
+- **Category**: 4, 2 · **Source**: Korean Bapsang https://www.koreanbapsang.com/galbijjim-korean-braised-beef-short/ ; Maangchi's version https://www.maangchi.com/recipe/galbi-jjim (only fragments of the comments section seen)
+- **Ingredients for 2**: about 800g Korean-cut beef short ribs, light soy sauce, mirin or sugar, garlic, ginger, onion, white radish, shiitake mushrooms, carrot, spring onions, sesame oil; the Korean Bapsang original uses pear to marinate and tenderise the meat
+- **Steps**: ① Soak in water for 30 minutes to draw out the blood ② Blanch with the aromatics for 10 minutes and keep the broth ③ Chill the broth and remove the fat ④ Mix the sauce (can be done a day ahead) ⑤ Add the broth and cook for 20–30 minutes, then add the radish, mushrooms and carrot and cook for 20 minutes ⑥ Uncover to reduce the sauce and drizzle with sesame oil
+- **Time/equipment**: about 60–70 minutes of braising · one pot (a pressure cooker also works)
+- **OK for the fat-loss person?**: Yes (the original recipe has no seafood)
+- **Waitrose**: for the white radish use mooli or daikon, or turnip if there is none; swap the pear for a Conference pear; Waitrose ribs are usually thick English-cut, so ask the meat counter to cut them into 5cm pieces
+- **One pot, two plates**: ✅ The muscle-gain person has it with rice, the fat-loss person eats more of the radish and mushrooms
+- **Make ahead?**: ✅ Keeps for 3 days
+- **Nutrition**: not given by the source
 
-### I8 意式慢烤牛胸肉配宽面和 Gremolata
-- **类别**:3, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/italian-style-pot-roast-brisket-with-pappardelle-gremolata(只看到搜索摘要)
-- **概要**:整块牛胸肉 brisket 放进一个锅慢烤,撕碎后拌宽面 pappardelle,最后撒 gremolata(蒜 + 欧芹 + 柠檬皮,用小料理机打碎)
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ 减脂的人少吃面 · **能提前做吗**:✅ · **营养**:来源没给
+### S8 Korean Braised Short Ribs in a Rice Cooker
+- **Category**: 4, 2 · **Source**: Tiger official site https://www.tiger-corporation.com/en/usa/feature/recipe/rice-cooker/korean-braised-short-ribs-in-a-rice-cooker/
+- **Ingredients** (the original serves 3–4): 450g beef short ribs, onion, 1 potato, 2 carrots, 60g mangetout, 1 cup kimchi, garlic, 2 tbsp light soy sauce, 1 tbsp sugar, 1 tsp chilli bean paste (tobanjan), 1 cup beef stock, 1 cup water
+- **Steps**: ① Brown the ribs (optional) ② Set the rice cooker to Slow Cook, add the ribs, onion, kimchi and seasonings and cook for 60 minutes ③ Add the potato, carrots and mangetout and cook for 30 minutes ④ Stir, season and cook for another 30 minutes
+- **Time/equipment**: about 2 hours 15 minutes · **rice cooker (needs a slow cook setting)**
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: the kimchi must be a vegan one (many kimchis contain fish sauce or shrimp paste); the chilli bean paste can be swapped for Korean chilli paste, gochujang
+- **Waitrose**: kimchi and gochujang depend on what the shop actually has in stock
+- **One pot, two plates**: ✅
+- **Make ahead?**: ✅
+- **Nutrition**: not given by the source
 
-### I9 免搅拌烤箱烩饭 Oven-baked Risotto(去培根版)
-- **类别**:3, 2 · **来源**:Waitrose 编辑 Silvana Franco 的「Oven-baked mushroom & bacon risotto」https://www.waitrose.com/ecom/content/inspiration/at-home-with-us/more-stories/silvana-makes-no1-risotto(只看到摘要)。Waitrose 其他烤箱烩饭的做法是先在灶上炒饭再倒高汤,进烤箱约 35 分钟,不用一直搅
-- **2 人份食材**:意大利米 150g、蘑菇 250g、干牛肝菌 10g、洋葱、白酒、鸡汤约 600ml、帕玛森芝士、百里香;**加 2 块鸡腿肉切丁补蛋白**
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:培根不放,换成鸡腿肉,或者出锅时撒 bresaola 风干牛肉
-- **一锅两吃**:✅ 减脂的人的那份多拌一把菠菜
-- **能提前做吗**:⚠️ 第二天会变干,热的时候加点高汤
+### S9 Five Spice & Lemongrass Short Ribs
+- **Category**: 4, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/five-spice-lemongrass-short-ribs (search snippet only)
+- **Summary**: braised in the oven in a covered cast-iron casserole, about 3.5 hours in total; the Waitrose podcast Dish recommends pairing it with Penfolds Shiraz
+- **OK for the fat-loss person?**: first check whether the ingredients list includes fish sauce (Vietnamese-style dishes often use it); if it does, use light soy sauce instead
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅ · **Nutrition**: not given by the source
 
-### I10 小红书「15 分钟最懒人版快手意式肉酱面」
-- **类别**:3, 2 · **来源**:小红书 https://www.xiaohongshu.com/explore/69d8f7e7000000001a02d875(只有标题和摘要)
-- **概要**:原帖用一包牛猪混合肉末、一罐碎番茄、两勺番茄膏、一块牛肉浓汤宝;先把肉炒干,再炒番茄膏,加番茄罐头,最后放一点黄油。博主说「一锅出,不用洗别的厨具,一次能吃四五顿」
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:肉末换成纯牛肉末,Waitrose 有 5% 脂肪的
-- **一锅两吃**:✅ · **能提前做吗**:✅ 肉酱可以冷冻
+### S10 Zinfandel Braised Beef Ribs with Citrus Gremolata
+- **Category**: 4, 3 · **Source**: Waitrose https://www.waitrose.com/content/waitrose/en/home/recipes/recipe_directory/z/zinfandel-beef-ribswithcitrusgremolata.html (search snippet only; a second search could not confirm the details)
+- **Summary**: braised slowly in red wine at a low temperature, finished with a handful of gremolata (lemon zest + parsley + garlic). You can simply combine the S1 method with the gremolata from I8
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ · **Make ahead?**: ✅
 
-### I11 意式豆子面汤 Pasta e Fagioli(无 pancetta 版)
-- **类别**:3, 2, 1 · **来源**:Love and Lemons 素食版 https://www.loveandlemons.com/pasta-fagioli/ ;传统版(例如 Tasting Table)会放 pancetta
-- **2 人份食材**:洋葱、胡萝卜、芹菜、蒜、番茄罐头、白腰豆或 borlotti 豆 1 罐、小管面 ditalini 80g(Waitrose 没有就用 orzo)、羽衣甘蓝、扔一块帕玛森芝士边
-- **减脂的人能吃吗**:能,但**蛋白质不够**:加一份烤鸡丝,或者配水波蛋
-- **一锅两吃**:✅ · **能提前做吗**:✅ 不放面的汤底能冷冻 3 个月(来源说的)
+### S11 Beef Short Rib & Kale Noodle Soup
+- **Category**: 4, 1 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/beef-short-rib-kale-noodle-soup-with-chilli-oil (search snippet only)
+- **Summary**: braise the short ribs until they fall off the bone, then use the braising liquid as the noodle broth
+- **OK for the fat-loss person?**: Yes (check the ingredients of the chilli oil, as some contain dried shrimp)
+- **One pot, two plates**: ✅ The muscle-gain person has more noodles; the fat-loss person has fewer noodles and more kale, and can also swap the noodles for konjac noodles (if Waitrose has them)
+- **Make ahead?**: ✅ Store the broth and meat separately; keeps for 3 days
 
----
+### S12 Pressure Cooker Red-braised Beef Ribs (Xiachufang)
+- **Category**: 4, 2 · **Source**: Xiachufang search snippet (the page needs a captcha check and would not open, **exact URL not verified**)
+- **Summary**: start in cold water with Chinese cooking wine and blanch → render the beef fat from the fatty parts over a low heat, then fry the ribs until dry and browned → add rock sugar and soy sauce → about 25 minutes in the pressure cooker → reduce the sauce over a high heat
+- **OK for the fat-loss person?**: Yes (just leave out the oyster sauce)
+- **Waitrose**: swap the rock sugar for granulated or demerara sugar; swap the cooking wine for dry sherry
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅
 
-## C. 一锅出 / 电饭锅 / 慢炖锅(类别 2)
+### S13 Clear Beef Short Rib Soup with White Radish (Xiaohongshu)
+- **Category**: 4, 1, 2 · **Source**: Xiaohongshu Q&A roundup page "How to make beef rib soup" https://www.xiaohongshu.com/mobile/question/7891 (search snippet only)
+- **Steps**: ① Start in cold water with Chinese cooking wine and sliced ginger, blanch and skim off all the scum ② Change to fresh water, add ginger and a whole onion cut into chunks, bring to the boil over a high heat, then turn down and simmer for at least 1 hour ③ Take out the onion and ginger, add the white radish and simmer for another 20 minutes ④ Add the salt, white pepper and chopped spring onion only just before serving
+- **Time/equipment**: about 1.5–2 hours · one pot (a pressure cooker cuts it to 30–40 minutes)
+- **OK for the fat-loss person?**: Yes, **this is the short rib method best suited to fat loss** (once the soup is cold, scrape off the fat)
+- **One pot, two plates**: ✅ The muscle-gain person adds rice or noodles, the fat-loss person has the soup and radish
+- **Make ahead?**: ✅ · **Nutrition**: not given by the source
 
-### R1 电饭锅一锅出鸡腿饭 Rice Cooker Chicken Rice
-- **类别**:2 · **来源**:Andy Cooks https://www.andy-cooks.com/es/blogs/recipes/rice-cooker-chicken-rice
-- **2 人份食材**(原方就是 2 人份):茉莉香米 180g、鸡汤或骨头汤 250ml、去骨鸡腿 2 个、葱 2 根、姜一小块、蒜 2 瓣、盐、芝麻油 1 茶匙;吃的时候淋辣椒脆
-- **步骤**:① 淘米 ② 电饭锅里放姜蒜、葱白和高汤 ③ 鸡腿抹芝麻油,铺在米上 ④ 煮一次完整的饭(约 35 分钟,作者说别用快煮档)⑤ 鸡肉拿出来切片,饭拌葱花;可选:煮好后放小白菜 bok choy,盖盖焖 3–4 分钟
-- **时间/设备**:45 分钟 · **电饭锅**
-- **减脂的人能吃吗**:能(辣椒脆要看配料,有的放了虾米)
-- **Waitrose**:bok choy 和茉莉香米都有
-- **一锅两吃**:✅ 鸡肉按 6:4 分,减脂的人只盛半碗饭,多吃菜
-- **能提前做吗**:✅ 能放 2–3 天 · **营养**:来源没给
-
-### R2 一锅中式鸡腿饭 One Pot Chinese Chicken and Rice
-- **类别**:2 · **来源**:RecipeTin Eats https://www.recipetineats.com/one-pot-chinese-chicken-and-rice/
-- **热度**:4.87/5(128 票)
-- **2 人份食材**:去骨鸡腿 250g、芥兰 ½ 把、洋葱 ½、蒜、姜、米 90g、鸡汤 190ml;酱汁:料酒、蚝油、老抽、白胡椒
-- **步骤**:腌鸡 10 分钟 → 煎鸡 → 炒香料 → 加米、高汤、腌料和菜梗,鸡放在上面 → 盖盖煮 12–15 分钟 → 铺上菜叶焖 10 分钟
-- **时间/设备**:30 分钟 · 一个锅(也能改成电饭锅)
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:**蚝油换成素蚝油或 hoisin 酱**(原方本来就把 hoisin 列为可选)
-- **Waitrose**:芥兰换成 Tenderstem 西兰花;料酒换成 dry sherry
-- **一锅两吃**:✅ · **能提前做吗**:✅
-- **营养**:451 kcal,34g 蛋白/份(来源给的,4 份)
-
-### R3 烤箱一盘鸡腿饭 Oven Baked Chicken and Rice
-- **类别**:2 · **来源**:RecipeTin Eats https://www.recipetineats.com/oven-baked-chicken-and-rice/
-- **热度**:4.88/5(638 票)
-- **2 人份食材**:去皮带骨鸡腿 2–3 个、洋葱 ½、蒜、黄油 15g、米 110g、热鸡汤 150ml 加热水 125ml;调料:红椒粉、百里香、蒜粉、洋葱粉、盐
-- **步骤**:180°C 烤洋葱和黄油 15 分钟 → 拌进米 → 放上鸡,倒入液体 → 盖锡纸烤 30 分钟,再开着烤 20 分钟
-- **时间/设备**:1 小时 20 分钟(动手 10 分钟)· 一个烤盘
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ · **能提前做吗**:✅
-- **营养**:574 kcal,28g 蛋白/份(来源给的,5 份)
-
-### R4 小红书 电饭锅牛肉焖饭
-- **类别**:2 · **来源**:小红书问答聚合页「焖饭的做法」https://www.xiaohongshu.com/mobile/question/840643(只有搜索摘要)
-- **概要**:牛肉丁用葱蒜炒一下,加生抽 2 勺、老抽 1 勺、蚝油 1 勺、料酒 1 勺 → 和配菜一起铺在米上,水量刚过手背 → 按煮饭键 → 焖 10 分钟后拌匀。网友提示:做焖饭的牛肉用椒盐抓一下就好,不用像炒菜那样抓生粉;先把煮饭的水量量好倒出来,再拿这些水调酱汁,水就不会放多
-- **减脂的人能吃吗**:⚠️ **换料后能吃**:蚝油换成素蚝油
-- **一锅两吃**:⚠️ 饭和菜混在一起,只能按份量分;减脂的人的那份另配一盘青菜
-- **能提前做吗**:✅ 能放 2 天
-
-### R5 电饭锅香菇鸡腿焖饭
-- **类别**:2, 1 · **来源**:小红书搜索摘要(博主自己标注 427 kcal,并称是「很标准的减脂餐」);下厨房上同类菜谱评分约 8.2。**页面没打开,具体 URL 没核实**
-- **概要**:鸡腿去骨切小块,用葱姜蒜、料酒、生抽 2 勺、老抽 1 勺、蚝油 1 勺腌 20 分钟 → 和土豆、香菇一起放在米上 → 水比平时少一点 → 按煮饭键。有人建议土豆先煎一下更香
-- **减脂的人能吃吗**:⚠️ 不放蚝油,鸡腿去皮
-- **一锅两吃**:✅ 鸡多给增肌的人 · **能提前做吗**:✅
-
-### R6 电饭锅窝蛋金针菇肥牛煲
-- **类别**:2 · **来源**:小红书 https://www.xiaohongshu.com/discovery/item/5cadc0bf000000000e00d243(只有标题和摘要)
-- **概要**:饭煮好后,铺肥牛卷和金针菇,淋上酱汁再煮 10–15 分钟 → 打一个鸡蛋焖 5–8 分钟
-- **减脂的人能吃吗**:⚠️ 酱汁里不放蚝油
-- **Waitrose**:**Waitrose 一般没有火锅肥牛片**:可以把 sirloin 或 rump 冷冻 30 分钟后自己切薄片,或者问肉柜能不能切;金针菇不一定有货,可以换成香菇或口蘑
-- **一锅两吃**:✅ · **能提前做吗**:❌ 现做现吃比较好
-
-### R7 电饭锅咖喱牛肉
-- **类别**:2 · **来源**:小红书 https://www.xiaohongshu.com/discovery/item/5b2c70bb672e146562ad9585(只有摘要)
-- **概要**:牛肉、土豆、胡萝卜切大块(炖久了切小会化掉),加洋葱片和水 → 先把牛肉炖软,再放土豆和胡萝卜,最后放咖喱块收汁。网友建议牛肉先焯水
-- **减脂的人能吃吗**:能
-- **Waitrose**:日式咖喱块 S&B Golden Curry 以店里有货为准,也可以换成 Waitrose 的咖喱酱;牛肉用 stewing beef 或 braising steak
-- **一锅两吃**:✅ 增肌的人饭多,减脂的人饭少,多加西兰花
-- **能提前做吗**:✅ 第二天更好吃
-
-### R8 电压力锅番茄炖牛腩
-- **类别**:2, 1 · **来源**:小红书问答聚合页「电压力锅炖番茄牛腩」https://www.xiaohongshu.com/mobile/question/2137289(只有摘要);番茄牛腩的通用做法来自下厨房搜索摘要(页面打不开)
-- **概要**:牛腩焯水 → 番茄炒出汁,加生抽和一点糖 → 一起放进电压力锅用牛肉档压 → 开盖收汁。有小红书网友的做法是:番茄碎加红酒、香叶、高汤粉,倒进电饭锅用普通煮饭模式
-- **减脂的人能吃吗**:能(减脂期可以把牛腩换成牛腱 shin,更瘦)
-- **Waitrose**:牛腩换成 beef brisket 或 beef shin
-- **一锅两吃**:✅ · **能提前做吗**:✅
-
-### R9 慢炖锅俄式酸奶油牛肉 Slow Cooker Beef Stroganoff
-- **类别**:2 · **来源**:RecipeTin Eats https://www.recipetineats.com/slow-cooker-beef-stroganoff/ ;另外 TODAY 报道过 r/slowcooking 上一篇爆火的慢炖酸奶油牛肉(AOL 转载 https://www.aol.com/news/reddit-famous-slow-cooker-beef-211132402.html,现在打开是 404,只看到了搜索摘要)
-- **热度**:RecipeTin 版 4.85/5(169 票);Reddit 帖子没看到点赞数
-- **2 人份 ×2 顿食材**:牛肩肉 chuck 约 900g、洋葱、蒜、面粉 3.5 汤匙、第戎芥末 2 汤匙、牛高汤 500ml、酸奶油 180ml、蘑菇 350g
-- **步骤**:煎牛肉 → 炒洋葱和蒜,加面粉、芥末、高汤 → 慢炖锅低档 8 小时(或高压锅 40 分钟)→ 另外炒蘑菇 → 酸奶油先和一点汤调匀再倒进去
-- **减脂的人能吃吗**:能;减脂时把酸奶油换成半脂 crème fraîche 或希腊酸奶
-- **一锅两吃**:✅ 增肌的人配蛋面或土豆泥,减脂的人配菜花饭
-- **能提前做吗**:✅(加酸奶油之前冷冻)
-- **营养**:666 kcal,59g 蛋白/份(来源给的,只算炖菜部分)
-
-### R10 Reddit:一锅海南鸡饭 1 Pot Hainanese Chicken Rice
-- **类别**:2 · **来源**:r/15minutefood 的帖子(2025 年 3 月),只通过镜像站看到 https://reddit.birdcat.cafe/r/15minutefood/comments/1jcjjna/1_pot_hainanese_chicken_rice
-- **概要**:发帖人说「动手 15 分钟,剩下交给电饭锅」;评论区还有 Instant Pot 和平底锅的做法。思路和 R1 一样:鸡腿加姜蒜放在米上,用鸡汤煮饭
-- **热度**:没看到点赞数 · **减脂的人能吃吗**:能 · **一锅两吃**:✅ · **能提前做吗**:✅
+### S14 Rice Cooker Beef Short Rib Rice (adapted)
+- **Category**: 4, 2 · **Source**: this is **my own adaptation**, drawing on the Xiaohongshu page "Pressure cooker braised beef ribs" https://www.xiaohongshu.com/mobile/question/2178866 and the search snippet for Xiachufang's "Rib one-pot rice". **No ready-made beef short rib rice recipe was found in the search results**
+- **Idea**: short rib meat is thick, so it cannot go in raw and cook with the rice. First braise the meat until it is about 70–80% tender using the S3 or S13 method (or 25–30 minutes in a pressure cooker) → take it off the bone, cut into chunks and spread over the washed rice with a little of the cooking liquid, using ⅓ less water than usual → press the cook button → leave to steam for 10 minutes, then mix through
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ⚠️ The rice and meat are already mixed, so it can only be split by how much is served; give the fat-loss person an extra plate of vegetables on the side
+- **Make ahead?**: ✅ The braised meat can be frozen, then cooked straight with rice whenever you want it
 
 ---
 
-## D. 减脂高蛋白(类别 1)
+## B. Italian (category 3)
 
-### F1 小红书「冬日减脂必吃榜:260 大卡懒人牛肉煲吃到撑」
-- **类别**:1, 2 · **来源**:小红书 https://www.xiaohongshu.com/explore/693fb988000000001d03ef52(只有标题和摘要)
-- **营养**:博主自己算的:整锅约 260 大卡,蛋白 31g、脂肪 4g、碳水 28g
-- **概要**:摘要里没有完整配料。看标题和数字,应该是瘦牛肉加大量蔬菜的汤煲(这一句是我的推测)
-- **减脂的人能吃吗**:不确定,要看原帖有没有放蚝油或鱼露,做的时候自己避开就行
-- **一锅两吃**:✅ 减脂的人吃这一锅,增肌的人另外加饭和牛肉
+### I1 Marcella Hazan's Bolognese
+- **Category**: 3 · **Source**: Seattle Times reprint https://archive.seattletimes.com/archive/20060510/bolognese10/recipe-marcella-hazans-bolognese-sauce ; the NYT Cooking version says it needs at least 4 hours
+- **Ingredients for 2, ×2 meals**: 340g beef mince (chuck), onion, celery, carrot, 240ml whole milk, 240ml dry white wine, about 350g tinned whole tomatoes, nutmeg, butter plus a little oil
+- **Steps**: ① Soften the onion in the butter and oil, then add the celery and carrot ② Add the beef mince, break it up and season ③ Pour in the milk and cook until it has evaporated, then grate in a little nutmeg ④ Pour in the white wine and cook until it has evaporated, then add the tomatoes ⑤ Simmer uncovered on the lowest heat for 3 hours or more, adding water if it dries out
+- **Equipment**: one heavy-based pan; it can also be moved to a slow cooker on low after step ④ (this is my own change)
+- **OK for the fat-loss person?**: Yes, **the original uses beef only**, with no need to add pork as modern versions do
+- **One pot, two plates**: ✅ The muscle-gain person has a big plate of pasta; the fat-loss person has less pasta, with roasted courgette strips or vegetable noodles
+- **Make ahead?**: ✅ Very good for batch freezing · **Nutrition**: not given by the source
 
-### F2 小红书「减脂期吃到撑的牛排烤时蔬」
-- **类别**:1, 2 · **来源**:小红书 https://www.xiaohongshu.com/explore/69fc29b2000000001a0365ec(只有摘要)
-- **概要**:牛排配南瓜、玉米、小番茄,放空气炸锅烤;只用橄榄油、黑胡椒、海盐调味
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ 增肌的人多一块牛排、多烤点土豆 · **能提前做吗**:⚠️ 牛排最好现烤
+### I2 Chicken Cacciatore One-pot with Orzo
+- **Category**: 3, 2 · **Source**: BBC Good Food (Middle East site) https://www.bbcgoodfoodme.com/recipes/chicken-cacciatore-one-pot-orzo/ ; Waitrose's equivalent (serves 6, about 50 minutes) https://www.waitrose.com/ecom/recipe/chicken-cacciatore
+- **Ingredients for 2**: 3 bone-in, skin-on chicken thighs, 150g orzo, 1 tin cherry tomatoes, 125ml red wine, ½ onion, 1 garlic clove, ½ chicken stock cube (with 150ml water), ½ tbsp balsamic vinegar, herbs; capers and green olives optional
+- **Steps**: ① Roast the chicken thighs skin-side up at 220°C for 20–25 minutes until the skin is crisp ② Take out the chicken and soften the onion and garlic in the tin in the oven ③ Pour in the red wine, tomatoes, stock, orzo and vinegar ④ Return the chicken and roast for about another 20 minutes, then rest for 10 minutes
+- **Time/equipment**: 5 minutes prep, 55 minutes cooking · one deep roasting tin
+- **OK for the fat-loss person?**: Yes (no bacon or anchovies)
+- **One pot, two plates**: ✅ The fat-loss person has the chicken without the skin plus just under half a portion of orzo, with salad
+- **Make ahead?**: ✅ Keeps for 3 days (the orzo soaks up the sauce, so add a little water when reheating)
+- **Nutrition**: 573 kcal, 26g protein/serving (source figure, based on 4 servings)
 
-### F3 小红书「一周空气炸锅减脂餐,懒人高蛋白食谱」
-- **类别**:1, 2 · **来源**:小红书 https://www.xiaohongshu.com/explore/69b8112c000000001f007291(只有摘要)
-- **概要**:一周的空气炸锅菜单,包括蒜香牛肉粒、口蘑鸡胸、鲜虾西兰花、香烤三文鱼。技巧:土豆、南瓜先烤几分钟再放西兰花;肉提前用料酒、生抽、黑胡椒腌好;辣椒粉和芝士碎最后几分钟再撒
-- **减脂的人能吃吗**:⚠️ 只能吃牛肉和鸡胸那几天;**虾和三文鱼的那几天给增肌的人单独做**
-- **一锅两吃**:✅
+### I3 RecipeTin Chicken Cacciatore
+- **Category**: 3, 2 · **Source**: https://www.recipetineats.com/chicken-cacciatore-italian-chicken-stew/
+- **Popularity**: 4.91/5 (50 votes)
+- **Ingredients for 2**: 2 bone-in chicken thighs, 2 drumsticks, ½ onion, 125g mushrooms, 1 red pepper, tomato purée, red wine, chicken stock, ½ tin chopped tomatoes, Kalamata olives, rosemary, bay leaves
+- **Steps**: brown the chicken → fry the aromatics and vegetables → add the tomato purée → pour in the red wine and reduce by about 75% → add the stock and tomatoes, return the chicken, cover and simmer for 20 minutes → uncover, add the olives and simmer for another 10 minutes
+- **Time/equipment**: about 70 minutes · one pot
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: leave out the 3 optional anchovies in the original, and the fish sauce the author suggests as a substitute cannot be used either; add 1 tsp white miso or light soy sauce instead
+- **One pot, two plates**: ✅ The muscle-gain person has it with mash, the fat-loss person with cauliflower mash
+- **Make ahead?**: ✅ · **Nutrition**: 495 kcal, 37g protein/serving (source figure, 6 servings, mash not included)
 
-### F4 西兰花炒鸡胸
-- **类别**:1 · **来源**:什么值得买 https://post.smzdm.com/p/a3mgp7gk/
-- **2 人份食材**:鸡胸 400g、西兰花 600g、蒜 4 瓣、生抽、料酒、黑胡椒(原文是约 1 人份的鸡胸 200g、西兰花 300g)
-- **步骤**:鸡胸逆纹切片,腌 10 分钟 → 西兰花焯 1 分钟 → 爆香蒜,大火炒鸡,再放西兰花
-- **时间/设备**:10 分钟(加 10 分钟腌制)· 一个炒锅
-- **减脂的人能吃吗**:能
-- **营养**:原文说整盘(1 人份)250–350 大卡,蛋白 30g 以上
+### I4 Peposo, Tuscan Beef Stewed in Red Wine and Black Pepper
+- **Category**: 3, 2, 1 · **Source**: By Andrea Janssen https://www.byandreajanssen.com/peposo-italian-slow-cooked-beef-in-red-wine/
+- **Popularity**: no ratings yet
+- **Ingredients for 2, ×2 meals**: about 900g beef chuck (at Waitrose use braising steak or beef shin), 6 garlic cloves, 3 rosemary sprigs, 3 tbsp black peppercorns, 300ml Chianti red wine, salt, 2 bay leaves
+- **Steps**: ① Cut the beef into 2–3cm chunks ② Tip all the ingredients into the slow cooker, **with no browning first** ③ Cook on low for 6–8 hours ④ Pick out the herbs and season
+- **Time/equipment**: about 10 minutes hands-on · slow cooker
+- **OK for the fat-loss person?**: Yes
+- **One pot, two plates**: ✅ The muscle-gain person has it with toasted bread or polenta, the fat-loss person with green beans or spinach
+- **Make ahead?**: ✅ Keeps for 3 days and can be frozen
+- **Nutrition**: 491 kcal, 44g protein/serving (source figure, 4 servings)
 
-### F5 烤盘沙威玛鸡 Chicken Shawarma Sheet Pan Dinner
-- **类别**:1, 2 · **来源**:Skinnytaste https://www.skinnytaste.com/chicken-shawarma-sheet-pan-dinner/
-- **热度**:4.97/5(186 票)
-- **2 人份食材**:去皮去骨鸡腿 340g、红洋葱 ½、红甜椒 ½、胡萝卜 1、鹰嘴豆 ½ 罐、橄榄油 ½ 汤匙;香料:烟熏红椒粉、孜然、蒜粉、洋葱粉、牛至、肉桂、盐
-- **步骤**:烤箱 220°C → 所有材料拌上油和香料 → 平铺在烤盘上 → 烤 30–35 分钟
-- **时间/设备**:45 分钟 · 一个烤盘
-- **减脂的人能吃吗**:能
-- **一锅两吃**:✅ 增肌的人加皮塔饼或米饭,减脂的人配希腊酸奶 tzatziki 和沙拉
-- **能提前做吗**:✅ 能放 3 天
-- **营养**:370.5 kcal,40g 蛋白/份(来源给的,4 份)
+### I5 One-pan Beef & Lentil Lasagne
+- **Category**: 3, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/one-pan-beef-lentil-lasagne (search snippet only)
+- **Popularity**: 3.5/5 (13 reviews)
+- **Ingredients** (the original serves 4): 750g beef mince with 15% fat, 400g tinned lentils, passata, lasagne sheets
+- **Time/equipment**: about 35 minutes · one frying pan
+- **OK for the fat-loss person?**: Yes
+- **One pot, two plates**: ✅ The muscle-gain person has two pieces, the fat-loss person one piece with salad
+- **Make ahead?**: ✅
+- **Nutrition**: the page says 737 kcal and 57.5g protein; the snippet does not say whether that is per serving (judging by the figures it should be per serving)
 
-### F6 一盘烤鸡配香草白豆 One-tray Chicken with Herby Cannellini Beans
-- **类别**:1, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/one-tray-chicken-with-herby-cannellini-beans(只看到搜索摘要)
-- **食材**:原方用鸡腿 1kg,加白腰豆、印度香米、四季豆、蒜、柠檬、细香葱,一个烤盘烤
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ 减脂的人少吃米饭 · **能提前做吗**:✅
-- **营养**:页面写 469 kcal、27g 蛋白、9.4g 纤维(摘要没说明是不是每份)
+### I6 One-pan Beef Lasagne with Ricotta & Basil
+- **Category**: 3, 1, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/one-pan-beef-lasagne-with-ricotta-basil (search snippet only)
+- **Ingredients**: 5% fat lean beef mince, tinned lentils, ricotta, basil, lasagne sheets
+- **OK for the fat-loss person?**: Yes, **of the lasagnes, this is the one best suited to the fat-loss person's fat loss**
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅
+- **Nutrition**: the page says 440 kcal and 38g protein (it does not say whether that is per serving)
 
-### F7 火鸡肉末「春卷馅」碗 Egg Roll in a Bowl
-- **类别**:1, 2 · **来源**:Eating Bird Food https://www.eatingbirdfood.com/egg-roll-in-a-bowl/(页面 403,数字来自搜索摘要)
-- **热度**:4.74/5(195 票)
-- **2 人份食材**:火鸡肉末 250g(Waitrose 有 turkey mince)、卷心菜丝或沙拉丝 coleslaw mix 一袋、蒜、姜、生抽、米醋、芝麻油、葱;可以打一个蛋
-- **步骤**:炒肉末 → 加蒜姜 → 倒进卷心菜丝炒软 → 调味 → 撒葱(一锅,15 分钟左右)
-- **减脂的人能吃吗**:能(很多版本是猪肉末,这里用火鸡肉)
-- **一锅两吃**:✅ 增肌的人加米饭,减脂的人直接吃
-- **能提前做吗**:✅
-- **营养**:419.4 kcal,44.2g 蛋白/份(来源给的)
+### I7 Meatball & Cannellini Bean One-pot
+- **Category**: 3, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/meatball-and-cannellini-bean-one-pot (search snippet only)
+- **Ingredients for 2**: about 170g beef meatballs (the original uses Eat Flexi beef, tomato and red pepper meatballs), onion, garlic, carrot, bay leaf, 60ml red wine, tomato purée, 1 tin cannellini beans, about 375ml beef stock, thyme, cavolo nero
+- **Steps**: brown the meatballs → fry the aromatics → add the red wine, tomato purée, beans and stock → return the meatballs and simmer for about 15 minutes → stir in the cavolo nero
+- **Time/equipment**: about 50 minutes · one pot
+- **OK for the fat-loss person?**: Yes (when buying the meatballs, check they are pure beef)
+- **One pot, two plates**: ✅ The muscle-gain person adds a piece of bread, the fat-loss person skips the bread
+- **Make ahead?**: ✅ · **Nutrition**: about 535 kcal, 25g protein, 13g fibre/serving (source figure)
 
-### F8 韩式烤肉牛肉末盖饭 Korean Beef Bulgogi Rice Bowls
-- **类别**:1, 2 · **来源**:RecipeTin Eats https://www.recipetineats.com/korean-beef-bulgogi-rice-bowls-the-easy-way/
-- **热度**:4.92/5(75 票)
-- **2 人份食材**:牛肉末 250g(减脂的人吃就用 5% 脂肪的)、擦碎的洋葱和苹果、蒜、姜、生抽、芝麻油、红糖;碗里配嫩菠菜、胡萝卜丝、生菜、牛油果
-- **步骤**:调两种酱 → 炒软菠菜 → 同一个锅大火炒牛肉末 → 倒酱汁收干 → 装碗
-- **时间/设备**:25 分钟 · 一个锅
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ 增肌的人饭多,减脂的人把饭换成生菜碗
-- **能提前做吗**:✅ 炒好的牛肉末能放 3 天
-- **营养**:543 kcal,27g 蛋白/份(来源给的,5 份,含米饭)
+### I8 Italian-style Pot Roast Brisket with Pappardelle and Gremolata
+- **Category**: 3, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/italian-style-pot-roast-brisket-with-pappardelle-gremolata (search snippet only)
+- **Summary**: a whole piece of beef brisket is slow-roasted in one pot, shredded and tossed with pappardelle, then finished with gremolata (garlic + parsley + lemon zest, blitzed in a mini food processor)
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ The fat-loss person has less pasta · **Make ahead?**: ✅ · **Nutrition**: not given by the source
 
-### F9 牛肉麻婆豆腐 Mapo Tofu(用牛肉)
-- **类别**:1 · **来源**:RecipeTin Eats https://www.recipetineats.com/mapo-tofu/
-- **热度**:4.93/5(28 票)
-- **2 人份食材**:嫩豆腐 300g、**牛肉末 100–150g**(原文说牛肉才是传统做法)、蒜、姜、豆豉、郫县豆瓣酱、辣椒粉、花椒粉、牛高汤、淀粉
-- **步骤**:焯豆腐 → 炒牛肉末 → 小火炒香料和酱 → 加高汤和豆腐炖 10 分钟 → 勾芡 → 撒花椒粉
-- **时间/设备**:45 分钟 · 一个锅
-- **减脂的人能吃吗**:能
-- **Waitrose**:⚠️ 原文说豆豉、郫县豆瓣酱、花椒「没有好的替代品」,得去亚洲超市买(Waitrose 能不能买到要实际查一下)。实在买不到,可以用 Lee Kum Kee 辣豆瓣酱(要找有卖的店)或者干脆不放豆豉。豆腐 Waitrose 有
-- **一锅两吃**:✅ 增肌的人饭多
-- **能提前做吗**:✅ 能放 2 天
-- **营养**:275 kcal,11g 蛋白/份(来源给的,5 份,不含米饭)。**原方蛋白偏低,加倍牛肉就更适合减脂的人**
+### I9 Oven-baked Risotto (no-bacon version)
+- **Category**: 3, 2 · **Source**: "Oven-baked mushroom & bacon risotto" by Waitrose editor Silvana Franco https://www.waitrose.com/ecom/content/inspiration/at-home-with-us/more-stories/silvana-makes-no1-risotto (snippet only). Other Waitrose oven-baked risottos fry the rice on the hob first, then add the stock and bake for about 35 minutes, with no constant stirring
+- **Ingredients for 2**: 150g risotto rice, 250g mushrooms, 10g dried porcini, onion, white wine, about 600ml chicken stock, Parmesan, thyme; **add 2 diced chicken thigh fillets for extra protein**
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: leave out the bacon and use chicken thigh instead, or scatter over bresaola (air-dried beef) when serving
+- **One pot, two plates**: ✅ Stir an extra handful of spinach into the fat-loss person's portion
+- **Make ahead?**: ⚠️ It dries out by the next day, so add a little stock when reheating
 
-### F10 最佳锅烤牛肉 The Best Pot Roast Beef
-- **类别**:1, 2 · **来源**:Waitrose https://www.waitrose.com/ecom/recipe/the-best-pot-roast-beef(只看到搜索摘要)
-- **概要**:牛肉煎上色后,和胡萝卜、土豆一起放进一个锅,用高汤慢炖
-- **减脂的人能吃吗**:能 · **一锅两吃**:✅ 土豆多给增肌的人 · **能提前做吗**:✅ 冷了切片做午餐也行
-- **营养**:页面写 48g 蛋白/份
+### I10 Xiaohongshu: "15-minute laziest-ever quick Italian meat sauce pasta"
+- **Category**: 3, 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/explore/69d8f7e7000000001a02d875 (title and snippet only)
+- **Summary**: the original post uses a pack of mixed beef and pork mince, a tin of chopped tomatoes, two spoonfuls of tomato purée and a beef stock pot; fry the mince until dry first, then fry the tomato purée, add the tinned tomatoes and finish with a little butter. The blogger says "one pot, no other kit to wash up, and one batch does four or five meals"
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: swap the mince for pure beef mince; Waitrose has a 5% fat one
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅ The meat sauce can be frozen
+
+### I11 Pasta e Fagioli (no-pancetta version)
+- **Category**: 3, 2, 1 · **Source**: Love and Lemons vegetarian version https://www.loveandlemons.com/pasta-fagioli/ ; traditional versions (for example Tasting Table) include pancetta
+- **Ingredients for 2**: onion, carrot, celery, garlic, tinned tomatoes, 1 tin cannellini or borlotti beans, 80g ditalini (use orzo if Waitrose has none), kale, plus a piece of Parmesan rind dropped in
+- **OK for the fat-loss person?**: Yes, but **there is not enough protein**: add a portion of shredded roast chicken, or serve with a poached egg
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅ The soup base without the pasta freezes for 3 months (according to the source)
 
 ---
 
-## 给后端和界面的建议
+## C. One-pot / rice cooker / slow cooker (category 2)
 
-### (a) 菜谱数据 schema(建议)
+### R1 Rice Cooker Chicken Rice
+- **Category**: 2 · **Source**: Andy Cooks https://www.andy-cooks.com/es/blogs/recipes/rice-cooker-chicken-rice
+- **Ingredients for 2** (the original already serves 2): 180g jasmine rice, 250ml chicken stock or bone broth, 2 boneless chicken thighs, 2 spring onions, a small piece of ginger, 2 garlic cloves, salt, 1 tsp sesame oil; drizzle with chilli crisp to serve
+- **Steps**: ① Rinse the rice ② Put the ginger, garlic, spring onion whites and stock in the rice cooker ③ Rub the chicken thighs with sesame oil and lay them on the rice ④ Run one full rice cycle (about 35 minutes; the author says not to use the quick-cook setting) ⑤ Take out the chicken and slice it, and stir chopped spring onion through the rice; optional: once cooked, add bok choy, cover and steam for 3–4 minutes
+- **Time/equipment**: 45 minutes · **rice cooker**
+- **OK for the fat-loss person?**: Yes (check the ingredients of the chilli crisp, as some contain dried shrimp)
+- **Waitrose**: bok choy and jasmine rice are both stocked
+- **One pot, two plates**: ✅ Split the chicken 6:4; the fat-loss person takes only half a bowl of rice and eats more vegetables
+- **Make ahead?**: ✅ Keeps for 2–3 days · **Nutrition**: not given by the source
+
+### R2 One Pot Chinese Chicken and Rice
+- **Category**: 2 · **Source**: RecipeTin Eats https://www.recipetineats.com/one-pot-chinese-chicken-and-rice/
+- **Popularity**: 4.87/5 (128 votes)
+- **Ingredients for 2**: 250g boneless chicken thighs, ½ bunch Chinese broccoli, ½ onion, garlic, ginger, 90g rice, 190ml chicken stock; sauce: Chinese cooking wine, oyster sauce, dark soy sauce, white pepper
+- **Steps**: marinate the chicken for 10 minutes → brown the chicken → fry the aromatics → add the rice, stock, marinade and vegetable stems, with the chicken on top → cover and cook for 12–15 minutes → lay the leaves on top and steam for 10 minutes
+- **Time/equipment**: 30 minutes · one pot (can also be adapted for a rice cooker)
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: **swap the oyster sauce for vegetarian oyster sauce or hoisin sauce** (the original already lists hoisin as an option)
+- **Waitrose**: swap the Chinese broccoli for Tenderstem broccoli; swap the cooking wine for dry sherry
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅
+- **Nutrition**: 451 kcal, 34g protein/serving (source figure, 4 servings)
+
+### R3 Oven Baked Chicken and Rice
+- **Category**: 2 · **Source**: RecipeTin Eats https://www.recipetineats.com/oven-baked-chicken-and-rice/
+- **Popularity**: 4.88/5 (638 votes)
+- **Ingredients for 2**: 2–3 skinless bone-in chicken thighs, ½ onion, garlic, 15g butter, 110g rice, 150ml hot chicken stock plus 125ml hot water; seasoning: paprika, thyme, garlic powder, onion powder, salt
+- **Steps**: bake the onion and butter at 180°C for 15 minutes → stir in the rice → put the chicken on top and pour in the liquid → cover with foil and bake for 30 minutes, then bake uncovered for 20 minutes
+- **Time/equipment**: 1 hour 20 minutes (10 minutes hands-on) · one baking dish
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ · **Make ahead?**: ✅
+- **Nutrition**: 574 kcal, 28g protein/serving (source figure, 5 servings)
+
+### R4 Xiaohongshu: Rice Cooker Beef Rice
+- **Category**: 2 · **Source**: Xiaohongshu Q&A roundup page "How to make one-pot rice" https://www.xiaohongshu.com/mobile/question/840643 (search snippet only)
+- **Summary**: briefly fry diced beef with spring onion and garlic, add 2 spoonfuls light soy sauce, 1 spoonful dark soy sauce, 1 spoonful oyster sauce and 1 spoonful Chinese cooking wine → spread over the rice with the other ingredients, with the water just covering the back of your hand → press the cook button → leave to steam for 10 minutes, then mix well. Tips from users: beef for one-pot rice only needs a quick rub with salt-and-pepper seasoning, with no need to coat it in cornflour as you would for a stir-fry; measure out the water for cooking the rice first and pour it off, then use that water to mix the sauce, so you do not end up adding too much water
+- **OK for the fat-loss person?**: ⚠️ **OK with a swap**: swap the oyster sauce for vegetarian oyster sauce
+- **One pot, two plates**: ⚠️ The rice and toppings are mixed together, so it can only be split by portion size; serve the fat-loss person's portion with a separate plate of green vegetables
+- **Make ahead?**: ✅ Keeps for 2 days
+
+### R5 Rice Cooker Chicken Thigh and Shiitake Rice
+- **Category**: 2, 1 · **Source**: Xiaohongshu search snippet (the blogger labels it 427 kcal and calls it "a very standard fat-loss meal"); similar recipes on Xiachufang are rated about 8.2. **The page was not opened, exact URL not verified**
+- **Summary**: bone the chicken thighs and cut into small pieces, marinate for 20 minutes with spring onion, ginger, garlic, Chinese cooking wine, 2 spoonfuls light soy sauce, 1 spoonful dark soy sauce and 1 spoonful oyster sauce → put on the rice with potato and shiitake mushrooms → use slightly less water than usual → press the cook button. Some people suggest frying the potato first for more flavour
+- **OK for the fat-loss person?**: ⚠️ Leave out the oyster sauce and skin the chicken thighs
+- **One pot, two plates**: ✅ Give more of the chicken to the muscle-gain person · **Make ahead?**: ✅
+
+### R6 Rice Cooker Fatty Beef and Enoki Mushroom Pot with Egg
+- **Category**: 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/discovery/item/5cadc0bf000000000e00d243 (title and snippet only)
+- **Summary**: once the rice is cooked, lay on rolls of thinly sliced fatty beef and enoki mushrooms, pour over the sauce and cook for another 10–15 minutes → crack in an egg and steam for 5–8 minutes
+- **OK for the fat-loss person?**: ⚠️ Leave the oyster sauce out of the sauce
+- **Waitrose**: **Waitrose does not usually sell thinly sliced fatty beef for hotpot**: you can freeze sirloin or rump for 30 minutes and slice it thinly yourself, or ask whether the meat counter can slice it; enoki mushrooms are not always in stock and can be swapped for shiitake or button mushrooms
+- **One pot, two plates**: ✅ · **Make ahead?**: ❌ Best cooked and eaten fresh
+
+### R7 Rice Cooker Beef Curry
+- **Category**: 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/discovery/item/5b2c70bb672e146562ad9585 (snippet only)
+- **Summary**: cut the beef, potato and carrot into large chunks (small pieces fall apart with long cooking), add sliced onion and water → cook the beef until tender first, then add the potato and carrot, and finally add the curry blocks and reduce the sauce. Users suggest blanching the beef first
+- **OK for the fat-loss person?**: Yes
+- **Waitrose**: Japanese curry blocks (S&B Golden Curry) depend on what is in stock, or swap them for a Waitrose curry sauce; for the beef use stewing beef or braising steak
+- **One pot, two plates**: ✅ The muscle-gain person has more rice; the fat-loss person has less rice and extra broccoli
+- **Make ahead?**: ✅ Tastes better the next day
+
+### R8 Electric Pressure Cooker Tomato Beef Brisket Stew
+- **Category**: 2, 1 · **Source**: Xiaohongshu Q&A roundup page "Tomato beef brisket in an electric pressure cooker" https://www.xiaohongshu.com/mobile/question/2137289 (snippet only); the general method for tomato beef brisket comes from a Xiachufang search snippet (the page would not open)
+- **Summary**: blanch the brisket → fry the tomatoes until they release their juice, add light soy sauce and a little sugar → put everything in the electric pressure cooker and cook on the beef setting → uncover and reduce the sauce. One Xiaohongshu user's method: chopped tomatoes with red wine, bay leaves and stock powder, tipped into a rice cooker on the normal rice setting
+- **OK for the fat-loss person?**: Yes (during fat loss the brisket can be swapped for shin, which is leaner)
+- **Waitrose**: for this cut, buy beef brisket or beef shin
+- **One pot, two plates**: ✅ · **Make ahead?**: ✅
+
+### R9 Slow Cooker Beef Stroganoff
+- **Category**: 2 · **Source**: RecipeTin Eats https://www.recipetineats.com/slow-cooker-beef-stroganoff/ ; in addition, TODAY reported on a viral slow cooker beef stroganoff post on r/slowcooking (reposted by AOL at https://www.aol.com/news/reddit-famous-slow-cooker-beef-211132402.html ; that page now returns a 404, so only the search snippet was seen)
+- **Popularity**: RecipeTin version 4.85/5 (169 votes); no upvote count was seen for the Reddit post
+- **Ingredients for 2, ×2 meals**: about 900g beef chuck, onion, garlic, 3.5 tbsp flour, 2 tbsp Dijon mustard, 500ml beef stock, 180ml soured cream, 350g mushrooms
+- **Steps**: brown the beef → fry the onion and garlic, add the flour, mustard and stock → slow cooker on low for 8 hours (or pressure cooker for 40 minutes) → fry the mushrooms separately → loosen the soured cream with a little of the cooking liquid before stirring it in
+- **OK for the fat-loss person?**: Yes; for fat loss swap the soured cream for half-fat crème fraîche or Greek yoghurt
+- **One pot, two plates**: ✅ The muscle-gain person has it with egg noodles or mash, the fat-loss person with cauliflower rice
+- **Make ahead?**: ✅ (freeze before adding the soured cream)
+- **Nutrition**: 666 kcal, 59g protein/serving (source figure, stew only)
+
+### R10 Reddit: 1 Pot Hainanese Chicken Rice
+- **Category**: 2 · **Source**: a post on r/15minutefood (March 2025), seen only through a mirror site https://reddit.birdcat.cafe/r/15minutefood/comments/1jcjjna/1_pot_hainanese_chicken_rice
+- **Summary**: the poster says "15 minutes hands-on, then leave the rest to the rice cooker"; the comments also have Instant Pot and frying pan methods. The idea is the same as R1: chicken thighs with ginger and garlic on top of the rice, cooked in chicken stock
+- **Popularity**: no upvote count seen · **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ · **Make ahead?**: ✅
+
+---
+
+## D. High-protein fat loss (category 1)
+
+### F1 Xiaohongshu: "Winter fat-loss must-eat list: a 260 kcal lazy beef pot you can eat until you are full"
+- **Category**: 1, 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/explore/693fb988000000001d03ef52 (title and snippet only)
+- **Nutrition**: the blogger's own calculation: about 260 kcal for the whole pot, 31g protein, 4g fat, 28g carbs
+- **Summary**: the snippet has no full ingredients list. Judging by the title and figures, it is probably a soupy pot of lean beef with lots of vegetables (this sentence is my own inference)
+- **OK for the fat-loss person?**: Not certain; it depends on whether the original post uses oyster sauce or fish sauce, so just avoid them when cooking it yourself
+- **One pot, two plates**: ✅ The fat-loss person eats this pot; the muscle-gain person adds rice and extra beef on the side
+
+### F2 Xiaohongshu: "Eat-your-fill steak with roasted seasonal vegetables for the fat-loss phase"
+- **Category**: 1, 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/explore/69fc29b2000000001a0365ec (snippet only)
+- **Summary**: steak with pumpkin, sweetcorn and cherry tomatoes, cooked in an air fryer; seasoned only with olive oil, black pepper and sea salt
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ The muscle-gain person has an extra steak and roasts some extra potatoes · **Make ahead?**: ⚠️ Steak is best cooked fresh
+
+### F3 Xiaohongshu: "A week of air fryer fat-loss meals, lazy high-protein recipes"
+- **Category**: 1, 2 · **Source**: Xiaohongshu https://www.xiaohongshu.com/explore/69b8112c000000001f007291 (snippet only)
+- **Summary**: a week's air fryer menu, including garlic beef cubes, chicken breast with button mushrooms, prawns with broccoli, and roast salmon. Tips: roast the potato and pumpkin for a few minutes before adding the broccoli; marinate the meat in advance with Chinese cooking wine, light soy sauce and black pepper; sprinkle on the chilli powder and grated cheese only in the last few minutes
+- **OK for the fat-loss person?**: ⚠️ Only the beef and chicken breast days; **cook the prawn and salmon days separately for the muscle-gain person**
+- **One pot, two plates**: ✅
+
+### F4 Stir-fried Chicken Breast with Broccoli
+- **Category**: 1 · **Source**: SMZDM https://post.smzdm.com/p/a3mgp7gk/
+- **Ingredients for 2**: 400g chicken breast, 600g broccoli, 4 garlic cloves, light soy sauce, Chinese cooking wine, black pepper (the original is for about 1 serving: 200g chicken breast, 300g broccoli)
+- **Steps**: slice the chicken breast against the grain and marinate for 10 minutes → blanch the broccoli for 1 minute → fry the garlic until fragrant, stir-fry the chicken over a high heat, then add the broccoli
+- **Time/equipment**: 10 minutes (plus 10 minutes marinating) · one wok
+- **OK for the fat-loss person?**: Yes
+- **Nutrition**: the original says 250–350 kcal for the whole plate (1 serving), with 30g or more protein
+
+### F5 Chicken Shawarma Sheet Pan Dinner
+- **Category**: 1, 2 · **Source**: Skinnytaste https://www.skinnytaste.com/chicken-shawarma-sheet-pan-dinner/
+- **Popularity**: 4.97/5 (186 votes)
+- **Ingredients for 2**: 340g skinless boneless chicken thighs, ½ red onion, ½ red pepper, 1 carrot, ½ tin chickpeas, ½ tbsp olive oil; spices: smoked paprika, cumin, garlic powder, onion powder, oregano, cinnamon, salt
+- **Steps**: oven at 220°C → toss all the ingredients in the oil and spices → spread out on a baking tray → roast for 30–35 minutes
+- **Time/equipment**: 45 minutes · one baking tray
+- **OK for the fat-loss person?**: Yes
+- **One pot, two plates**: ✅ The muscle-gain person adds pitta or rice, the fat-loss person has it with Greek yoghurt tzatziki and salad
+- **Make ahead?**: ✅ Keeps for 3 days
+- **Nutrition**: 370.5 kcal, 40g protein/serving (source figure, 4 servings)
+
+### F6 One-tray Chicken with Herby Cannellini Beans
+- **Category**: 1, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/one-tray-chicken-with-herby-cannellini-beans (search snippet only)
+- **Ingredients**: the original uses 1kg chicken thighs, with cannellini beans, basmati rice, green beans, garlic, lemon and chives, roasted in one tray
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ The fat-loss person has less rice · **Make ahead?**: ✅
+- **Nutrition**: the page says 469 kcal, 27g protein and 9.4g fibre (the snippet does not say whether that is per serving)
+
+### F7 Egg Roll in a Bowl
+- **Category**: 1, 2 · **Source**: Eating Bird Food https://www.eatingbirdfood.com/egg-roll-in-a-bowl/ (the page returns a 403; the figures come from the search snippet)
+- **Popularity**: 4.74/5 (195 votes)
+- **Ingredients for 2**: 250g turkey mince (Waitrose has turkey mince), a bag of shredded cabbage or coleslaw mix, garlic, ginger, light soy sauce, rice vinegar, sesame oil, spring onion; you can crack in an egg
+- **Steps**: fry the mince → add the garlic and ginger → tip in the shredded cabbage and cook until soft → season → scatter with spring onion (one pan, about 15 minutes)
+- **OK for the fat-loss person?**: Yes (many versions use pork mince; this one uses turkey)
+- **One pot, two plates**: ✅ The muscle-gain person adds rice, the fat-loss person eats it as it is
+- **Make ahead?**: ✅
+- **Nutrition**: 419.4 kcal, 44.2g protein/serving (source figure)
+
+### F8 Korean Beef Bulgogi Rice Bowls
+- **Category**: 1, 2 · **Source**: RecipeTin Eats https://www.recipetineats.com/korean-beef-bulgogi-rice-bowls-the-easy-way/
+- **Popularity**: 4.92/5 (75 votes)
+- **Ingredients for 2**: 250g beef mince (5% fat if the fat-loss person is eating it), grated onion and apple, garlic, ginger, light soy sauce, sesame oil, brown sugar; for the bowls: baby spinach, shredded carrot, lettuce, avocado
+- **Steps**: mix the two sauces → wilt the spinach → stir-fry the beef mince in the same pan over a high heat → pour in the sauce and cook until dry → assemble the bowls
+- **Time/equipment**: 25 minutes · one pan
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ The muscle-gain person has more rice; the fat-loss person swaps the rice for a lettuce bowl
+- **Make ahead?**: ✅ The cooked beef mince keeps for 3 days
+- **Nutrition**: 543 kcal, 27g protein/serving (source figure, 5 servings, rice included)
+
+### F9 Mapo Tofu (with beef)
+- **Category**: 1 · **Source**: RecipeTin Eats https://www.recipetineats.com/mapo-tofu/
+- **Popularity**: 4.93/5 (28 votes)
+- **Ingredients for 2**: 300g soft tofu, **100–150g beef mince** (the original says beef is the traditional choice), garlic, ginger, fermented black beans, Pixian chilli bean paste (doubanjiang), chilli powder, ground Sichuan pepper, beef stock, cornflour
+- **Steps**: blanch the tofu → fry the beef mince → fry the aromatics and pastes over a low heat → add the stock and tofu and simmer for 10 minutes → thicken with cornflour → sprinkle with ground Sichuan pepper
+- **Time/equipment**: 45 minutes · one pot
+- **OK for the fat-loss person?**: Yes
+- **Waitrose**: ⚠️ The original says there is "no good substitute" for fermented black beans, Pixian chilli bean paste and Sichuan pepper, and that they have to be bought from an Asian supermarket (whether Waitrose sells them needs checking in practice). If you really cannot find them, use Lee Kum Kee chilli bean sauce (you need to find a shop that sells it) or simply leave out the fermented black beans. Waitrose does have tofu
+- **One pot, two plates**: ✅ The muscle-gain person has more rice
+- **Make ahead?**: ✅ Keeps for 2 days
+- **Nutrition**: 275 kcal, 11g protein/serving (source figure, 5 servings, rice not included). **The original is on the low side for protein; doubling the beef makes it better suited to the fat-loss person**
+
+### F10 The Best Pot Roast Beef
+- **Category**: 1, 2 · **Source**: Waitrose https://www.waitrose.com/ecom/recipe/the-best-pot-roast-beef (search snippet only)
+- **Summary**: brown the beef, then put it in one pot with carrots and potatoes and braise slowly in stock
+- **OK for the fat-loss person?**: Yes · **One pot, two plates**: ✅ Give more of the potatoes to the muscle-gain person · **Make ahead?**: ✅ It also works cold, sliced for lunch
+- **Nutrition**: the page says 48g protein/serving
+
+---
+
+## Suggestions for the backend and interface
+
+### (a) Recipe data schema (proposed)
 ```jsonc
 {
   "id": "S1",
-  "name": "红酒炖牛小排",
+  "name": "Red wine braised beef short ribs",
   "name_original": "Braised Beef Short Ribs in Red Wine Sauce",
   "source_url": "https://...",
   "platform": "recipetineats | waitrose | xiaohongshu | reddit | xiachufang | other",
-  "source_access": "full | snippet_only | blocked",   // 记录这道菜的信息有多可靠
+  "source_access": "full | snippet_only | blocked",   // records how reliable this recipe's information is
   "popularity": { "rating": 4.96, "votes": 342, "likes": null, "saves": null },
   "categories": ["short_ribs", "one_pot"],             // fat_loss | one_pot | italian | short_ribs
   "equipment": ["dutch_oven", "slow_cooker", "pressure_cooker"],  // + rice_cooker | sheet_pan | air_fryer | wok
-  "equipment_times": { "dutch_oven": 180, "slow_cooker": 480, "pressure_cooker": 60 }, // 分钟
+  "equipment_times": { "dutch_oven": 180, "slow_cooker": 480, "pressure_cooker": 60 }, // minutes
   "active_minutes": 25,
   "total_minutes": 210,
   "servings": 5,
   "ingredients": [
-    { "name": "牛小排", "waitrose_name_hint": "Waitrose beef short ribs",
+    { "name": "beef short ribs", "waitrose_name_hint": "Waitrose beef short ribs",
       "grams": 1800, "scalable": true, "role": "protein" },   // protein | carb | veg | fat | aromatic | sauce
-    { "name": "红酒", "waitrose_name_hint": "dry red wine", "grams": 500, "scalable": true, "role": "sauce" }
+    { "name": "red wine", "waitrose_name_hint": "dry red wine", "grams": 500, "scalable": true, "role": "sauce" }
   ],
   "steps": [ { "text": "...", "timer_minutes": null, "hands_off": false } ],
   "restrictions_flags": {
     "contains": [],                    // seafood | pork | lamb | venison | hidden_seafood
     "hidden_seafood_risk": ["oyster_sauce"],   // oyster_sauce | fish_sauce | anchovy | worcestershire | kimchi
     "her_ok": "yes | swap | no",
-    "swaps": [ { "from": "蚝油", "to": "素蚝油 / 生抽+糖" } ]
+    "swaps": [ { "from": "oyster sauce", "to": "vegetarian oyster sauce / light soy sauce + sugar" } ]
   },
-  "split_rule": {                      // 一锅两吃
+  "split_rule": {                      // one pot, two plates
     "shared": ["protein", "veg", "sauce"],
     "him": { "protein_share": 0.6, "carb_g": 220 },
     "her": { "protein_share": 0.4, "carb_g": 90, "extra_veg": true, "skim_fat": true }
@@ -480,11 +480,11 @@
   "tags": ["italian", "short_ribs", "rice_cooker", "batch", "dump_and_go"]
 }
 ```
-要点:`restrictions_flags.hidden_seafood_risk` 由后端按配料名**自动识别**(蚝油、鱼露、凤尾鱼、Worcestershire、kimchi…),不要靠人手工标。`nutrition.basis` 必须区分「来源数据」和「估算」。
+Key points: `restrictions_flags.hidden_seafood_risk` should be **detected automatically** by the backend from ingredient names (oyster sauce, fish sauce, anchovies, Worcestershire, kimchi...), not tagged by hand. `nutrition.basis` must distinguish "source data" from "estimates".
 
-### (b) 在聊天优先的界面里怎么呈现(3–5 条)
-1. **「今晚吃什么」先问一句:「今天用哪口锅?」** 下面放快捷按钮 `电饭锅一锅出` `烤盘` `慢炖锅(早上放)` `高压锅 1 小时`,每次只推荐 **3 道**。容易分心的用户选择太多反而做不了决定。
-2. **牛小排置顶**:有个「牛小排」快捷按钮,点开时 Waitrose 的菜谱(S2、S3、S4)和 RecipeTin 的 S1 排在最前面。如果是周末,提示「今天开炖,能吃 3 顿」。
-3. **一锅两吃自动拆份**:每道菜的卡片直接给出「增肌的人:饭 220g + 肉 ×1.5」「减脂的人:饭 90g + 双份菜,汁撇油」;增肌的人的三文鱼日在卡片上显示「+ 单独烤一块三文鱼(同温度放进烤箱 12–15 分钟)」。
-4. **减脂的人的安全标签**:每张卡片右上角标「减脂的人可吃 / 需换料 / 不可」。是「需换料」的话,点一下就展开替换方案(比如「蚝油 → 素蚝油」)。卡片默认只显示「减脂的人可吃」和「需换料」两类。
-5. **批量做 + 剩菜提醒**:用 `keeps_days` 生成「冰箱里还有:牛小排肉酱 2 份(还能放 1 天)」,第二天的「今晚吃什么」先推荐吃剩菜。
+### (b) How to present this in a chat-first interface (3–5 points)
+1. **For "What's for dinner tonight?", start with one question: "Which pot are we using today?"** Put quick-reply buttons underneath, `Rice cooker one-pot` `Baking tray` `Slow cooker (load it in the morning)` `Pressure cooker, 1 hour`, and recommend only **3 dishes** each time. For a user who is easily distracted, too many choices make it harder to decide at all.
+2. **Short ribs pinned to the top**: there is a "Beef short ribs" quick button; when it is opened, the Waitrose recipes (S2, S3, S4) and RecipeTin's S1 come first. If it is the weekend, show the prompt "Start the braise today and it covers 3 meals".
+3. **Automatic portion split for one pot, two plates**: each dish card states directly "Muscle-gain person: 220g rice + meat ×1.5" and "Fat-loss person: 90g rice + double vegetables, fat skimmed off the sauce"; on the muscle-gain person's salmon days the card shows "+ roast a piece of salmon separately (in the oven at the same temperature for 12–15 minutes)".
+4. **Safety label for the fat-loss person**: the top-right corner of each card shows "OK for the fat-loss person / needs a swap / not OK". If it is "needs a swap", one tap expands the substitution (for example "oyster sauce → vegetarian oyster sauce"). By default the cards show only the two groups "OK for the fat-loss person" and "needs a swap".
+5. **Batch cooking + leftovers reminder**: use `keeps_days` to generate "In the fridge: 2 portions of short rib ragù (good for 1 more day)", and the next day's "What's for dinner tonight?" recommends the leftovers first.

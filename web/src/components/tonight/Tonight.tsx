@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { api } from "@/lib/client";
 import type { Tonight as TonightData } from "@/lib/tonight";
 import { Avatar, Button, Check, Chevron, useToast } from "../ui";
@@ -152,17 +152,30 @@ function Household({ d, open }: { d: TonightData; open: (s: Sel) => void }) {
   );
 }
 
-function Reasons({ o }: { o: Option }) {
+/**
+ * Why an option ranks where it does. In the panel every reason gets its own row. On an option
+ * card (`compact`) only the reasons that moved the ranking get a row; the "no penalty" ones
+ * share one grey line, so three cards fit on a laptop screen and can be compared at a glance.
+ */
+function Reasons({ o, compact = false }: { o: Option; compact?: boolean }) {
   const s = t(T, useLang());
+  const rows = compact ? o.reasons.filter((r) => r.sign !== 0) : o.reasons;
+  const quiet = compact ? o.reasons.filter((r) => r.sign === 0) : [];
   return (
     <span className="block space-y-0.5">
-      {o.reasons.map((r) => (
+      {rows.map((r) => (
         <span key={r.text} className="flex gap-2 text-caption">
           <span aria-hidden className={`num w-3 shrink-0 text-center font-bold ${r.sign > 0 ? "text-success" : r.sign < 0 ? "text-warning" : "text-text-2"}`}>{r.sign > 0 ? "+" : r.sign < 0 ? "−" : "·"}</span>
           <span className="sr-only">{r.sign > 0 ? s.helped : r.sign < 0 ? s.heldBack : s.noPenalty}: </span>
           <span>{r.text}</span>
         </span>
       ))}
+      {quiet.length > 0 && (
+        <span className="flex gap-2 text-caption text-text-2">
+          <span aria-hidden className="w-3 shrink-0 text-center font-bold">·</span>
+          <span><span className="sr-only">{s.noPenalty}: </span>{quiet.map((r) => r.text).join(" · ")}</span>
+        </span>
+      )}
     </span>
   );
 }
@@ -204,8 +217,8 @@ function OptionCard({ o, d, on, pick }: { o: Option; d: TonightData; on: boolean
         </span>
         {chosen && <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-caption font-bold text-success">{s.picked}</span>}
       </span>
-      <span className="mt-3 block pl-7"><Reasons o={o} /></span>
-      {!d.decided && <span className="mt-3 block border-t border-line pl-7 pt-3"><Effects o={o} people={d.people} /><SrcPct src="recipe" className="mt-1" /></span>}
+      <span className="mt-2.5 block pl-7"><Reasons o={o} compact /></span>
+      {!d.decided && <span className="mt-2.5 block border-t border-line pl-7 pt-2.5"><Effects o={o} people={d.people} /><SrcPct src="recipe" className="mt-1" /></span>}
     </button>
   );
 }
@@ -280,25 +293,34 @@ function DecidedDetail({ d, busy, undo }: { d: TonightData; busy: boolean; undo:
   const lang = useLang();
   const s = t(T, lang);
   const dec = d.decided!;
+  const k = (n: number) => kcalText(n, lang);
   return (
     <>
-      <p className="flex items-center gap-1.5 text-caption font-bold text-success"><Check />{s.decidedNote}</p>
+      <p role="status" className="flex items-center gap-1.5 text-caption font-semibold text-success"><Check />{s.decidedNote}</p>
       <PanelTitle>{s.decided(dec.name)}</PanelTitle>
-      {dec.card && <><H3>{s.portions}</H3><PortionTable c={dec.card} className="mt-1" /></>}
+      {/* What the action changed comes first: each person's new number, and what it was. */}
       <H3>{s.nowLeft}</H3>
-      <ul className="mt-2 space-y-2">
-        {d.people.map((p) => (
-          <li key={p.person.userId} className="flex items-start gap-2">
-            <Avatar initial={p.person.initial} color={p.person.color} size={24} />
-            <span className="num">{leftLine(p, lang)}<Src e={p.est.left} /></span>
-          </li>
-        ))}
+      <ul className="mt-2 space-y-3">
+        {d.people.map((p) => {
+          const plate = dec.card?.plates.find((x) => x.userId === p.person.userId);
+          return (
+            <li key={p.person.userId} className="flex items-start gap-2">
+              <Avatar initial={p.person.initial} color={p.person.color} size={24} />
+              <span className="num">
+                <span className="block font-semibold">{leftLine(p, lang)}</span>
+                {plate && <span className="block text-caption text-text-2">{s.beforeDinner(k(p.remaining + plate.kcal), k(plate.kcal))}</span>}
+                <Src e={p.est.left} />
+              </span>
+            </li>
+          );
+        })}
       </ul>
-      <div className="mt-5">
+      <div className="mt-3 border-b border-line pb-3">
         {dec.messageId != null
-          ? <Button variant="ghost" className="-ml-2" onClick={() => undo(dec.messageId!)} loading={busy}>{t(common, lang).undo}</Button>
+          ? <Button variant="secondary" onClick={() => undo(dec.messageId!)} loading={busy}>{t(common, lang).undo}</Button>
           : <p className="text-caption text-text-2">{s.decidedElsewhere}</p>}
       </div>
+      {dec.card && <><H3>{s.portions}</H3><PortionTable c={dec.card} className="mt-1" /></>}
     </>
   );
 }
@@ -403,6 +425,15 @@ function PanelTitle({ children }: { children: ReactNode }) {
   return <h2 tabIndex={-1} className="text-title font-bold outline-none">{children}</h2>;
 }
 
+/** True from 1024 px, where the detail panel is a column of its own. False on the server and in tests. */
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia("(min-width: 1024px)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => false,
+  );
+}
+
 /** The loaded Tonight screen, from data alone. `onData` receives the new data after Cook this or Undo. */
 export function TonightView({ d, onData, initial = null }: { d: TonightData; onData?: (d: TonightData) => void; initial?: Sel }) {
   const lang = useLang();
@@ -454,8 +485,9 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
     try {
       const r = await api<{ messageId: number; tonight: TonightData }>("/api/tonight/cook", { body: { recipeId: o.id } });
       onData?.(r.tonight);
+      // The panel itself now says it is logged, shows both new numbers and offers Undo,
+      // so there is no toast on top of it.
       setSel({ kind: "decided" });
-      toast({ text: s.cooked(o.name), action: { label: t(common, lang).undo, run: () => void undo(r.messageId) } });
     } catch (e) {
       toast({ text: (e as Error).message || failed });
     } finally {
@@ -463,22 +495,26 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
     }
   };
 
-  const option = sel?.kind === "option" ? d.options.find((o) => o.id === sel.id) ?? null : null;
-  const person = sel?.kind === "person" ? d.people.find((p) => p.person.userId === sel.userId) ?? null : null;
+  // On a laptop the panel never sits empty: until something is picked it shows the top-ranked
+  // option, so both plates and Cook this are on the first screen. On a phone nothing opens by itself.
+  const wide = useWide();
+  const cur: Sel = sel ?? (wide && !d.decided && d.options[0] ? { kind: "option", id: d.options[0].id } : null);
+  const option = cur?.kind === "option" ? d.options.find((o) => o.id === cur.id) ?? null : null;
+  const person = cur?.kind === "person" ? d.people.find((p) => p.person.userId === cur.userId) ?? null : null;
   const shown: ReactNode =
     option ? <OptionDetail o={option} d={d} busy={busy} cook={() => cook(option)} />
       : person ? <PersonDetail p={person} d={d} open={setSel} decide={decide} busy={deciding} />
-        : sel?.kind === "meal" ? (
+        : cur?.kind === "meal" ? (
           <>
-            <button type="button" onClick={() => setSel({ kind: "person", userId: sel.userId })} className="press -ml-1 mb-1 h-11 rounded-lg px-1 font-semibold text-primary">
-              ‹ {d.people.find((x) => x.person.userId === sel.userId)?.name}
+            <button type="button" onClick={() => setSel({ kind: "person", userId: cur.userId })} className="press -ml-1 mb-1 h-11 rounded-lg px-1 font-semibold text-primary">
+              ‹ {d.people.find((x) => x.person.userId === cur.userId)?.name}
             </button>
-            <WhyPanel key={sel.id} id={sel.id} onChanged={reload} />
+            <WhyPanel key={cur.id} id={cur.id} onChanged={reload} />
           </>
         )
-        : sel?.kind === "leftovers" ? <LeftoversDetail d={d} />
-          : sel?.kind === "shelf" ? <ShelfDetail d={d} />
-            : (sel?.kind === "decided" || !sel) && d.decided ? <DecidedDetail d={d} busy={busy} undo={undo} />
+        : cur?.kind === "leftovers" ? <LeftoversDetail d={d} />
+          : cur?.kind === "shelf" ? <ShelfDetail d={d} />
+            : (cur?.kind === "decided" || !cur) && d.decided ? <DecidedDetail d={d} busy={busy} undo={undo} />
               : null;
   // On a phone the panel is a bottom sheet, open only when something is picked.
   const open = sel !== null && shown !== null;
@@ -517,7 +553,7 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
         {open && <div className="fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={() => setSel(null)} aria-hidden />}
         <aside ref={panel} aria-label={s.detail}
           className={`${open ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-xl border-t border-line shadow-float" : "hidden"} bg-surface px-5 pt-3
-            lg:sticky lg:top-[72px] lg:bottom-auto lg:z-auto lg:block lg:max-h-[max(480px,calc(100dvh-270px))] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-line lg:px-6 lg:pt-5 lg:shadow-none`}>
+            lg:sticky lg:top-[72px] lg:bottom-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-line lg:px-6 lg:pt-5 lg:shadow-none`}>
           <div className="mb-2 flex justify-end lg:hidden">
             <button type="button" onClick={() => setSel(null)} className="press h-11 rounded-lg px-3 font-bold text-text-2">{s.close}</button>
           </div>

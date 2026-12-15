@@ -3,7 +3,7 @@ import { Today } from "@/components/today/Today";
 
 export default function TodayPage() {
   return (
-    <Shell>
+    <Shell wide>
       <Today />
     </Shell>
   );
