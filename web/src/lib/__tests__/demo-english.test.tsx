@@ -336,7 +336,7 @@ describe("demo path in English", () => {
     const d = seen.tonight[0];
     const out = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options[0].id }} /></ToastProvider>);
     const panel = out.slice(out.indexOf("<aside"));
-    const total = panel.indexOf(">Total<"), cook = panel.indexOf(">Cook this<"), why = panel.indexOf("Why it ranks here");
+    const total = panel.indexOf(">Total<"), cook = panel.indexOf(">Cook this<"), why = panel.indexOf("Pair fit: each person");
     expect(total).toBeGreaterThan(0);
     expect(cook).toBeGreaterThan(total);
     expect(why).toBeGreaterThan(cook);
@@ -365,6 +365,50 @@ describe("demo path in English", () => {
     const shell = html("en", <Shell><p>page</p></Shell>);
     expect(shell.match(/<nav[^>]*>.*?<\/nav>/)![0].match(/<a /g)).toHaveLength(4);
     expect(shell).toContain(">Activity<");
+  });
+
+  it("Tonight says which inputs the ranking uses, shows pair fit first, and shows the trade-off when nothing fits both", () => {
+    const d = seen.tonight[0];
+    const out = html("en", <ToastProvider><TonightView d={d} /></ToastProvider>);
+    // Every input row carries one of the two labels; recovery, leftovers and the shelf are context only.
+    const inputs = out.slice(out.indexOf('aria-labelledby="tonight-inputs"'), out.indexOf('aria-labelledby="tonight-options"'));
+    expect(inputs.match(/Used in ranking/g)!.length).toBeGreaterThanOrEqual(2 * d.people.length + 2);
+    expect(inputs.match(/>Context only</g)).toHaveLength(d.people.length + 2);
+    expect(inputs).toContain("Favourites: ");
+    expect(inputs).toContain("Cooked in the last 7 days: ");
+    // Each option leads with its pair fit; the first one fits both.
+    const cards = out.slice(out.indexOf('aria-labelledby="tonight-options"'), out.indexOf("<aside"));
+    expect(cards.match(/Pair fit \d+: /g)).toHaveLength(d.options.length + d.passedOver.length);
+    // A saved favourite that is not among the three is named, with its fit, not dropped silently.
+    for (const x of d.passedOver) expect(cards).toContain(`Not shown: ${x.name.replaceAll("'", "&#x27;")}, a saved favourite. Pair fit ${x.fit.score}: `);
+    expect(cards).toContain("Pair fit 100: both end the day on target");
+    expect(cards).not.toContain("No option fits both tonight");
+    expect(out).not.toMatch(/Short-rib dishes are ranked higher/);
+    // The panel explains the score and marks each person's two targets.
+    const panel = html("en", <ToastProvider><TonightView d={d} initial={{ kind: "option", id: d.options.at(-1)!.id }} /></ToastProvider>);
+    expect(panel).toContain(`Pair fit ${d.options.at(-1)!.fit.score} of 100`);
+    expect(panel).toContain("Pair fit starts at 100");
+    expect(panel.slice(panel.indexOf("<aside")).match(/On target: |Off target: /g)!.length).toBeGreaterThanOrEqual(1 + 2 * d.people.length);
+
+    // The same day with nothing that fits both: the strip names the trade-off and each card its role.
+    const [alex, sam] = d.people;
+    const miss = (who: string) => ({ score: 80, fitsAll: false, line: `${who} ends 400 kcal short`, people: d.options[0].fit.people.map((p) => ({ ...p, kcalFits: false, fits: false })) });
+    const clash: Tonight = {
+      ...d, conflict: true,
+      options: d.options.map((o, i) => ({
+        ...o, fit: miss(i === 2 ? alex.name : sam.name),
+        roles: i === 0 ? [{ kind: "compromise" as const }, { kind: "closest" as const, userId: alex.person.userId }] : i === 2 ? [{ kind: "closest" as const, userId: sam.person.userId }] : [],
+      })),
+    };
+    // Rendered text escapes apostrophes ("Hazan's").
+    const esc = (x: string) => x.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
+    const hard = html("en", <ToastProvider><TonightView d={clash} /></ToastProvider>);
+    expect(hard).toContain("No option fits both tonight");
+    expect(hard).toContain(`Best all-round and closest for ${alex.name}: ${esc(d.options[0].name)}.`);
+    expect(hard).toContain(`Closest for ${sam.name}: ${esc(d.options[2].name)}.`);
+    expect(hard).toContain(`${alex.name} ends 400 kcal short.`);
+    expect(hard).not.toMatch(CHINESE);
+    expect(html("zh", <ToastProvider><TonightView d={clash} /></ToastProvider>)).toContain("今晚没有同时适合两个人的选择");
   });
 
   // DESIGN.md v3 (CHALLENGE_GOAL.md, Must 10): restraint on every screen of the demo path.

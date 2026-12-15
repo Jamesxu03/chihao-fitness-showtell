@@ -14,15 +14,17 @@ A reviewer who has never seen this app opens one link, with no login, in English
 3. makes the call with one action that writes back;
 4. can undo it.
 
-## What "more like Palantir" means here
+## Principles: decision first, evidence shown, every step reversible
 
-Borrow the way of thinking. Do not copy the look, the name or the logo.
+These are borrowed from how Palantir's products think. Borrow the way of thinking. Do not copy the look, the name or the logo.
 
 | Principle | In this app |
 |---|---|
 | Objects, links, actions | Person, Meal, Recipe, Product, Reading and Plan are the nouns. Every change is a named action. |
 | Decision first | The first screen is the decision (tonight's dinner), not a dashboard. |
-| AI proposes, with evidence | Every suggestion lists the reasons behind it. |
+| AI proposes, with evidence | Every suggestion lists the reasons behind it. The first reason is pair fit: how close one pot leaves each person to their own target. |
+| Say what was used | Each input is labelled "Used in ranking" or "Context only". No rule is hidden. |
+| Show the trade-off | When no option fits both people, the screen says so and shows who each option leaves short. |
 | Autonomy follows reversibility | Cheap and reversible: act, then offer undo. Affects both people or several days: propose, then wait for a yes. |
 | Every number has a source | Calories and protein show where they came from and a rough range. |
 | Everything is on the record | An activity log shows who or what did each thing, and offers undo. |

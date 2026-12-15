@@ -9,7 +9,10 @@ import type { MealShare } from "./share";
 import type { MealKey } from "../i18n/words";
 import type { Est, Est2 } from "../sources";
 
-export type PersonRef = { userId: number; initial: string; color: "him" | "her"; goal: "gain" | "lose" };
+/** `name` is shown in text; cards saved before it was added fall back to the initial. */
+export type PersonRef = { userId: number; initial: string; name?: string; color: "him" | "her"; goal: "gain" | "lose" };
+/** How a person is named in a sentence: by name, never by pronoun (DESIGN.md). */
+export const shownName = (p: { initial: string; name?: string }) => p.name ?? p.initial;
 
 export type FoodLogCard = {
   type: "food_log";

@@ -1,5 +1,5 @@
 "use client";
-import type { FoodLogCard } from "@/lib/agent/cards";
+import { shownName, type FoodLogCard } from "@/lib/agent/cards";
 import { fmt } from "@/lib/client";
 import { Avatar, Button, Check, Chip } from "../ui";
 import { CardBox, useAction, type CardProps } from "./shared";
@@ -65,19 +65,19 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
         <>
           <p className="mt-3 flex items-center gap-2 font-bold">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success-soft text-success"><Check /></span>
-            <span>{remainingText(lang, c.person.initial, c.person.goal, c.remaining)}</span>
+            <span>{remainingText(lang, shownName(c.person), c.person.goal, c.remaining)}</span>
           </p>
           {c.partnerLog && c.partner && (
             <p className="mt-2 flex items-center gap-2 font-bold">
               <Avatar initial={c.partner.initial} color={c.partner.color} size={24} />
-              <span>{s.alsoFor(c.partner.initial)[0]}<span className="num">{fmt(c.partnerLog.kcal)}</span>{s.alsoFor(c.partner.initial)[1]}{remainingText(lang, c.partner.initial, c.partner.goal, c.partnerLog.remaining)}</span>
+              <span>{s.alsoFor(shownName(c.partner))[0]}<span className="num">{fmt(c.partnerLog.kcal)}</span>{s.alsoFor(shownName(c.partner))[1]}{remainingText(lang, shownName(c.partner), c.partner.goal, c.partnerLog.remaining)}</span>
             </p>
           )}
 
           <div className="mt-3" aria-busy={busy === "share"}>
             <p className="mb-1.5 text-caption font-extrabold text-text-2">{s.whoAte}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip active={share.mode === "solo"} disabled={!!busy} onClick={() => setShare("solo", 1, false)}>{s.justMe(c.person.initial)}</Chip>
+              <Chip active={share.mode === "solo"} disabled={!!busy} onClick={() => setShare("solo", 1, false)}>{s.justMe(shownName(c.person))}</Chip>
               {c.partner && <Chip active={share.mode === "couple"} disabled={!!busy} onClick={() => setShare("couple", 2, true)}>{s.both}</Chip>}
               <Chip active={share.mode === "group"} disabled={!!busy} onClick={() => setShare("group", share.mode === "group" ? share.n : 3, share.mode === "group" ? share.withPartner : false)}>{s.friends}</Chip>
             </div>
@@ -90,7 +90,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
                 </span>
                 {c.partner && (
                   <Chip active={share.withPartner} aria-pressed={share.withPartner} disabled={!!busy} onClick={() => setShare("group", share.n, !share.withPartner)}>
-                    {s.partnerToo(c.partner.initial)}
+                    {s.partnerToo(shownName(c.partner))}
                   </Chip>
                 )}
               </div>
@@ -102,7 +102,7 @@ export function FoodLog(p: CardProps<FoodLogCard>) {
             <Button variant="ghost" onClick={() => setWhy(true)}>{t(trust, lang).why}</Button>
             {c.partner && share.mode === "solo" && (
               <Button variant="ghost" onClick={() => run({ type: "food.reassign" })} loading={busy === "food.reassign"}>
-                {s.reassign(c.person.initial, c.partner.initial)}
+                {s.reassign(shownName(c.person), shownName(c.partner))}
               </Button>
             )}
           </div>

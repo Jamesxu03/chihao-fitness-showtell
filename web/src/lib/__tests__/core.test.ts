@@ -4,7 +4,7 @@ import { FOODS, violates } from "../nutrition/foods";
 import { computeTargets, trendSeries, observedTdee, bmr } from "../targets/tdee";
 import { RECIPES, RECIPE_BY_ID } from "../recipes/data";
 import { splitRecipe } from "../recipes/portion";
-import { suggest, safeFor } from "../recipes/suggest";
+import { mainProtein, suggest, safeFor } from "../recipes/suggest";
 import { buildShopping, displayAmount } from "../recipes/shopping";
 import { prescribe, buildWorkout, GAIN_TEMPLATES, nextTemplate } from "../training/program";
 import { readiness } from "../wearables/readiness";
@@ -118,9 +118,9 @@ describe("suggestions", () => {
     expect(new Set(out.map((r) => r.id)).size).toBe(3);
     for (const r of out) expect(r.minutes).toBeLessThan(300);
   });
-  it("puts short ribs near the top", () => {
+  it("gives no dish a hidden head start: short ribs are no more common than their share of the library", () => {
     const hits = Array.from({ length: 10 }, (_, i) => suggest({ ...base, seed: i + 1 })).filter((o) => o.some((r) => r.tags.includes("short_ribs")));
-    expect(hits.length).toBeGreaterThanOrEqual(8);
+    expect(hits.length).toBeLessThan(8);
   });
   it("filters by equipment", () => {
     for (const r of suggest({ ...base, equipment: "rice_cooker" })) expect(r.equipment).toBe("rice_cooker");
@@ -174,10 +174,10 @@ describe("readiness", () => {
 });
 
 describe("suggestion variety", () => {
-  it("at most one short-rib dish per set unless asked", () => {
+  it("options differ in main protein or cooking method; asking for short ribs still gives short ribs", () => {
     for (let seed = 1; seed < 40; seed++) {
       const picks = suggest({ excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed });
-      expect(picks.filter((r) => r.tags.includes("short_ribs")).length).toBeLessThanOrEqual(1);
+      expect(new Set(picks.map((r) => `${mainProtein(r)} ${r.equipment}`)).size).toBe(3);
     }
     const ribs = suggest({ excludes: LOSING_EXCLUDES, recent: [], favourites: [], anyoneLosing: true, nowMinutes: 12 * 60, weekend: false, seed: 3, tag: "short_ribs" });
     expect(ribs.every((r) => r.tags.includes("short_ribs"))).toBe(true);

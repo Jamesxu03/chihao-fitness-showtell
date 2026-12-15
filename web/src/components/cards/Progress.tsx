@@ -1,5 +1,5 @@
 "use client";
-import type { StatusCard, SummaryCard, WeightCard } from "@/lib/agent/cards";
+import { shownName, type StatusCard, SummaryCard, WeightCard } from "@/lib/agent/cards";
 import { fmt } from "@/lib/client";
 import { Avatar } from "../ui";
 import { CardBox, type CardProps } from "./shared";
@@ -107,7 +107,7 @@ export function Status(p: CardProps<StatusCard>) {
           ))}
         </ul>
       )}
-      {c.remaining < -50 && <p className="mt-2 text-caption text-text-2">{remainingText(lang, c.person.initial, c.person.goal, c.remaining)}{t(common, lang).stop}</p>}
+      {c.remaining < -50 && <p className="mt-2 text-caption text-text-2">{remainingText(lang, shownName(c.person), c.person.goal, c.remaining)}{t(common, lang).stop}</p>}
     </CardBox>
   );
 }

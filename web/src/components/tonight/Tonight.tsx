@@ -23,6 +23,8 @@ export type Sel =
   | { kind: "person"; userId: number }
   | { kind: "leftovers" }
   | { kind: "shelf" }
+  | { kind: "favourites" }
+  | { kind: "recent" }
   | { kind: "decided" }
   /** A logged meal's Why panel. */
   | { kind: "meal"; id: number; userId: number }
@@ -56,11 +58,26 @@ export function Tonight() {
 
 const LEVEL_DOT: Record<string, string> = { good: "bg-success", ok: "bg-warning", low: "bg-danger", unknown: "bg-control" };
 
-/** A row in the inputs strip. Each one opens its object in the detail panel. */
-function InputRow({ onClick, label, children }: { onClick: () => void; label: string; children: ReactNode }) {
+/**
+ * Whether the ranking reads this input. Said in words, with a filled or an empty square:
+ * shape, not colour, so it survives greyscale.
+ */
+function UsedTag({ used, text }: { used: boolean; text?: string }) {
+  const s = t(T, useLang());
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="press flex min-h-11 w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-surface-2">
-      <span className="min-w-0 flex-1">{children}</span>
+    <span className={`mt-0.5 flex items-center gap-1.5 text-caption ${used ? "text-text" : "text-text-2"}`}>
+      <span aria-hidden className={`h-2 w-2 shrink-0 rounded-[2px] ${used ? "bg-text" : "border border-control"}`} />
+      {text ?? (used ? s.used : s.context)}
+    </span>
+  );
+}
+
+/** A row in the inputs strip. Each one opens its object in the detail panel, and says whether the ranking uses it. */
+function InputRow({ onClick, label, used, usedText, children }: { onClick: () => void; label: string; used: boolean; usedText?: string; children: ReactNode }) {
+  const s = t(T, useLang());
+  return (
+    <button type="button" onClick={onClick} aria-label={`${label}. ${usedText ?? (used ? s.used : s.context)}`} className="press flex min-h-11 w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-surface-2">
+      <span className="min-w-0 flex-1">{children}<UsedTag used={used} text={usedText} /></span>
       <Chevron />
     </button>
   );
@@ -112,15 +129,15 @@ function PersonInputs({ p, open }: { p: Person; open: (s: Sel) => void }) {
           <span className="text-caption text-text-2">{s.goal[p.person.goal]}</span>
         </p>
       }>
-      <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${leftLine(p, lang)}`)}>
+      <InputRow used onClick={() => open(sel)} label={s.open(`${p.name}: ${leftLine(p, lang)}`)}>
         <span className="num block font-bold">{leftLine(p, lang)}</span>
         <span className="num block text-caption text-text-2">{p.proteinLeft > 0 ? s.proteinToGo(gramsText(p.proteinLeft, lang)) : s.proteinMet}</span>
         <Src e={p.est.left} />
       </InputRow>
-      <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${s.exclusions}`)}>
+      <InputRow used usedText={s.usedFilter} onClick={() => open(sel)} label={s.open(`${p.name}: ${s.exclusions}`)}>
         <span className="block text-caption">{p.excludes.length ? s.doesntEat(p.excludes.join(t(words, lang).listSep)) : s.eatsAll}</span>
       </InputRow>
-      <InputRow onClick={() => open(sel)} label={s.open(`${p.name}: ${s.recovery}`)}>
+      <InputRow used={false} onClick={() => open(sel)} label={s.open(`${p.name}: ${s.recovery}`)}>
         <span className="flex items-start gap-2 text-caption">
           <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${LEVEL_DOT[p.readiness.level] ?? LEVEL_DOT.unknown}`} />
           <span>{recovery}</span>
@@ -142,10 +159,16 @@ function Household({ d, open }: { d: TonightData; open: (s: Sel) => void }) {
         <span className="num min-w-0 truncate text-caption text-text-2">{s.householdLine(d.leftovers.length, d.shelf.length)}</span>
       </>}
       header={<p className="px-2 pb-1 pt-1 font-bold">{s.household}</p>}>
-      <InputRow onClick={() => open({ kind: "leftovers" })} label={s.open(s.leftoversTitle)}>
+      <InputRow used onClick={() => open({ kind: "favourites" })} label={s.open(s.favouritesTitle)}>
+        <span className="block text-caption">{d.favourites.length ? s.favourites(d.favourites.map((x) => x.name).join(sep)) : s.noFavourites}</span>
+      </InputRow>
+      <InputRow used onClick={() => open({ kind: "recent" })} label={s.open(s.recentTitle)}>
+        <span className="block text-caption">{d.recent.length ? s.recent(d.recent.length) : s.noRecent}</span>
+      </InputRow>
+      <InputRow used={false} onClick={() => open({ kind: "leftovers" })} label={s.open(s.leftoversTitle)}>
         <span className="block text-caption">{d.leftovers.length ? s.leftovers(d.leftovers.map((l) => l.name).join(sep)) : s.noLeftovers}</span>
       </InputRow>
-      <InputRow onClick={() => open({ kind: "shelf" })} label={s.open(s.shelfTitle)}>
+      <InputRow used={false} onClick={() => open({ kind: "shelf" })} label={s.open(s.shelfTitle)}>
         <span className="block text-caption">{s.shelf(d.shelf.length, fav)}</span>
       </InputRow>
     </Collapsible>
@@ -180,6 +203,53 @@ function Reasons({ o, compact = false }: { o: Option; compact?: boolean }) {
   );
 }
 
+/** On target: a green tick. Off target: an amber mark. Both also say it in words for screen readers. */
+function Mark({ ok }: { ok: boolean }) {
+  const s = t(T, useLang());
+  return (
+    <>
+      {ok ? <Check className="mt-0.5 shrink-0 text-success" /> : <span aria-hidden className="num w-4 shrink-0 text-center font-bold text-warning">!</span>}
+      <span className="sr-only">{ok ? s.onTarget : s.offTarget}: </span>
+    </>
+  );
+}
+
+/** Pair fit on an option card: the score and, in one sentence, who it leaves off target. */
+function FitLine({ o }: { o: Option }) {
+  const s = t(T, useLang());
+  return (
+    <span className="flex gap-2 text-caption">
+      <Mark ok={o.fit.fitsAll} />
+      <span className="num font-semibold">{s.fitCard(o.fit.score, o.fit.line)}</span>
+    </span>
+  );
+}
+
+/** In a conflict: what an option is shown for, in words ("Best all-round and closest for Alex"). */
+function roleText(o: Option, d: TonightData, lang: ReturnType<typeof useLang>): string {
+  const s = t(T, lang);
+  return o.roles.map((r) => (r.kind === "compromise" ? s.role.compromise : s.role.closest(d.people.find((p) => p.person.userId === r.userId)?.name ?? "")))
+    .map((x, i) => (i === 0 ? x : x.charAt(0).toLowerCase() + x.slice(1))).join(s.role.and);
+}
+
+/** Shown instead of a silent ranking when no option fits everyone: the trade-off, option by option. */
+function Conflict({ d }: { d: TonightData }) {
+  const lang = useLang();
+  const s = t(T, lang);
+  return (
+    <div role="status" className="rounded-xl bg-warning-soft px-4 py-3">
+      <p className="font-bold">{s.conflict}</p>
+      <p className="text-caption">{s.conflictNote}</p>
+      <ul className="mt-1.5 space-y-1 text-caption">
+        {d.options.filter((o) => o.roles.length).map((o) => {
+          const [head, rest] = s.roleLine(roleText(o, d, lang), o.name, o.fit.line);
+          return <li key={o.id}><span className="font-bold">{head}</span> {rest}</li>;
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /** What one option does to each person's day: their plate, then what is left. */
 function Effects({ o, people }: { o: Option; people: Person[] }) {
   const lang = useLang();
@@ -204,7 +274,8 @@ function Effects({ o, people }: { o: Option; people: Person[] }) {
 }
 
 function OptionCard({ o, d, on, pick }: { o: Option; d: TonightData; on: boolean; pick: () => void }) {
-  const s = t(T, useLang());
+  const lang = useLang();
+  const s = t(T, lang);
   const chosen = d.decided?.recipeId === o.id;
   return (
     <button type="button" onClick={pick} aria-pressed={on}
@@ -212,12 +283,13 @@ function OptionCard({ o, d, on, pick }: { o: Option; d: TonightData; on: boolean
       <span className="flex items-baseline gap-3">
         <span className="num w-4 shrink-0 font-bold text-text-2" aria-label={s.option(o.rank)}>{o.rank}</span>
         <span className="min-w-0 flex-1">
+          {d.conflict && o.roles.length > 0 && <span className="block text-caption font-bold">{roleText(o, d, lang)}</span>}
           <span className="block text-[17px] font-bold leading-6">{o.name}</span>
           <span className="block text-caption text-text-2">{o.meta}{o.extra ? `. ${o.extra}` : ""}</span>
         </span>
         {chosen && <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-caption font-bold text-success">{s.picked}</span>}
       </span>
-      <span className="mt-2.5 block pl-7"><Reasons o={o} compact /></span>
+      <span className="mt-2.5 block space-y-1 pl-7"><FitLine o={o} /><Reasons o={o} compact /></span>
       {!d.decided && <span className="mt-2.5 block border-t border-line pl-7 pt-2.5"><Effects o={o} people={d.people} /><SrcPct src="recipe" className="mt-1" /></span>}
     </button>
   );
@@ -254,26 +326,29 @@ function OptionDetail({ o, d, busy, cook }: { o: Option; d: TonightData; busy: b
         )}
       </div>
 
-      <H3>{s.whyHere}</H3>
-      <div className="mt-2"><Reasons o={o} /></div>
-
+      {/* Pair fit, the first reason: the score, then each person's day after this plate, target by target. */}
       <H3>{s.dayAfter}</H3>
-      <ul className="mt-2 space-y-2">
+      <p className="num mt-2 flex gap-2 font-bold"><Mark ok={o.fit.fitsAll} /><span>{s.fitOf(o.fit.score)}</span></p>
+      <ul className="mt-2 space-y-3">
         {o.effects.map((e) => {
           const p = d.people.find((x) => x.person.userId === e.userId)!;
+          const f = o.fit.people.find((x) => x.userId === e.userId);
           return (
             <li key={e.userId} className="flex items-start gap-2">
               <Avatar initial={p.person.initial} color={p.person.color} size={24} />
-              <span className="num text-body">
-                <span className="block">{leftLine(p, lang)} <span aria-hidden>→</span></span>
-                <span className="block font-bold">{s.after(p.person.goal === "gain", e.remainingAfter, k)}</span>
-                <span className="block text-caption text-text-2">{s.proteinAfter(e.proteinLeftAfter)}</span>
+              <span className="num min-w-0 text-body">
+                <span className="block font-bold">{p.name}</span>
+                <span className="flex gap-2"><Mark ok={f?.kcalFits ?? true} /><span>{s.ends(p.person.goal === "gain", e.remainingAfter, k)}</span></span>
+                <span className="flex gap-2"><Mark ok={f?.proteinFits ?? true} /><span>{s.proteinEnds(e.proteinLeftAfter)}</span></span>
                 <Src e={e.afterEst} />
               </span>
             </li>
           );
         })}
       </ul>
+      <p className="mt-2 text-caption text-text-2">{s.fitRule}</p>
+
+      {o.reasons.length > 0 && <><H3>{s.whyHere}</H3><div className="mt-2"><Reasons o={o} /></div></>}
 
       <details className="group mt-4 border-t border-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between"><span>{c.prepare}</span><span className="text-text-2 transition-transform group-open:rotate-90">›</span></summary>
@@ -398,6 +473,17 @@ function LeftoversDetail({ d }: { d: TonightData }) {
   );
 }
 
+/** A used input's object: the saved favourites, or what was cooked in the last 7 days. */
+function ListDetail({ title, items, empty, note }: { title: string; items: { id: string; name: string }[]; empty: string; note: string }) {
+  return (
+    <>
+      <PanelTitle>{title}</PanelTitle>
+      {items.length ? <ul className="mt-3 divide-y divide-line">{items.map((x) => <li key={x.id} className="py-2">{x.name}</li>)}</ul> : <p className="mt-3 text-text-2">{empty}</p>}
+      <p className="mt-3 text-caption text-text-2">{note}</p>
+    </>
+  );
+}
+
 function ShelfDetail({ d }: { d: TonightData }) {
   const s = t(T, useLang());
   const sections = [...new Set(d.shelf.map((x) => x.section))];
@@ -513,6 +599,8 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
           </>
         )
         : cur?.kind === "leftovers" ? <LeftoversDetail d={d} />
+          : cur?.kind === "favourites" ? <ListDetail title={s.favouritesTitle} items={d.favourites} empty={s.noFavourites} note={s.favouritesNote} />
+          : cur?.kind === "recent" ? <ListDetail title={s.recentTitle} items={d.recent} empty={s.noRecent} note={s.recentNote} />
           : cur?.kind === "shelf" ? <ShelfDetail d={d} />
             : (cur?.kind === "decided" || !cur) && d.decided ? <DecidedDetail d={d} busy={busy} undo={undo} />
               : null;
@@ -544,9 +632,11 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
         <section aria-labelledby="tonight-options" className="order-1 space-y-3 lg:order-none">
           <h2 id="tonight-options" className="text-caption font-bold uppercase tracking-wide text-text-2">{s.options}</h2>
           {avoid && <p className="text-caption text-text-2">{avoid}</p>}
+          {d.conflict && !d.decided && <Conflict d={d} />}
           {d.options.map((o) => (
             <OptionCard key={o.id} o={o} d={d} on={option?.id === o.id} pick={() => setSel({ kind: "option", id: o.id })} />
           ))}
+          {d.passedOver.map((x) => <p key={x.id} className="num text-caption text-text-2">{s.passedOver(x.name, x.fit.score, x.fit.line)}</p>)}
           <p className="text-caption text-text-2">{s.jitter}</p>
         </section>
 

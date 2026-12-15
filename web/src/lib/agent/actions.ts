@@ -3,18 +3,16 @@ import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { getDb, schema } from "../db";
 import type { User } from "../auth";
 import { addFoodLog, dayStatus, updateCard } from "../service";
-import { FOOD_BY_ID } from "../nutrition/foods";
 import { RECIPE_BY_ID, type Equipment, type Slot, type Tag } from "../recipes/data";
 import { slotLabel } from "../recipes/en";
 import { dict, t } from "../i18n";
 import { kcalText } from "../i18n/words";
 import { getLang } from "../i18n/server";
 import { addDays, localDay } from "../time";
-import type { LoggedItem } from "../db/schema";
 import type { Card, FoodLogCard, PortionCard, ProposalCard, RecipeOptionsCard, ShoppingCard, WorkoutCard } from "./cards";
 import { applyProposal, dismissProposal, proposalById, ProposalError, undoApplied, viewProposal } from "../proposals";
 import { household, ref, say } from "./common";
-import { portionCard, recipeOptions, shoppingCard } from "./dinner";
+import { plateLogItems, portionCard, recipeOptions, shoppingCard } from "./dinner";
 import { applyShare, mealSnapshot } from "./food";
 import { markRedone, markUndone, personActor, record, type NewEvent } from "../events";
 import { MAX_PEOPLE, type MealShare } from "./share";
@@ -79,15 +77,7 @@ async function loadMessage(id: number, userId: number) {
   return r[0];
 }
 
-/** A plate's foods as logged items, exactly as they will be written (and so counted). */
-export function plateLogItems(items: { food: string; grams: number }[]): LoggedItem[] {
-  return items.map((i) => {
-    const f = FOOD_BY_ID[i.food];
-    const k = i.grams / 100;
-    // The name is stored in Chinese and shown in the reader's language.
-    return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
-  });
-}
+export { plateLogItems };
 
 /** Log each plate on a portion card for its person, as this meal. Returns the new log ids. */
 async function logPlates(c: PortionCard, people: User[]): Promise<number[]> {
@@ -268,7 +258,7 @@ export async function runAction(me: User, messageId: number, a: Action, by: User
       const lines = [];
       for (const u of h.both) {
         const st = await dayStatus(u);
-        lines.push(w.leftLine(u.initial, u.goal === "gain", Math.max(0, st.remaining)));
+        lines.push(w.leftLine(u.name, u.goal === "gain", Math.max(0, st.remaining)));
       }
       added = await say(me.id, [{ text: w.logged(slotLabel(c.meal ?? "dinner", h.lang), lines) }]);
       events.push({

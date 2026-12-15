@@ -2,18 +2,20 @@ import "server-only";
 import { getDb, schema } from "../db";
 import { RECIPE_BY_ID, mealsOf, type Equipment, type Recipe, type Slot, type Tag } from "../recipes/data";
 import { equipmentLabel, recipeText, slotLabel } from "../recipes/en";
-import { suggest } from "../recipes/suggest";
+import { suggest, type SuggestInput } from "../recipes/suggest";
+import type { FitPerson } from "../recipes/fit";
+import { totals } from "../nutrition/estimate";
 import { shortFoodName, splitRecipe, type Eater, type Portion } from "../recipes/portion";
 import { buildShopping, displayAmount, localShopping } from "../recipes/shopping";
 import { FOOD_BY_ID } from "../nutrition/foods";
-import { activePlan, eatersFor, favouriteIds, recentRecipeIds } from "../service";
+import { activePlan, beforeDinner, dayStatus, eatersFor, favouriteIds, recentRecipeIds } from "../service";
 import { addDays, fmtDay, localClock, localDay, weekdayOf, weekdayLabel } from "../time";
 import { dict, t, type Lang } from "../i18n";
 import { words } from "../i18n/words";
 import type { User } from "../auth";
 import type { PlanCard, PortionCard, RecipeOption, RecipeOptionsCard, ShoppingCard } from "./cards";
 import type { Household, Reply } from "./common";
-import type { PlanDay, ShoppingItem } from "../db/schema";
+import type { LoggedItem, PlanDay, ShoppingItem } from "../db/schema";
 
 const SALMON_G = 120;
 
@@ -72,12 +74,49 @@ function excludesOf(h: Household): string[] {
   return [...new Set(h.both.flatMap((u) => u.excludes ?? []))];
 }
 
+/** A plate's foods as logged items, exactly as they will be written (and so counted). */
+export function plateLogItems(items: { food: string; grams: number }[]): LoggedItem[] {
+  return items.map((i) => {
+    const f = FOOD_BY_ID[i.food];
+    const k = i.grams / 100;
+    // The name is stored in Chinese and shown in the reader's language.
+    return { foodId: i.food, name: f?.zh ?? i.food, grams: i.grams, kcal: Math.round((f?.kcal ?? 0) * k), protein: +((f?.protein ?? 0) * k).toFixed(1), carbs: +((f?.carbs ?? 0) * k).toFixed(1), fat: +((f?.fat ?? 0) * k).toFixed(1), basis: "db" };
+  });
+}
+
+/** A plate's totals as "Cook this" will log them, item by item, so a forecast and the log agree. */
+export function loggedTotals(plate: { food: string; grams: number }[]) {
+  const items = plateLogItems(plate);
+  return { items, kcal: items.reduce((a, i) => a + i.kcal, 0), protein: +totals(items).protein.toFixed(1) };
+}
+
+/**
+ * What pair fit needs for tonight's dinner: each person's day so far, and the plates any recipe
+ * would give them (the same split and the same totals the portion table shows).
+ * `cooked`: tonight's dinner, once decided; the day is then taken as it stood before it.
+ */
+export async function pairInput(h: Household, cooked: string | null = null): Promise<NonNullable<SuggestInput["pair"]>> {
+  const eaters = await eatersFor(h.both, true, "dinner", { plan: { cooked } });
+  const people: FitPerson[] = [];
+  for (const u of h.both) {
+    const st = await dayStatus(u);
+    people.push({ userId: u.id, goal: u.goal as FitPerson["goal"], kcalTarget: st.target.kcal, proteinTarget: st.target.protein, ...beforeDinner(st, cooked) });
+  }
+  return {
+    people,
+    plates: (r) => splitRecipe(r, eaters).plates.map((p) => {
+      const sum = loggedTotals(p.items);
+      return { userId: p.userId, kcal: sum.kcal, protein: sum.protein };
+    }),
+  };
+}
+
 export function optionOf(r: Recipe, h: Household): RecipeOption {
   const fish = salmonEater(h);
   const rt = recipeText(r, h.lang);
   return {
     id: r.id, name: rt.name, meta: rt.meta, minutes: r.minutes, equipment: r.equipment, tags: r.tags,
-    extra: r.salmonAddon && fish ? t(s, h.lang).salmonExtra(fish.initial) : undefined,
+    extra: r.salmonAddon && fish ? t(s, h.lang).salmonExtra(fish.name) : undefined,
   };
 }
 
@@ -101,6 +140,8 @@ export async function recipeOptions(
     weekend: clock.weekday === 0 || clock.weekday === 6,
     seed: opts.seed ?? Date.now() % 100000,
     meal,
+    // Tonight's dinner ranks on pair fit first, the same as the Tonight screen.
+    pair: tonight ? await pairInput(h) : undefined,
   });
   return {
     type: "recipe_options", options: picks.map((r) => optionOf(r, h)),
@@ -131,7 +172,7 @@ export async function suggestDinner(h: Household, opts: { equipment?: Equipment;
   }
   const restricted = h.both.filter((u) => (u.excludes ?? []).length);
   const when = meal !== "dinner" ? slotLabel(meal, h.lang) : card.tonight ? w.tonight : w.tomorrow;
-  const text = w.three(when, restricted.length && h.both.length > 1 ? restricted.map((u) => u.initial).join(t(words, h.lang).listSep) : null);
+  const text = w.three(when, restricted.length && h.both.length > 1 ? restricted.map((u) => u.name).join(t(words, h.lang).listSep) : null);
   return [{ text, card }];
 }
 
@@ -146,7 +187,7 @@ function withSalmon(eaters: Eater[], salmonFor: number | null): Eater[] {
 
 export async function portionCard(
   h: Household, recipeId: string,
-  opts: { tonight?: boolean; extraLunches?: boolean; salmonOn?: boolean; status?: PortionCard["status"]; cookedId?: number | null; meal?: Slot } = {},
+  opts: { tonight?: boolean; extraLunches?: boolean; salmonOn?: boolean; status?: PortionCard["status"]; cookedId?: number | null; meal?: Slot; plan?: { cooked: string | null } } = {},
 ): Promise<PortionCard | null> {
   const r = RECIPE_BY_ID[recipeId];
   if (!r) return null;
@@ -155,7 +196,7 @@ export async function portionCard(
   const fishFor = r.salmonAddon ? salmonEater(h) : null;
   const salmonOn = Boolean(fishFor && opts.salmonOn);
   const meal = opts.meal ?? slotFor(r);
-  const base = await eatersFor(h.both, opts.tonight ?? true, meal);
+  const base = await eatersFor(h.both, opts.tonight ?? true, meal, { plan: opts.plan });
   const split = splitRecipe(r, withSalmon(base, salmonOn && fishFor ? fishFor.id : null), { extraLunches: opts.extraLunches, lang: h.lang });
   const fish = FOOD_BY_ID.salmon;
   const plates = split.plates.map((p) => {
@@ -169,7 +210,7 @@ export async function portionCard(
   const rows = [...split.rows];
   if (salmonOn && fishFor) rows.push({ label: w.salmon, grams: split.plates.map((p) => (p.userId === fishFor.id ? SALMON_G : 0)) });
   const cook = split.cook.map((c) => ({ name: shortFoodName(c.food, h.lang), amount: displayAmount(c.food, c.grams, h.lang) }));
-  if (salmonOn && fishFor) cook.push({ name: w.salmonOnly(fishFor.initial), amount: w.oneFillet });
+  if (salmonOn && fishFor) cook.push({ name: w.salmonOnly(fishFor.name), amount: w.oneFillet });
   return {
     type: "portion", recipeId: r.id, name: rt.name, meta: recipeMeta(r, h.lang),
     plates, rows, cook, steps: rt.steps, tip: rt.tip,
@@ -220,7 +261,7 @@ export function planCard(plan: { id: number; days: PlanDay[]; shopDay: string | 
       const l = d.lunch ? RECIPE_BY_ID[d.lunch] : null;
       return {
         day: d.day, label: i === 0 && d.day === today ? w.today : weekdayLabel(d.day, h.lang), recipeId: d.recipeId, name: r ? name(r) : d.recipeId,
-        note: leftover ? w.leftover : r ? recipeMeta(r, h.lang) + (salmon && r.salmonAddon ? w.salmonNote(salmon.initial) : "") : "",
+        note: leftover ? w.leftover : r ? recipeMeta(r, h.lang) + (salmon && r.salmonAddon ? w.salmonNote(salmon.name) : "") : "",
         breakfast: b ? { recipeId: b.id, name: name(b) } : null,
         lunch: l ? { recipeId: l.id, name: name(l), note: d.lunchLeftover ? w.lunchLeftover : w.min(l.minutes) } : null,
       };

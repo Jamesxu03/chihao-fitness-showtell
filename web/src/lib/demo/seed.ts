@@ -41,6 +41,8 @@ export const DEMO_PEOPLE = [
 ] as const;
 
 const DAYS = 14;
+/** The household's saved favourite dinner. */
+export const FAVOURITE = "tomato-potato-short-ribs";
 const PLAN_SEED = 4242;
 const MEAL_TIMES = { breakfast: "08:00", lunch: "12:30", dinner: "19:00" };
 
@@ -98,12 +100,12 @@ const saidFor = (p: Plate) => (p.source === "photo" ? null : p.said ?? null);
 const BREAKFAST: Record<"A" | "B", Plate[]> = {
   A: [
     { items: [["oats", 80], ["milk_semi", 250], ["banana", 120], ["greek_yogurt_0", 150]], source: "text", said: "porridge with milk, a banana and a pot of 0% greek yogurt" },
-    { items: [["egg", 150], ["sourdough", 100], ["avocado", 70], ["orange", 130]], source: "photo" },
+    { items: [["egg", 150], ["sourdough", 120], ["avocado", 70], ["orange", 130]], source: "photo" },
     { items: [["greek_yogurt_full", 250], ["blueberries", 100], ["oats", 50], ["banana", 120]], source: "voice", said: "big bowl of greek yogurt with blueberries, oats and a banana" },
   ],
   B: [
     { items: [["skyr", 150], ["raspberries", 80], ["oats", 30]], source: "text", said: "a pot of skyr with raspberries and a few oats" },
-    { items: [["egg", 100], ["bread_wholemeal", 40], ["spinach", 60]], source: "photo" },
+    { items: [["egg", 100], ["bread_wholemeal", 40], ["spinach", 60], ["skyr", 150]], source: "photo" },
     { items: [["greek_yogurt_0", 170], ["strawberries", 100], ["kiwi", 70]], source: "text", said: "0% greek yogurt, strawberries and a kiwi" },
   ],
 };
@@ -116,7 +118,7 @@ const LUNCH: Record<"A" | "B", Plate[]> = {
   B: [
     { items: [["chicken_breast_cooked", 120], ["mixed_salad", 120], ["chickpeas", 80], ["olive_oil", 6]], source: "photo" },
     { items: [["turkey_mince", 100], ["brown_rice_cooked", 120], ["tenderstem", 100]], source: "text", said: "turkey mince, brown rice and tenderstem" },
-    { items: [["red_lentils", 60], ["carrot", 80], ["bread_wholemeal", 40]], source: "text", said: "lentil soup with carrots and a slice of wholemeal bread" },
+    { items: [["chicken_breast_cooked", 100], ["red_lentils", 40], ["carrot", 80]], source: "text", said: "chicken breast with lentils and carrots" },
   ],
 };
 const SNACK: Record<"A" | "B", Plate> = {
@@ -309,6 +311,9 @@ async function doReset(now: Date): Promise<User[]> {
     // Favourites on the shelf. Oats and bananas are not on next week's list, so a rule proposes adding them.
     favourite: f.id === "chicken_thigh" || f.id === "oats" || f.id === "banana", source: "seed",
   })));
+
+  // One saved favourite: a visible preference. It counts in the ranking, after pair fit.
+  await db.insert(schema.favourites).values({ recipeId: FAVOURITE });
 
   // Next week's plan starts tomorrow, so tonight is still a decision.
   await makePlan(await household(a), 7, addDays(today, 1), PLAN_SEED);

@@ -214,3 +214,41 @@ Next to every calorie and protein number, small grey text gives the source and t
 - Ticking items off the shopping list is still "do it first, then offer Undo"; the reminder before the Waitrose shop only proposes a plan and does not set it directly (the same in the real app), because a plan affects both people and several days.
 - The target rule (runs once every Monday in the real app; for the demo data it runs once at initialisation). It only proposes, and a target never changes until someone presses "Apply": it fits a straight line to the weigh-ins of the last 21 days (at least 6 weigh-ins, spanning 10 days or more) and compares it with the target rate; it changes a daily target by at most ±150 kcal, never goes below 1,500 (men) / 1,200 (women) kcal, and proposes nothing when the difference is under 50 kcal.
 - Every change goes onto the Activity page: the time, who (person / fixed rule / model), what changed, and before and after. An undo is itself written as an entry.
+
+## 16. Pair fit: the first reason behind tonight's ranking
+
+One pot is split into two plates. Pair fit says how close those two plates leave each person to their own day's target. It is the first reason behind the ranking on Tonight, and the only one with a score of its own.
+
+**The rule**, in `web/src/lib/recipes/fit.ts`:
+
+| | Counts as on target | Past that |
+|---|---|---|
+| Calories, on the side that works against the goal (short for the person gaining, over for the person losing) | within 10% of the day's target | each 1% of the target costs 2 points |
+| Calories, on the other side | within 20% of the day's target | each 1% costs 1 point |
+| Protein, when short | within 10% of the day's target | each 1% costs 1 point |
+| Protein, when over | always | nothing |
+
+- **Pair fit = 100 less both people's points**, never below 0. It reads 100 only when both people are on target for calories and protein; any miss reads 99 or less.
+- **Why 10%**: a recipe number is itself only ±10% (section 14), so a finer line would claim more than the numbers know. **Why 20% on the other side**: a plate leaves about 150 kcal for a snack, and for the person losing a little under is the goal, not a miss.
+- The plates are the ones the portion table shows, and the totals are the ones "Cook this" will log. The fit, the table and the log cannot disagree.
+
+**In the ranking** (`web/src/lib/recipes/suggest.ts`):
+
+- An option that fits both and can be ready tonight always ranks above one that does not.
+- After that the reasons add up as points. Pair fit is worth 1 point per 5 fit points (100 fit = 20 points). The others are small: a saved favourite +2, one pot +0.5, a weekend batch cook +1, cooked in the last 7 days −2.5 each time, too long for tonight −8 (−12 for a slow cooker), a lot of hands-on work on a weekday −1.
+- A random tenth of a point at most breaks exact ties. That is half a fit point, so chance never decides between options that differ.
+- Variety (a different main protein or cooking method) never costs fit: a look-alike dish is passed over only for one that fits at least as well.
+- No dish has a hidden head start. Before 15 Dec 2026 short-rib dishes got +3 that nobody could see. A preference is now a saved favourite, shown in the inputs. If a favourite is not among the three, a line under the options says what its fit is.
+
+**Used in ranking, or context only.** Every input row on Tonight carries one of two labels, with a filled or an empty square (shape, not colour):
+
+| Input | Label |
+|---|---|
+| Each person's calories and protein left, and their goal | Used in ranking |
+| Each person's exclusions | Used in ranking: filters the options |
+| Favourites; dishes cooked in the last 7 days; the time | Used in ranking |
+| Recovery; leftovers; the shelf | Context only |
+
+**When nothing fits both.** If none of the three options is on target for both people, the screen says "No option fits both tonight" in the warning colour and shows the trade-off instead of a quiet ranking: the best all-round option, the one closest for the first person, and the one closest for the second, each with a sentence saying who it leaves off target and by how much ("Alex ends 498 kcal short"). The person still decides; Cook this stays on all three.
+
+Pair fit applies to tonight's dinner (the Tonight screen and "what's for dinner tonight?" in Chat). A week's plan has no "today so far", so it ranks on the other reasons only.
