@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="30.375" height="26.4982" viewBox="0 0 30.375 26.4982" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="pot-body">
+<path id="Vector" d="M0 5.625C0 1.6875 30.375 1.6875 30.375 5.625L29.25 17.4375C28.6875 23.625 22.5 27 14.625 26.4375C6.75 25.875 1.6875 23.0625 1.125 17.4375L0 5.625Z" fill="url(#paint0_linear_0_153)"/>
+<path id="Vector_2" d="M15.1875 11.25C23.5753 11.25 30.375 8.7316 30.375 5.625C30.375 2.5184 23.5753 0 15.1875 0C6.79968 0 0 2.5184 0 5.625C0 8.7316 6.79968 11.25 15.1875 11.25Z" fill="#323077"/>
+<path id="Vector_3" opacity="0.6" d="M3.375 10.125C3.9375 9.5625 5.0625 10.125 5.0625 11.25L5.625 16.3125C6.1875 18 5.625 18.5625 5.0625 18C3.375 16.3125 2.8125 11.8125 3.375 10.125Z" fill="#A6A7F5"/>
+<path id="Vector_4" opacity="0.45" d="M15.75 24.75C22.5 24.75 27 21.9375 28.125 18.5625" stroke-width="1.125" stroke-linecap="round" stroke="#24245F"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_153" x1="2.25" y1="3.375" x2="28.125" y2="25.3125" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7779E6"/>
+<stop offset="0.4" stop-color="#4D4FC0"/>
+<stop offset="1" stop-color="#252568"/>
+</linearGradient>
+</defs>
+</svg>

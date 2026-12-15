@@ -20,6 +20,7 @@ import { readinessFor } from "./agent/workout";
 import type { PortionCard } from "./agent/cards";
 import { dict, t, type Lang } from "./i18n";
 import { excludeLabel, mealLabel, sectionLabel } from "./i18n/words";
+import { demoMode } from "./demo/mode";
 
 const s = dict({
   en: {
@@ -194,6 +195,10 @@ export async function tonightFor(me: User, lang?: Lang) {
 
   return {
     day: today,
+    /** Who is looking. The options and their order are the same for both; only the emphasis follows the viewer. */
+    viewerId: me.id,
+    /** True in the public demo: the screen says its data is made up. */
+    demo: demoMode(),
     proposals,
     now: `${String(clock.hh).padStart(2, "0")}:${String(clock.mm).padStart(2, "0")}`,
     names: h.both.map((u) => u.name),

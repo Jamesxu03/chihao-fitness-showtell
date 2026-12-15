@@ -46,7 +46,7 @@ These are borrowed from how Palantir's products think. Borrow the way of thinkin
    - Changing the week's plan, a person's targets or the shopping list is proposed first and applied only after a yes.
 8. **Activity log.** Lists every action with time, actor (a person, a rule or the model), the object and the change. Reversible entries offer undo.
 9. **Works on a laptop and a phone.** Tonight, the detail panel, the Why panel and the activity log are usable at 1440 px and 390 px wide.
-10. **Restrained look.** Neutral greys, four meaning colours (primary, success, warning, danger) and the two fixed person colours. No confetti and no 3D buttons on the demo path. `DESIGN.md` is updated to say why.
+10. **One clear look.** On this branch (`duolingo-ui`): the playful look from the Figma page "Tonight · 1440 · Final". Cool greys, four meaning colours and the two fixed person colours, one pressable primary button per screen, no confetti, and no motion under reduced motion. `DESIGN.md` section 17 says what changed and why. (On `english-polish` this item is still the restrained look.)
 11. **Checks pass.** In `web/`: `npx vitest run`, `npx eslint src` and `npx next build`.
 12. **Evidence.** Screenshots of the four screens in item 9, at both widths, are saved in `docs/screens/`.
 13. **Honest README.** The root `README.md` is in English and states:

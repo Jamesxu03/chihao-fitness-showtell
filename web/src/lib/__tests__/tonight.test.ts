@@ -26,7 +26,7 @@ import { DEMO_PEOPLE, FAVOURITE, ensureDemo } from "../demo/seed";
 import { handleMessage } from "../agent";
 import { RECIPE_BY_ID } from "../recipes/data";
 import { safeFor } from "../recipes/suggest";
-import { createSession, type User } from "../auth";
+import { createSession, destroySession, type User } from "../auth";
 import { dayStatus } from "../service";
 import { localDay } from "../time";
 import { CHINESE } from "../i18n";
@@ -67,6 +67,9 @@ describe("Tonight", () => {
 
   it("asks the question with both names, shows each person's inputs and three ranked options with reasons", async () => {
     first = await call<Tonight>(getTonight());
+    // It says who is looking, so the screen can lead with that person's side.
+    expect(first.viewerId).toBe(people[0].id);
+    expect(first.demo).toBe(true);
     expect(first.names).toEqual(["Alex", "Sam"]);
     expect(first.people).toHaveLength(2);
     for (const p of first.people) {
@@ -95,6 +98,18 @@ describe("Tonight", () => {
     }
     expect(first.decided).toBeNull();
     expect(JSON.stringify(first)).not.toMatch(CHINESE);
+  });
+
+  it("is one shared decision: the other person sees the same options, order and fit; only the viewer differs", async () => {
+    await destroySession();
+    await createSession(people[1].id, 1);
+    const other = await call<Tonight>(getTonight());
+    expect(other.viewerId).toBe(people[1].id);
+    expect(other.options.map((o) => [o.rank, o.id, o.fit.score])).toEqual(first.options.map((o) => [o.rank, o.id, o.fit.score]));
+    expect(other.options.map((o) => o.effects)).toEqual(first.options.map((o) => o.effects));
+    expect(other.people.map((p) => [p.person.userId, p.remaining, p.proteinLeft])).toEqual(first.people.map((p) => [p.person.userId, p.remaining, p.proteinLeft]));
+    await destroySession();
+    await createSession(people[0].id, 1);
   });
 
   it("ranks on pair fit first: the made-up day opens on an option that fits both, with the same numbers as its plates", async () => {

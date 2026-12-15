@@ -252,3 +252,41 @@ One pot is split into two plates. Pair fit says how close those two plates leave
 **When nothing fits both.** If none of the three options is on target for both people, the screen says "No option fits both tonight" in the warning colour and shows the trade-off instead of a quiet ranking: the best all-round option, the one closest for the first person, and the one closest for the second, each with a sentence saying who it leaves off target and by how much ("Alex ends 498 kcal short"). The person still decides; Cook this stays on all three.
 
 Pair fit applies to tonight's dinner (the Tonight screen and "what's for dinner tonight?" in Chat). A week's plan has no "today so far", so it ranks on the other reasons only.
+
+## 17. The playful look (branch `duolingo-ui`, 15 Dec 2026)
+
+This branch replaces the restrained look of version 3 with the design drawn in Figma on the page "Tonight · 1440 · Final". Sections 5, 6, 8 and 9 above describe version 3; where they disagree with this section, this section holds on this branch. The branch `english-polish` keeps version 3.
+
+**What changed**
+
+- **Type.** Nunito, a rounded face, served by the app itself (`next/font`), in weights 700 to 900. Chinese keeps the system font.
+- **Colour.** Cool greys, indigo `#5045d9` for the one action, and the two person colours (Alex `#245aa3`, Sam `#a44621`), each with a soft tint. Tokens are in `web/src/app/globals.css`. Every text pair passes WCAG AA; the lowest is Sam's colour on its tint, 5.5:1.
+- **The viewer's side first.** `tonightFor()` returns `viewerId`. The viewer's day is the large coloured block and the viewer's plate is the coloured block on each card. The partner is one grey line. The three options and their order are the same for both people.
+- **Few words, large numbers.** A card shows the dish, the time, pair fit and the viewer's plate. Everything else moved into four sheets: Daily details, How we ranked, Two plates and Dinner logged.
+- **One pressable button.** Cook this has a solid lower edge and sinks when pressed. It is still the only primary button on the screen.
+- **Icons.** Five clay icons (pot, flame, dumbbell, stopwatch, chef's hat), built from the Figma file's own layers in `web/public/clay` so that one layer can move.
+
+**What stayed**
+
+Every number keeps its source and its rough range (now inside Daily details and Two plates, with the same wording as before). The inputs are still marked "Used in ranking" or "Context only". The reasons behind the order, the pair-fit rule and the favourite that was left out are in How we ranked. Cook this can be undone, from the sheet and from the bar. The conflict strip appears when no option fits both.
+
+**Motion**
+
+| What | How | Why |
+|---|---|---|
+| Arrival | Sections rise 14 px and fade in, 60 ms apart | Shows the reading order once |
+| Picking a card | The indigo frame slides to the card; its tick draws; the stopwatch hand turns once; the bar's photo and name change | One thing moved, so one thing moves |
+| View as | The thumb slides; the colours cross-fade; the numbers roll. No page reload | Shows it is the same decision seen from the other side |
+| Cook this | The button sinks; the hat bobs while logging; the sheet springs in; the numbers behind it roll to the new day | The result of the action is visible at once |
+| Icons at rest | Steam rises from the pot; the flame flickers | Small signs of life, away from the numbers |
+
+Rules: only `transform` and `opacity` move, apart from the 14 px range dot. Presses answer within 90 ms. Things that arrive use the curve `cubic-bezier(0.23, 1, 0.32, 1)` or a spring with a bounce of 0.2 or less. Under `prefers-reduced-motion` no icon moves, nothing slides and numbers change at once. There is no sound and no confetti.
+
+**Differences from the Figma file, on purpose**
+
+- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places.
+- A slim strip above the header keeps the demo notice, the language switch, Settings and Reset.
+- "View as" keeps Alex and Sam in a fixed order and slides the thumb, instead of moving the chosen name to the front.
+- The sheets say "rough range" where the file says "estimated", to follow section 14.
+- "How we ranked" says "Fixed rules, no AI" where the file says "AI off", because the model can be on for chat while the ranking never uses it.
+- A recipe without a photograph shows the pot on a grey tile. Only the three dishes in the file have photographs.

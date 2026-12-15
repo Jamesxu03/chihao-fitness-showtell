@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="5.90625" height="9.31222" viewBox="0 0 5.90625 9.31222" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="steam-puff">
+<path id="Vector" d="M1.96875 8.89035C-0.84375 7.20285 -0.28125 4.95285 1.40625 3.82785C3.09375 2.70285 1.40625 1.57785 2.53125 0.452847C3.65625 -0.672153 5.90625 0.452847 5.90625 2.14035C5.90625 3.82785 4.21875 4.39035 4.21875 5.51535C4.21875 6.64035 5.34375 7.76535 4.21875 8.89035C3.65625 9.45285 2.53125 9.45285 1.96875 8.89035Z" fill="url(#paint0_linear_0_257)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_257" x1="1.96875" y1="0.452847" x2="3.65625" y2="9.45285" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2EAFE"/>
+<stop offset="1" stop-color="#C2B6E4"/>
+</linearGradient>
+</defs>
+</svg>

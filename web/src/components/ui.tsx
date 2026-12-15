@@ -7,8 +7,8 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" 
 
 /** Class names for the three kinds of button, so a link can look like one too. */
 export const BTN = {
-  /** The one primary action on a screen (DESIGN.md §1). Tests count `btn-primary`. */
-  primary: "btn-primary bg-primary text-on-primary hover:bg-primary-hover",
+  /** The one primary action on a screen (DESIGN.md §1): pressable, with a lower edge. Tests count `btn-primary`. */
+  primary: "btn-primary chunky bg-primary text-on-primary hover:bg-primary-hover",
   /** A secondary action: flat, a thin grey border. */
   secondary: "border border-control bg-surface text-text hover:bg-surface-2",
   /** A quiet text button (Undo, Not now, Why?): no border, no fill. */
@@ -16,11 +16,11 @@ export const BTN = {
 } as const;
 
 /**
- * Flat buttons, no 3D edges. One primary button per screen; everything else is a
- * secondary (thin border) or a quiet text button.
+ * One primary button per screen, with a lower edge it sinks into when pressed; everything
+ * else is a secondary (thin border) or a quiet text button.
  */
 export function Button({ variant = "secondary", size = "card", loading, className = "", children, disabled, ...rest }: BtnProps) {
-  const base = "press inline-flex items-center justify-center gap-2 font-semibold select-none rounded-lg";
+  const base = "press inline-flex items-center justify-center gap-2 font-extrabold select-none rounded-xl";
   const h = variant === "ghost" ? "h-11 px-2" : size === "lg" ? "h-12 px-6 text-body" : size === "md" ? "h-11 px-5 text-body" : "h-11 px-4 text-body";
   return (
     <button {...rest} disabled={disabled || loading} className={`${base} ${h} ${BTN[variant]} ${className}`}>
@@ -46,7 +46,7 @@ export function Chip({ active, children, className = "", ...rest }: ButtonHTMLAt
 export function Avatar({ initial, color, size = 28 }: { initial: string; color: "him" | "her"; size?: number }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${color === "him" ? "bg-him" : "bg-her"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-black text-white ${color === "him" ? "bg-him" : "bg-her"}`}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
     >
       {initial}

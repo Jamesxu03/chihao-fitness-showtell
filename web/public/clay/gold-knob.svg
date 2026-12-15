@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="9" height="9" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="gold-knob">
+<path id="Vector" opacity="0.5" d="M4.5 9C6.98528 9 9 8.24448 9 7.3125C9 6.38052 6.98528 5.625 4.5 5.625C2.01472 5.625 0 6.38052 0 7.3125C0 8.24448 2.01472 9 4.5 9Z" fill="#8E71AF"/>
+<path id="Vector_2" d="M1.6875 3.9375V6.75C2.25 8.4375 6.1875 8.4375 6.75 6.75V3.9375H1.6875Z" fill="#C18B3C"/>
+<path id="Vector_3" d="M0 3.375C0 1.125 1.6875 0 3.9375 0C6.75 0 8.4375 1.6875 8.4375 3.375C8.4375 5.625 6.1875 6.75 3.9375 6.1875C1.6875 6.1875 0 5.0625 0 3.375Z" fill="url(#paint0_radial_0_243)"/>
+<path id="Vector_4" d="M1.6875 2.8125C1.6875 1.6875 2.8125 1.6875 3.9375 1.6875" stroke-width="1.125" stroke-linecap="round" stroke="#FFF5CF"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_243" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(2.53125 1.45609) scale(6.91875 5.19129)">
+<stop stop-color="#FFF2B7"/>
+<stop offset="0.4" stop-color="#F5CF70"/>
+<stop offset="1" stop-color="#BE7C32"/>
+</radialGradient>
+</defs>
+</svg>
