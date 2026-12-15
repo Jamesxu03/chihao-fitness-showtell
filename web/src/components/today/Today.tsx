@@ -5,6 +5,7 @@ import { api, fmt } from "@/lib/client";
 import type { Today as TodayData } from "@/lib/today";
 import { Avatar, Chevron } from "../ui";
 import { TrendChart } from "../cards/Progress";
+import { VIEWER_EVENT } from "../ViewAs";
 import { Flame, Freezes, WeekRow } from "../streak/Flame";
 import { useLang } from "../I18n";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ const say = (t: string) => `/?say=${encodeURIComponent(t)}`;
 
 function Row({ href, onClick, label, children }: { href?: string; onClick?: () => void; label?: string; children: React.ReactNode }) {
   const cls = "flex min-h-16 items-center gap-3 px-4 py-3";
-  if (onClick) return <button type="button" onClick={onClick} aria-label={label} className={`press w-full text-left ${cls}`}>{children}<Chevron /></button>;
+  if (onClick) return <button type="button" onClick={onClick} aria-label={label} className={`press press-row w-full text-left ${cls}`}>{children}<Chevron /></button>;
   return href ? <Link href={href} className={`press ${cls}`}>{children}<Chevron /></Link> : <div className={cls}>{children}</div>;
 }
 
@@ -87,8 +88,11 @@ export function Today() {
     const load = () => api<TodayData>("/api/today").then(setD).catch(() => setErr(true));
     load();
     const onVis = () => document.visibilityState === "visible" && load();
+    // "View as" changed the session: load the other person's day in place, without a page reload.
+    const onViewer = (e: Event) => { e.preventDefault(); load(); };
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    window.addEventListener(VIEWER_EVENT, onViewer);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener(VIEWER_EVENT, onViewer); };
   }, []);
 
   if (err && !d) return <main className="mx-auto w-full max-w-[480px] px-5 pt-16 text-center text-text-2">{t(T, lang).noServer}</main>;
@@ -226,7 +230,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-bold">{s.weight}<span className="num font-black">{me.weight.kg.toFixed(1)}</span> kg</span>
                 <span className="num text-caption font-bold text-text-2">
-                  {me.weight.rate != null ? s.perWeek(`${me.weight.rate > 0 ? "+" : ""}${me.weight.rate.toFixed(1)}`) : s.goal(me.weight.goalKg.toFixed(1))}
+                  {me.weight.rate != null ? s.perWeek(`${me.weight.rate > 0 ? "+" : me.weight.rate < 0 ? "−" : ""}${Math.abs(me.weight.rate).toFixed(1)}`) : s.goal(me.weight.goalKg.toFixed(1))}
                 </span>
               </div>
               {me.etaWeeks != null && (
@@ -234,7 +238,7 @@ export function TodayView({ d, onChanged }: { d: TodayData; onChanged?: () => vo
                   {me.etaWeeks === 0 ? s.goalReached(me.weight.goalKg.toFixed(1)) : s.eta(me.etaWeeks, me.weight.goalKg.toFixed(1))}
                 </p>
               )}
-              <div className="mt-2"><TrendChart points={me.weight.points} goalKg={me.weight.goalKg} height={56} /></div>
+              <div className="mt-3"><TrendChart key={me.person.color} points={me.weight.points} goalKg={me.weight.goalKg} color={me.person.color} since={me.weight.fitSince} /></div>
             </>
           ) : (
             <Link href="/" className="font-bold text-text-2">{s.weighIn}</Link>

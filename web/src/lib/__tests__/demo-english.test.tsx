@@ -46,6 +46,9 @@ import { SettingsView } from "@/components/settings/Settings";
 import { WorkoutSession } from "@/components/workout/Session";
 import { shouldCelebrate, type StreakResp } from "@/components/streak/Celebrate";
 import { ToastProvider } from "@/components/ui";
+import { lineFit } from "../targets/line";
+import { t } from "../i18n";
+import { today as todayWords } from "../i18n/ui/today";
 import type { Lang } from "../i18n";
 
 import { desc, gt } from "drizzle-orm";
@@ -484,7 +487,51 @@ describe("demo path in English", () => {
     const allowed = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"), css.indexOf("@keyframes rise"));
     expect(allowed).toContain("clay-steam");
     expect(css.replace(allowed, "")).not.toMatch(/animation:[^;]*clay-/);
+    // The same holds for the click feedback: the burst, the drawn line, the winding arrow, the chart.
+    expect(allowed).toContain("@keyframes spark");
+    expect(css.replace(allowed, "")).not.toMatch(/animation:[^;]*(spark|strike|chart-line|toast-time|wind-back|pop-in|fresh)\b/);
+    // A press shows for at least 120 ms (data-down), and every pressable loses its movement under reduced motion.
+    expect(css).toContain(".press:is(:active, [data-down]):not(:disabled)");
+    expect(css).toContain(".chunky:is(:active, [data-down]):not(:disabled)");
+    expect(css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"))).toMatch(/\.press, \.chunky, \.edge, \.dish/);
     expect(css).toMatch(/body \{[^}]*tabular-nums/);
+  });
+
+  it("the activity log is grouped by day, filtered by who did it, and shows what was taken back", () => {
+    const first = seen.activity[0];
+    for (const r of first.rows) {
+      expect(r.time).toMatch(/^\d\d:\d\d$/);
+      expect(r.when).toBe(`${r.day} ${r.time}`);
+    }
+    const log = html("en", <ToastProvider><ActivityView d={first} /></ToastProvider>);
+    expect(log).toContain("Every change, and who made it.");
+    // One heading per run of the same day, and five filters with the number of rows each keeps.
+    expect(log.match(/<h3/g)).toHaveLength(new Set(first.rows.map((r) => r.day)).size);
+    expect(log).toMatch(/aria-pressed="true"[^>]*>(<span[^>]*><\/span>)?<span[^>]*>All<\/span>/);
+    for (const [label, n] of [["People", first.rows.filter((r) => r.actor.kind === "person").length], ["Fixed rules", first.rows.filter((r) => r.actor.kind === "rule").length],
+      ["Model", first.rows.filter((r) => r.actor.kind === "model").length], ["Can undo", first.rows.filter((r) => r.reversible && !r.undone).length]] as const) {
+      expect(log).toContain(`>${label}</span><span class="num relative text-[12px] font-black">${n}</span>`);
+    }
+    // After an undo from the log: the row is struck through and says so, and the undo is a row of its own.
+    const undone = html("en", <ToastProvider><ActivityView d={seen.activity[2]} /></ToastProvider>);
+    expect(undone).toContain('class="struck "');
+    expect(undone).toContain(">Undone<");
+    expect(seen.activity[2].rows.some((r) => r.isUndo)).toBe(true);
+  });
+
+  it("Today's weekly rate is the weekly rule's straight line, and the chart says what it is drawn from", () => {
+    const d = seen.today[0] as { me: { weight: { rate: number | null; fitSince: string; points: { day: string; kg: number }[] } } };
+    const w = d.me.weight;
+    const fit = lineFit(w.points.filter((p) => p.day >= w.fitSince));
+    expect(fit).not.toBeNull();
+    expect(w.rate).toBeCloseTo(fit!.rate, 9);
+    const page = html("en", <ToastProvider><TodayView d={d as never} /></ToastProvider>);
+    expect(page).toContain(`${w.points.length} weigh-ins · straight line through the last 3 weeks`);
+    expect(page).toMatch(/aria-label="Weight: \d+ weigh-ins from \d+ \w+ to \d+ \w+, [\d.]+ kg to [\d.]+ kg\. About [+−]?[\d.]+ kg a week\."/);
+    expect(page).toContain(`>${fit!.rate > 0 ? "+" : "−"}${Math.abs(fit!.rate).toFixed(1)} kg a week<`);
+    // A rest day's line ends at the reading, with no colon left behind.
+    expect(t(todayWords, "en").restWith("Recovery 41%: train as planned")).toBe("Rest day today. Recovery 41%");
+    expect(t(todayWords, "en").restWith("Recovery only 28%: go lighter today")).toBe("Rest day today. Recovery only 28%");
   });
 
   it("the home-screen name in English is Eat well, train well", async () => {

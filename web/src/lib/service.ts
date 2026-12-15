@@ -3,7 +3,8 @@ import { and, eq, gte, lte, isNull, desc, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import type { User } from "./auth";
 import type { LoggedItem } from "./db/schema";
-import { computeTargets, trendSeries, weeklyRate, age, type Person } from "./targets/tdee";
+import { computeTargets, trendSeries, age, type Person } from "./targets/tdee";
+import { FIT_DAYS, lineFit } from "./targets/line";
 import { addDays, localDay, weekStart, mealAt, localClock, type Meal } from "./time";
 import { totals } from "./nutrition/estimate";
 import { record } from "./events";
@@ -114,7 +115,11 @@ export async function setFoodLogItems(id: number, items: LoggedItem[]) {
 export async function weightTrend(userId: number, today = localDay()) {
   const w = await weightsSince(userId, addDays(today, -60));
   const trend = trendSeries(w);
-  return { raw: w, trend, rate: weeklyRate(trend), latest: w.at(-1) ?? null };
+  // The weekly rate is a straight line through the last three weeks of weigh-ins: the number
+  // the weekly rule acts on, Today shows and the chart draws. The smoothed trend lags behind it.
+  const fitSince = addDays(today, -FIT_DAYS);
+  const fit = lineFit(w.filter((p) => p.day >= fitSince));
+  return { raw: w, trend, rate: fit?.rate ?? null, fit, fitSince, latest: w.at(-1) ?? null };
 }
 
 /** Each person's share of a meal: for tonight's dinner, what is left today; else the usual share. */

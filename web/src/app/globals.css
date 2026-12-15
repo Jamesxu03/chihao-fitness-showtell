@@ -40,6 +40,15 @@
   color-scheme: light;
 }
 
+/* Motion tokens (not colours, so in a block of their own). */
+:root {
+  /* One strong ease-out for anything that arrives, and two springs for anything let go.
+     The springs are sampled damped springs (damping ratio 0.62 and 0.5), written as linear(). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: linear(0, 0.044, 0.153, 0.297, 0.452, 0.602, 0.736, 0.848, 0.937, 1.001, 1.045, 1.071, 1.082, 1.083, 1.077, 1.066, 1.053, 1.041, 1.028, 1.018, 1.009, 1.003, 0.998, 0.995, 0.994, 0.993, 0.993, 0.994, 1);
+  --spring-bouncy: linear(0, 0.068, 0.232, 0.439, 0.651, 0.838, 0.984, 1.085, 1.142, 1.163, 1.156, 1.131, 1.098, 1.064, 1.032, 1.007, 0.989, 0.978, 0.974, 0.974, 0.978, 0.983, 0.989, 0.994, 0.998, 1.001, 1.003, 1.004, 1);
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #111113;
@@ -134,24 +143,31 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
 
 /* In the components layer, so utilities such as border-text can override them. */
 @layer components {
-  /* Pressed state for quiet controls: a small, quick dip. */
-  .press { transition: transform 90ms ease-out, opacity 90ms ease-out, background-color 120ms, color 120ms; }
-  .press:active:not(:disabled) { transform: translateY(1px); }
+  /* Press feedback. Going down is quick (about 80 ms, ease-out) so the control answers the
+     finger; letting go springs back. `[data-down]` is set by usePressFeedback for at least
+     120 ms, so a fast click or a keyboard press still shows the dip. */
+  .press { transition: transform 380ms var(--spring), opacity 90ms ease-out, background-color 120ms, color 120ms; }
+  .press:is(:active, [data-down]):not(:disabled) { transform: scale(0.96); transition-duration: 80ms, 90ms, 120ms, 120ms; transition-timing-function: var(--ease-out); }
+  /* A wide row moves too far when it scales, so it dips and tints instead. */
+  .press.press-row:is(:active, [data-down]):not(:disabled) { transform: translateY(1px); background-color: var(--surface-2); }
   .press:disabled { opacity: 0.4; }
   .tile { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
-  /* The one pressable button: a solid lower edge that the button sinks into when pressed. */
-  .chunky { box-shadow: 0 4px 0 var(--edge, var(--primary-edge)); transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
-  .chunky:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge, var(--primary-edge)); }
+  /* The one primary button: a solid lower edge that the button sinks into when pressed. */
+  .chunky { box-shadow: 0 4px 0 var(--edge, var(--primary-edge)); transition: transform 340ms var(--spring-bouncy), box-shadow 340ms var(--spring-bouncy), background-color 120ms; }
+  .chunky:is(:active, [data-down]):not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge, var(--primary-edge)); transition-duration: 70ms, 70ms, 120ms; transition-timing-function: var(--ease-out); }
+  /* A secondary button: the same idea, half the depth, in the border's grey. */
+  .edge { box-shadow: 0 2px 0 var(--control); transition: transform 320ms var(--spring-bouncy), box-shadow 320ms var(--spring-bouncy), opacity 90ms ease-out, background-color 120ms, color 120ms; }
+  .edge:is(:active, [data-down]):not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 var(--control); transition-duration: 70ms, 70ms, 90ms, 120ms, 120ms; transition-timing-function: var(--ease-out); }
 
   /* A dinner option: a card with a lower edge. It lifts under the pointer and dips when pressed. */
-  .dish { position: relative; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 3px 0 var(--line); transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }
-  .dish:active { transform: translateY(2px); }
+  .dish { position: relative; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 3px 0 var(--line); transition: transform 360ms var(--spring); }
+  .dish:is(:active, [data-down]) { transform: translateY(2px); transition-duration: 80ms; }
   .dish-photo { overflow: hidden; border-radius: 10.5px 10.5px 0 0; }
   .dish-photo img { transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1); }
   @media (hover: hover) {
     .dish:hover { transform: translateY(-3px); }
-    .dish:hover:active { transform: translateY(2px); }
+    .dish:hover:is(:active, [data-down]) { transform: translateY(2px); }
     .dish:hover .dish-photo img { transform: scale(1.045); }
   }
   /* The selection: an indigo frame that glides from one card to the next (motion layoutId). */
@@ -168,6 +184,14 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
   /* "Your" side of the screen takes the viewer's colour; it cross-fades when View as changes. */
   .mine { transition: background-color 320ms ease-out, color 320ms ease-out; }
 
+  /* A small burst of dots around a success mark. Shown only when the system allows motion. */
+  .sparks { display: none; position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+  .sparks > i { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 4px; background: var(--c, var(--primary)); opacity: 0; }
+  /* The time left to press a toast's action. */
+  .toast-time { position: absolute; inset: auto 10px 3px 10px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.55); transform-origin: 0 50%; }
+  /* A log row that was taken back: greyed, with a line through it. */
+  .struck { color: var(--text-2); background: linear-gradient(currentColor, currentColor) no-repeat 0 54% / 100% 1.5px; }
+
   /* Clay icons: each one is a stack of the Figma layers, so single layers can move. */
   .clay { position: relative; display: inline-block; flex: none; }
   .clay > span, .clay .grp > span { position: absolute; display: block; }
@@ -178,7 +202,9 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
 /* Icon motion. Only transform and opacity move, and only when the system allows motion. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes clay-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
-  .clay { animation: clay-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+  .clay { transform-origin: 50% 88%; animation: clay-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: var(--d, 0ms); transition: transform 460ms var(--spring-bouncy); }
+  /* Pressing a control squashes its icon; letting go, it springs back up. */
+  .clay-host:is(:active, [data-down]) .clay { transform: scale(1.12, 0.84); transition-duration: 80ms; transition-timing-function: var(--ease-out); }
 
   /* Pot: steam keeps rising; the lid lifts once on arrival and again under the pointer. */
   @keyframes clay-steam { 0% { transform: translateY(40%) scale(0.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-55%) scale(1.12); opacity: 0; } }
@@ -222,6 +248,64 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
   .clay-cook .crown { transform-origin: 50% 100%; }
   .clay-host:hover .clay-cook .crown { animation: clay-puff 620ms ease-out 1; }
   .clay-cook[data-on="1"] .crown { animation: clay-puff-b 700ms ease-in-out infinite; }
+  /* Chat: the three dots hop in turn. */
+  @keyframes clay-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-70%); } }
+  @keyframes clay-hop-b { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-70%); } }
+  .clay-chat .dot { animation: clay-hop 900ms ease-in-out 500ms 1 both; animation-delay: calc(500ms + var(--i) * 110ms); }
+  .clay-host:hover .clay-chat .dot { animation: clay-hop-b 900ms ease-in-out infinite; animation-delay: calc(var(--i) * 110ms); }
+
+  /* Today: the rays turn an eighth and the disc swells. */
+  @keyframes clay-rays { from { transform: rotate(-45deg) scale(0.86); } to { transform: none; } }
+  @keyframes clay-rays-b { from { transform: rotate(-90deg) scale(0.86); } to { transform: none; } }
+  @keyframes clay-disc { 0%, 100% { transform: none; } 40% { transform: scale(1.1); } }
+  @keyframes clay-disc-b { 0%, 100% { transform: none; } 40% { transform: scale(1.1); } }
+  .clay-today .rays { animation: clay-rays 900ms var(--spring-bouncy) 420ms 1 both; }
+  .clay-today .disc { animation: clay-disc 700ms ease-in-out 420ms 1; }
+  .clay-host:hover .clay-today .rays { animation: clay-rays-b 1100ms var(--spring-bouncy) 1; }
+  .clay-host:hover .clay-today .disc { animation: clay-disc-b 700ms ease-in-out 1; }
+
+  /* Activity: the rows are ticked off one after another. */
+  @keyframes clay-row { from { transform: translateX(-18%) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes clay-row-b { from { transform: translateX(-18%) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  .clay-log .row { transform-origin: 0 50%; animation: clay-row 420ms var(--spring-bouncy) both; animation-delay: calc(480ms + var(--i) * 120ms); }
+  .clay-host:hover .clay-log .row { animation: clay-row-b 420ms var(--spring-bouncy) both; animation-delay: calc(var(--i) * 120ms); }
+
+  /* The burst of dots: each flies out along its own angle and shrinks away. */
+  @keyframes spark { 0% { transform: rotate(var(--a)) translateY(calc(var(--r) * -0.3)) scale(0.2); opacity: 0; } 22% { transform: rotate(var(--a)) translateY(calc(var(--r) * -0.72)) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(0.1); opacity: 0; } }
+  .sparks { display: block; }
+  .sparks > i { animation: spark 720ms ease-out both; animation-delay: var(--d, 0ms); }
+
+  /* A toast's Undo window runs out along a thin line. */
+  @keyframes toast-time { to { transform: scaleX(0); } }
+  .toast-time { animation: toast-time 10s linear both; }
+
+  /* A row taken back just now: the line is drawn through it. */
+  @keyframes strike { from { background-size: 0 1.5px; } to { background-size: 100% 1.5px; } }
+  .struck-now { animation: strike 420ms var(--ease-out) both; }
+
+  /* Undo's arrow winds back while the change is being taken back; a close button turns its cross. */
+  @keyframes wind-back { to { transform: rotate(-360deg); } }
+  [aria-busy="true"] > .wind, .wind[data-on="1"] { animation: wind-back 700ms var(--ease-out) infinite; }
+  .clay-host:hover .wind { transform: rotate(-35deg); }
+  .wind { transition: transform 300ms var(--spring-bouncy); }
+  .turn-x > span { display: block; transition: transform 320ms var(--spring-bouncy); }
+  .turn-x:hover > span { transform: rotate(90deg); }
+
+  /* A log row that arrived while the page was open glows once; a "why" link's arrow steps forward. */
+  @keyframes fresh { from { background-color: var(--primary-soft); } to { background-color: transparent; } }
+  .fresh { animation: fresh 1800ms ease-out 200ms backwards; }
+  .nudge > span { transition: transform 260ms var(--spring-bouncy); }
+  .nudge:hover > span, .nudge[data-down] > span { transform: translateX(3px); }
+
+  /* The weight chart: the fitted line is drawn from left to right, then the latest dot lands. */
+  @keyframes chart-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .chart-line { stroke-dasharray: 1; animation: chart-line 800ms var(--ease-out) 200ms both; }
+  .chart-dot { transform-box: fill-box; transform-origin: center; animation: pop-in 420ms var(--spring-bouncy) 800ms both; }
+  .chart circle { transition: r 120ms ease-out; }
+
+  /* A status that just appeared (Undone, Applied) pops in. */
+  @keyframes pop-in { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .pop-in { animation: pop-in 380ms var(--spring-bouncy) both; }
 }
 
 @keyframes rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -251,7 +335,10 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-v
 @media (prefers-reduced-motion: reduce) {
   .rise, .fadein, .dot, .skeleton, .tick-out, .tick-in, .draw path, .confetti, .wiggle { animation: none !important; }
   .confetti { display: none; }
-  .bar > i, .press, .chunky, .dish, .dish-photo img, .range > i, .mine { transition: none; }
-  .dish:hover, .dish:active { transform: none; }
+  .bar > i, .press, .chunky, .edge, .dish, .dish-photo img, .range > i, .mine { transition: none; }
+  .dish:hover, .dish:active, .dish[data-down] { transform: none; }
+  /* A press still answers, without moving: the control dims instead of sinking or shrinking. */
+  .press:is(:active, [data-down]):not(:disabled) { transform: none; opacity: 0.7; }
+  .chunky:is(:active, [data-down]):not(:disabled), .edge:is(:active, [data-down]):not(:disabled) { transform: none; filter: brightness(0.92); }
   .dish:hover .dish-photo img { transform: none; }
 }

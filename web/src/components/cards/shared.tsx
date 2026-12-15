@@ -41,7 +41,7 @@ export function CardBox({ children, className = "" }: { children: ReactNode; cla
 
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="press flex min-h-11 w-full items-center justify-between gap-3 text-left">
+    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="press press-row flex min-h-11 w-full items-center justify-between gap-3 text-left">
       <span className="text-body">{label}</span>
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-150 ${on ? "bg-text" : "bg-control"}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-bg shadow transition-transform duration-150 ${on ? "translate-x-[22px]" : "translate-x-0.5"}`} />

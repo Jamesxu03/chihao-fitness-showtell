@@ -57,7 +57,7 @@ export function RecipeOptions(p: CardProps<RecipeOptionsCard>) {
           {c.options.map((o) => (
             <li key={o.id}>
               <button
-                className="press flex w-full items-center gap-3 py-3 text-left"
+                className="press press-row flex w-full items-center gap-3 py-3 text-left"
                 disabled={busy !== null}
                 onClick={() => run({ type: "recipes.pick", recipeId: o.id }, o.id)}
               >

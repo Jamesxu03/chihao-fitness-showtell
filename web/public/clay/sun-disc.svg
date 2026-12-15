@@ -1,0 +1,10 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="24" cy="25.200" r="11.600" fill="#C9600F" opacity=".5"/>
+<circle cx="24" cy="24" r="11.600" fill="url(#a)"/>
+<circle cx="24" cy="24" r="11.600" fill="url(#b)"/>
+<path opacity=".85" d="M16.300 21.500c.9-3 3.200-5.200 6.200-6" stroke="#FFF8D6" stroke-width="2.200" stroke-linecap="round"/>
+<path opacity=".4" d="M26.500 32.700c3.300-.8 5.800-3.300 6.600-6.500" stroke="#B4520B" stroke-width="1.500" stroke-linecap="round"/>
+<defs>
+<linearGradient id="a" x1="15" y1="13" x2="33" y2="35.500" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE98F"/><stop offset=".45" stop-color="#FFC533"/><stop offset="1" stop-color="#F58A1F"/></linearGradient>
+<radialGradient id="b" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20 19) scale(11)"><stop stop-color="#FFFBE0" stop-opacity=".7"/><stop offset="1" stop-color="#FFFBE0" stop-opacity="0"/></radialGradient>
+</defs></svg>

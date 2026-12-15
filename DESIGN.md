@@ -280,11 +280,56 @@ Every number keeps its source and its rough range (now inside Daily details and 
 | Cook this | The button sinks; the hat bobs while logging; the sheet springs in; the numbers behind it roll to the new day | The result of the action is visible at once |
 | Icons at rest | Steam rises from the pot; the flame flickers | Small signs of life, away from the numbers |
 
-Rules: only `transform` and `opacity` move, apart from the 14 px range dot. Presses answer within 90 ms. Things that arrive use the curve `cubic-bezier(0.23, 1, 0.32, 1)` or a spring with a bounce of 0.2 or less. Under `prefers-reduced-motion` no icon moves, nothing slides and numbers change at once. There is no sound and no confetti.
+Rules: only `transform` and `opacity` move, apart from the 14 px range dot, the line drawn through an undone row and the line drawn on the weight chart. Presses answer within 90 ms. Things that arrive use the curve `cubic-bezier(0.23, 1, 0.32, 1)` or a spring with a bounce of 0.2 or less. Under `prefers-reduced-motion` no icon moves, nothing slides and numbers change at once. There is no sound and no confetti.
+
+**Click feedback (added 15 Dec 2026)**
+
+Every control answers a press, and every action shows its result where the eye already is.
+
+| Control | While pressed | After |
+|---|---|---|
+| Primary button (Cook this, Apply) | Sinks 4 px into its lower edge in 70 ms; its icon squashes | Springs back with a small overshoot. While it works it keeps its width and shows a spinner or a moving icon |
+| Secondary button (Undo in the log, the second Apply) | Sinks 2 px into a grey lower edge | Springs back |
+| Quiet buttons, chips, header links | Shrink to 96% in 80 ms | Spring back. A wide row dips 1 px and tints instead, because scaling moves it too far |
+| Dinner card | Dips 2 px | The indigo frame slides to it, the tick draws, the stopwatch hand turns |
+| Cook this | as primary; the hat bobs while logging | "Dinner logged!" springs in, the tick draws, ten small dots burst around it |
+| Apply (a proposal) | as primary | The buttons give way to a green tick, "Applied" and a burst; after 0.9 s the card folds away and the new row arrives in the log with a glow that fades |
+| Not now | shrinks | "Not now. Nothing changed." then the card folds away |
+| Undo (log) | sinks; its arrow winds back while the server works | A line is drawn through the sentence, "Undone" pops in, and the undo arrives as its own row |
+| Undo (toast) | shrinks | A thin line on the toast runs out over the 10 s the action is offered |
+| Filter chips (Activity) | shrink | The soft pill slides to the chosen chip and the list fades to the new set |
+| Close (sheets) | shrinks | The cross turns a quarter under the pointer |
+| "Why these numbers?" | shrinks | Its arrow steps forward; the panel rises |
+
+How it is built:
+
+- `usePressFeedback` (in `web/src/components/press.ts`, mounted once in the Shell) marks the pressed control with `data-down` for at least 120 ms. CSS `:active` ends when the finger lifts, so without this a fast click shows almost nothing. A press from the keyboard gets the same mark.
+- Going down is quick and uses ease-out; letting go uses a spring. The two springs are CSS `linear()` curves in `globals.css` (`--spring`, `--spring-bouncy`).
+- The burst (`Sparks` in `ui.tsx`) is 8 to 10 dots within about 30 px of the tick. It is not confetti: nothing covers the screen, and it only follows Cook this and Apply.
+- Under `prefers-reduced-motion` a pressed control dims instead of moving, the burst is not shown, and results appear at once.
+
+Sources for these choices: Chrome's guidance on natural interactions (a press scale of about 0.97 over 150 ms, feedback that does not change layout), Emil Kowalski's "7 practical animation tips" (scale buttons on press, ease-out, never ease-in for interface motion), and Josh Comeau's "Building a magical 3D button" (a hard lower edge that the face sinks into). Duolingo's own values are not published; the lower edge follows that general technique.
+
+**Activity (added 15 Dec 2026)**
+
+- The page opens with one sentence in large type, as Tonight does: "Every change, and who made it."
+- The log is grouped by day. Each row leads with the sentence in bold; time, actor and object sit under it in grey. A rail joins the actor marks. A person is their avatar, a fixed rule is a grey cog, the model is an indigo spark; the words "Fixed rule" and "Model" are always next to the mark.
+- Five filters (All, People, Fixed rules, Model, Can undo), each with the number of rows it keeps. "Model" answers "what did the AI do?" in one press.
+- "Waiting for a yes" stays in its own column and keeps one primary button. When nothing is waiting it says so.
+
+**Icons (added 15 Dec 2026)**
+
+Three icons were drawn in code in the same manner as the five from Figma, so every place in the header has one: a speech bubble (Chat), a sun (Today) and a clipboard (Activity). Their layers are in `web/public/clay` (`chat-*`, `sun-*`, `log-*`). They are not in the Figma file yet. On arrival and under the pointer the dots hop, the rays turn, and the rows are ticked off. Any icon inside a pressed control squashes and springs back.
+
+**Weight chart on Today (added 15 Dec 2026)**
+
+- Weigh-ins are small grey dots placed by date. The dark line is a straight fit through the last three weeks. The latest weigh-in is a larger dot in the person's colour with its value; the first value and the two end dates are labelled; there is nothing else on the axes.
+- One function (`lineFit` in `web/src/lib/targets/line.ts`) gives the line on the chart, the "kg a week" next to it, the weeks to the goal, and the rate the weekly target rule acts on. Before, Today used the smoothed trend, which lags, and showed Sam −0.1 kg a week while the rule worked from −0.5.
+- Pointing at the chart reads off any weigh-in. A line under the chart says what it is drawn from, and a table for screen readers holds every value.
 
 **Differences from the Figma file, on purpose**
 
-- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places.
+- The header also holds Chat, Today and Activity, as quiet links next to the page name, because the app has four places. Each has an icon drawn for this branch (see Icons above).
 - A slim strip above the header keeps the demo notice, the language switch, Settings and Reset.
 - "View as" keeps Alex and Sam in a fixed order and slides the thumb, instead of moving the chosen name to the front.
 - The sheets say "rough range" where the file says "estimated", to follow section 14.

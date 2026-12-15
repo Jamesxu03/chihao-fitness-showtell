@@ -6,7 +6,8 @@ import { MotionConfig } from "motion/react";
 import { api } from "@/lib/client";
 import { Avatar, ToastProvider } from "./ui";
 import { Flame } from "./streak/Flame";
-import { ClayPot } from "./clay/Clay";
+import { ClayChat, ClayLog, ClayPot, ClayToday } from "./clay/Clay";
+import { usePressFeedback } from "./press";
 import { DemoBar, type DemoInfo } from "./DemoBar";
 import { VIEWER_EVENT, ViewAs } from "./ViewAs";
 import type { Streak } from "@/lib/streak/compute";
@@ -22,6 +23,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
   const [me, setMe] = useState<Me["me"] | null>(null);
   const [demo, setDemo] = useState<DemoInfo | null>(null);
   const [streak, setStreak] = useState<Streak | null>(null);
+  usePressFeedback();
   useEffect(() => {
     const who = () => api<Me>("/api/me").then((r) => { setMe(r.me); setDemo(r.demo); }).catch(() => {});
     who();
@@ -39,17 +41,19 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
     return () => { window.removeEventListener("streak", onStreak); window.removeEventListener(VIEWER_EVENT, onViewer); document.removeEventListener("visibilitychange", onVis); };
   }, []);
   /**
-   * The four places are also the page title: the one you are on is written large, as in the
-   * Figma header, and the others sit next to it as quiet links. The pot belongs to Tonight.
+   * The four places are also the page title: the one you are on is written large with its
+   * icon, as in the Figma header, and the others sit next to it as quiet links. From 1024 px
+   * every place shows its icon; on a phone only the current one does, so the row fits.
+   * The pot is drawn with air around it, so it is set larger than the other three.
    */
-  const tab = (href: string, label: string, pot = false) => {
+  const tab = (href: string, label: string, Icon: typeof ClayPot, big: number, small: number) => {
     const on = path === href;
     return (
       <Link href={href} aria-current={on ? "page" : undefined}
         className={`clay-host press flex h-11 items-center gap-1.5 whitespace-nowrap lg:gap-2 ${on
           ? "text-[19px] font-black leading-6 tracking-[-0.02em] text-text lg:text-[24px] lg:leading-[30px]"
           : "text-[14px] font-extrabold text-text-2 hover:text-text lg:text-[15px]"}`}>
-        {pot && <ClayPot size={on ? 54 : 34} className={on ? "max-lg:!h-9 max-lg:!w-9" : "max-lg:!h-7 max-lg:!w-7"} />}
+        <Icon size={on ? big : small} className={on ? "max-lg:!h-8 max-lg:!w-8" : "max-lg:hidden"} />
         {label}
       </Link>
     );
@@ -63,7 +67,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
           <header className="safe-top sticky top-0 z-30 bg-bg/95 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 px-4 lg:h-[72px] lg:px-6">
               {/* Four places at most: the decision, the chat, the day, and the record. */}
-              <nav className="flex min-w-0 items-center gap-3 sm:gap-5 lg:gap-7">{tab("/tonight", s.tonight, true)}{tab("/", s.chat)}{tab("/today", s.today)}{tab("/activity", s.activity)}</nav>
+              <nav className="flex min-w-0 items-center gap-3 sm:gap-5 lg:gap-7">{tab("/tonight", s.tonight, ClayPot, 54, 34)}{tab("/", s.chat, ClayChat, 40, 26)}{tab("/today", s.today, ClayToday, 42, 27)}{tab("/activity", s.activity, ClayLog, 40, 26)}</nav>
               {demo && me ? (
                 // In the demo the header's right side is the viewer switch. On a phone it sits in the demo bar.
                 <ViewAs demo={demo} meId={me.userId} className="max-lg:hidden" />

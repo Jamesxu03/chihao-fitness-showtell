@@ -1,6 +1,6 @@
 "use client";
 import type { ProposalView } from "@/lib/agent/cards";
-import { Button } from "../ui";
+import { Button, Check, Sparks } from "../ui";
 import { useLang } from "../I18n";
 import { t } from "@/lib/i18n";
 import { trust as T } from "@/lib/i18n/ui/trust";
@@ -11,7 +11,7 @@ export type Decision = "apply" | "dismiss" | "undo";
  * A proposed change: what, why, and before → after. Nothing changes until Apply.
  * Applied, it offers Undo; "Not now" leaves everything as it was.
  */
-export function ProposalBox({ v, busy, onDo, primary = true }: { v: ProposalView; busy: Decision | null; onDo: (d: Decision) => void; primary?: boolean }) {
+export function ProposalBox({ v, busy, onDo, primary = true, done = null }: { v: ProposalView; busy: Decision | null; onDo: (d: Decision) => void; primary?: boolean; /** Just decided: show the result in place of the buttons. */ done?: Decision | null }) {
   const lang = useLang();
   const s = t(T, lang);
   const open = v.status === "open";
@@ -38,11 +38,23 @@ export function ProposalBox({ v, busy, onDo, primary = true }: { v: ProposalView
           ))}
         </tbody>
       </table>
-      {open ? (
+      {done ? (
+        <p className="pop-in mt-3 flex h-11 items-center gap-2.5 text-body font-extrabold" role="status">
+          {done === "apply" ? (
+            <>
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-success text-white">
+                <span className="draw flex" style={{ ["--d" as string]: "120ms" }}><Check /></span>
+                <Sparks n={8} r={26} delay={140} />
+              </span>
+              {s.applied}
+            </>
+          ) : <span className="text-text-2">{s.dismissed}</span>}
+        </p>
+      ) : open ? (
         <>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant={primary ? "primary" : "secondary"} onClick={() => onDo("apply")} loading={busy === "apply"} disabled={busy != null}>{s.apply}</Button>
-            <Button variant="ghost" onClick={() => onDo("dismiss")} loading={busy === "dismiss"} disabled={busy != null}>{s.notNow}</Button>
+            <Button variant="ghost" className="!px-3" onClick={() => onDo("dismiss")} loading={busy === "dismiss"} disabled={busy != null}>{s.notNow}</Button>
           </div>
           <p className="mt-1 text-caption text-text-2">{s.waitsForYes}</p>
         </>

@@ -1,11 +1,18 @@
 import type { CSSProperties } from "react";
 
 /**
- * The five clay icons from the Figma file ("Clay / Tonight", "Calories", "Protein", "Time",
+ * Clay icons. Five come from the Figma file ("Clay / Tonight", "Calories", "Protein", "Time",
  * "Cook"). Each is a stack of the file's own vector layers (public/clay/*.svg), placed with
  * the same insets as in the design, so one layer can move on its own: steam rises, the flame
  * flickers, the dumbbell lifts, the stopwatch hand turns, the hat puffs. The motion is CSS in
  * globals.css (transform and opacity only) and is off under prefers-reduced-motion.
+ *
+ * Three more (Chat, Today, Activity, at the end of this file) were drawn in code for this
+ * branch in the same manner, so every place in the header has its own icon. They are not in
+ * the Figma file yet.
+ *
+ * A control with class `clay-host` squashes its icon while it is pressed and lets it spring
+ * back on release.
  *
  * They are decoration: the words next to them say the same thing, so they are aria-hidden.
  * A parent with class `clay-host` replays an icon's motion when the pointer is over it.
@@ -14,9 +21,9 @@ type Props = { size: number; className?: string; /** Delay of the arrival pop, i
 
 const box = (size: number, delay?: number): CSSProperties => ({ width: size, height: size, ...(delay ? ({ "--d": `${delay}ms` } as CSSProperties) : {}) });
 /** One layer: `inset` is top, right, bottom, left, as percentages of the icon. */
-const L = ({ name, inset, cls }: { name: string; inset: string; cls?: string }) => (
+const L = ({ name, inset, cls, i }: { name: string; inset: string; cls?: string; /** Place in a sequence, for staggered motion. */ i?: number }) => (
   // eslint-disable-next-line @next/next/no-img-element -- tiny local vector layers; next/image adds nothing here
-  <span className={cls} style={{ inset }}><img src={`/clay/${name}.svg`} alt="" draggable={false} /></span>
+  <span className={cls} style={{ inset, ...(i != null ? ({ "--i": i } as CSSProperties) : {}) }}><img src={`/clay/${name}.svg`} alt="" draggable={false} /></span>
 );
 
 /** The pot: the app's mark, next to the page name. */
@@ -82,6 +89,40 @@ export function ClayCook({ size, className = "", delay, on = false }: Props & { 
       <L name="toque-underside" inset="69.37% 25% 11.86% 26.04%" />
       <L name="toque-band" inset="49.61% 23.96% 16.01% 26.04%" />
       <L name="puffy-crown" cls="crown" inset="13.41% 12.81% 36.31% 13.09%" />
+    </span>
+  );
+}
+
+/** Chat: a speech bubble whose three dots hop in turn. */
+export function ClayChat({ size, className = "", delay }: Props) {
+  return (
+    <span aria-hidden className={`clay clay-chat ${className}`} style={box(size, delay)}>
+      <L name="chat-bubble" inset="0" />
+      <L name="chat-dot" cls="dot" i={0} inset="39.4% 59.8% 47.7% 27.3%" />
+      <L name="chat-dot" cls="dot" i={1} inset="39.4% 43.6% 47.7% 43.5%" />
+      <L name="chat-dot" cls="dot" i={2} inset="39.4% 27.3% 47.7% 59.8%" />
+    </span>
+  );
+}
+
+/** Today: a sun. The rays turn and the disc swells. */
+export function ClayToday({ size, className = "", delay }: Props) {
+  return (
+    <span aria-hidden className={`clay clay-today ${className}`} style={box(size, delay)}>
+      <L name="sun-rays" cls="rays" inset="0" />
+      <L name="sun-disc" cls="disc" inset="0" />
+    </span>
+  );
+}
+
+/** Activity: the record, a clipboard whose rows are ticked off one after another. */
+export function ClayLog({ size, className = "", delay }: Props) {
+  return (
+    <span aria-hidden className={`clay clay-log ${className}`} style={box(size, delay)}>
+      <L name="log-board" inset="0" />
+      <L name="log-row" cls="row" i={0} inset="31.2% 30.2% 56.2% 30.2%" />
+      <L name="log-row" cls="row" i={1} inset="44.9% 30.2% 42.5% 30.2%" />
+      <L name="log-row" cls="row" i={2} inset="58.7% 30.2% 28.7% 30.2%" />
     </span>
   );
 }

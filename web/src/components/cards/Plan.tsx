@@ -15,7 +15,7 @@ export function Plan(p: CardProps<PlanCard>) {
   const s = useT(cards);
   const SLOT_ONE = s.slotOne;
   const Row = ({ slot, recipeId, name, note, k }: { slot: keyof typeof SLOT_TONE; recipeId: string; name: string; note?: string; k: string }) => (
-    <button className="press flex w-full items-center gap-3 py-1.5 text-left" disabled={busy !== null} onClick={() => run({ type: "plan.pick", recipeId, meal: slot }, k)}>
+    <button className="press press-row flex w-full items-center gap-3 py-1.5 text-left" disabled={busy !== null} onClick={() => run({ type: "plan.pick", recipeId, meal: slot }, k)}>
       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-caption font-black ${SLOT_TONE[slot]}`}>{SLOT_ONE[slot]}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">{name}</span>
@@ -63,7 +63,7 @@ export function Shopping(p: CardProps<ShoppingCard>) {
           <ul>
             {c.items.filter((i) => i.section === sec).map((i) => (
               <li key={i.key}>
-                <button className="press flex min-h-11 w-full items-center gap-3 text-left" onClick={() => toggle(i.key)} role="checkbox" aria-checked={i.checked}>
+                <button className="press press-row flex min-h-11 w-full items-center gap-3 text-left" onClick={() => toggle(i.key)} role="checkbox" aria-checked={i.checked}>
                   <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border ${i.checked ? "border-text bg-text text-bg" : "border-control"}`}>
                     {i.checked && <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                   </span>

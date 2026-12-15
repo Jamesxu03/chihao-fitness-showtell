@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import { AnimatePresence, animate, motion, useReducedMotion, type Variants } from "motion/react";
 import { api, fmt } from "@/lib/client";
 import type { Tonight as TonightData } from "@/lib/tonight";
-import { Avatar, Check, useToast } from "../ui";
+import { Avatar, Check, Sparks, UndoArrow, useToast } from "../ui";
 import { ClayCalories, ClayCook, ClayPot, ClayProtein, ClayTime } from "../clay/Clay";
 import { VIEWER_EVENT } from "../ViewAs";
 import { useLang } from "../I18n";
@@ -290,7 +290,7 @@ function SheetHead({ title, close }: { title: string; close: () => void }) {
     <div className="flex h-10 items-center justify-between gap-3">
       <h2 tabIndex={-1} className="text-[21px] font-black leading-[26px] tracking-[-0.02em] outline-none">{title}</h2>
       <button type="button" onClick={close} aria-label={s.close}
-        className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[22px] font-bold leading-none text-text-2 hover:bg-line hover:text-text lg:h-9 lg:w-9">
+        className="press turn-x flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[22px] font-bold leading-none text-text-2 hover:bg-line hover:text-text lg:h-9 lg:w-9">
         <span aria-hidden>×</span>
       </button>
     </div>
@@ -355,7 +355,7 @@ function PersonBlock({ p, d, you, open, decide, busy }: { p: Person; d: TonightD
             {p.meals.map((m) => (
               <li key={m.id}>
                 <button type="button" onClick={() => open({ kind: "meal", id: m.id, userId: p.person.userId })} aria-label={`${t(trust, lang).why} ${m.meal}: ${m.title}`}
-                  className="press flex w-full items-baseline gap-3 rounded-lg py-1.5 text-left text-[14px] font-bold leading-[18px]">
+                  className="press press-row flex w-full items-baseline gap-3 rounded-lg py-1.5 text-left text-[14px] font-bold leading-[18px]">
                   <span className="min-w-0 flex-1"><span className="block text-[12px] text-text-2">{m.meal}</span><span className="block">{m.title}</span></span>
                   <span className="num shrink-0 text-text-2">{kcalText(m.kcal, lang)}</span>
                   <span aria-hidden className="text-text-2">›</span>
@@ -476,14 +476,17 @@ function LoggedSheet({ d, me, busy, undo, close }: { d: TonightData; me: Person;
         <DishPhoto id={dec.recipeId} pot={64} />
       </motion.div>
       <p role="status" className="flex items-center gap-2 text-[18px] font-bold leading-[22px]">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.32, ease: EASE, delay: 0.3 }} />
-        </svg>
+        <span className="relative flex shrink-0">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.32, ease: EASE, delay: 0.3 }} />
+          </svg>
+          <Sparks n={10} r={30} delay={380} />
+        </span>
         {dec.name}
       </p>
       <p className={`num whitespace-pre-wrap ${SMALL}`}>{plate ? s.bothLogged(me.name, kcalText(plate.kcal, lang)) : s.decidedNote}</p>
       {dec.messageId != null
-        ? <button type="button" onClick={() => undo(dec.messageId!)} disabled={busy} className="press flex h-[42px] w-full items-center justify-center rounded-xl bg-surface-2 text-[16px] font-black leading-5 text-primary hover:bg-line">{t(common, lang).undo}</button>
+        ? <button type="button" onClick={() => undo(dec.messageId!)} disabled={busy} aria-busy={busy || undefined} className="press clay-host flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-surface-2 text-[16px] font-black leading-5 text-primary hover:bg-line"><UndoArrow size={18} />{t(common, lang).undo}</button>
         : <p className={SMALL}>{s.decidedElsewhere}</p>}
     </>
   );
@@ -636,7 +639,7 @@ export function TonightView({ d, onData, initial = null }: { d: TonightData; onD
               </div>
             </div>
             {d.decided.messageId != null
-              ? <button type="button" onClick={() => undo(d.decided!.messageId!)} disabled={busy} className="press flex h-12 shrink-0 items-center justify-center rounded-xl bg-surface-2 px-6 text-[16px] font-black leading-5 text-primary hover:bg-line">{t(common, lang).undo}</button>
+              ? <button type="button" onClick={() => undo(d.decided!.messageId!)} disabled={busy} aria-busy={busy || undefined} className="press clay-host flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-surface-2 px-6 text-[16px] font-black leading-5 text-primary hover:bg-line"><UndoArrow size={18} />{t(common, lang).undo}</button>
               : <p className="text-[13px] font-bold leading-4 text-text-2 sm:max-w-[220px]">{s.decidedElsewhere}</p>}
           </>
         ) : selected ? (

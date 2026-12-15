@@ -11,7 +11,7 @@ export const VIEWER_EVENT = "viewer";
 /**
  * "View as": the demo's switch between the two made-up people. The white thumb slides to the
  * person picked at once; the session changes behind it. A page that listens for the
- * `viewer` event refreshes in place (Tonight does); any other page reloads.
+ * `viewer` event refreshes in place (Tonight, Today and Activity do); any other page reloads.
  */
 export function ViewAs({ demo, meId, compact = false, className = "" }: { demo: DemoInfo; meId: number; compact?: boolean; className?: string }) {
   const [pending, setPending] = useState<number | null>(null);
