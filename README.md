@@ -2,7 +2,7 @@
 
 ## Start here (for a reviewer)
 
-- **Demo:** `<demo link: added after James deploys, see DEPLOY.md>`. No login, English, made-up people.
+- **Demo:** [eat-well-train-well.vercel.app/demo](https://eat-well-train-well.vercel.app/demo). No login, English, made-up people. The AI model is off on the live demo, so the fixed rules answer; everything else works.
 - **Click first:** the demo opens on *Tonight*, "What should Alex and Sam eat tonight?". Each option starts with its **pair fit**: how close one pot, split two ways, leaves each person to their own target for the day. On a laptop option 1 is already open on the right (on a phone, tap it). Press **Cook this**, watch both people's numbers change, then press **Undo**. Then open **Activity** to see both on the record, and press **Why these numbers?** on any meal.
 - **Then break it:** set "View as" to Sam, open **Chat** and type `a croissant and a latte`. Go back to *Tonight*: it now says "No option fits both tonight" and shows the trade-off instead of a winner. **Reset demo** puts the day back.
 - **How AI was used to build it:** [docs/ai-process.md](docs/ai-process.md).
@@ -43,7 +43,7 @@ Checked on 14 Dec 2026, and again on 15 Dec 2026 after the pair-fit change, agai
 
 | # | Must item | Pass? | Evidence |
 |---|---|---|---|
-| 1 | Open door: `/demo` with no login, made-up people and data, Reset demo | Pass on a local production build; the live link waits for James to deploy | `demo-english.test.tsx` (the door signs in and sets English); `demo.test.ts` "seeds two made-up people with opposite goals and 14 days of data", "reset restores the starting numbers…", "refuses to touch a database with a real person in it"; the demo bar in every screenshot |
+| 1 | Open door: `/demo` with no login, made-up people and data, Reset demo | Pass, on the live demo (16 Dec 2026) and on a local production build | `demo-english.test.tsx` (the door signs in and sets English); `demo.test.ts` "seeds two made-up people with opposite goals and 14 days of data", "reset restores the starting numbers…", "refuses to touch a database with a real person in it"; the demo bar in every screenshot |
 | 2 | English: no Chinese on the demo path; a switch keeps Chinese | Pass | `demo-english.test.tsx` "no response on the demo path has a Chinese character", "no page or card on the demo path renders a Chinese character", "the language switch keeps Chinese"; the screenshot script also checks the page text |
 | 3 | Tonight: the question, each person's calories, protein, exclusions and recovery, three ranked options with reasons | Pass | `tonight.test.ts` "asks the question with both names, shows each person's inputs and three ranked options with reasons", "ranks on pair fit first: the made-up day opens on an option that fits both, with the same numbers as its plates", "when nothing fits both, it says so and shows the trade-off…"; `fit.test.ts` (the rule); `reasons.test.ts` "the reasons add up to the score; only the tie-break jitter is left over"; `tonight-1440.png`, `tonight-390.png`, `tonight-390-inputs.png`, `tonight-conflict-*.png` |
 | 4 | Detail panel with the two-person table; Cook this writes back to both and to the log; Undo reverses it | Pass | `tonight.test.ts` "Cook this writes both plates back; Undo reverses all of it"; `trust.test.ts` "Cook this writes an event for both plates…"; `demo-english.test.tsx` "Tonight's panel: the whole portion table, Total included, comes before Cook this"; `tonight-detail-*.png`, `tonight-cooked-*.png` |
@@ -71,4 +71,4 @@ Open questions for James are in [QUESTIONS.md](QUESTIONS.md) (13 and 14); none o
 
 ## Demo
 
-Run the app with `DEMO_MODE=1` on its own database and open `/demo`. No login is needed, and every person and number there is made up. See [`web/README.md`](web/README.md#demo-mode). To put it online, follow [DEPLOY.md](DEPLOY.md).
+Run the app with `DEMO_MODE=1` on its own database and open `/demo`. No login is needed, and every person and number there is made up. See [`web/README.md`](web/README.md#demo-mode). It is online at [eat-well-train-well.vercel.app/demo](https://eat-well-train-well.vercel.app/demo) (Vercel and a Neon Postgres database, deployed 16 Dec 2026); [DEPLOY.md](DEPLOY.md) has the steps.

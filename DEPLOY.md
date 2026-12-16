@@ -1,6 +1,6 @@
 # Deploying the public demo
 
-For James. Step by step: a new Vercel project from the `main` branch of this repository, with its own new database and its own capped Gemini key. Nothing here has been done yet; no key or secret is in this repository, and none should be.
+For James. Step by step: a new Vercel project from the `main` branch of this repository, with its own new database and its own capped Gemini key. Done on 16 Dec 2026: the demo is live at https://eat-well-train-well.vercel.app/demo (Vercel Hobby, a Neon Postgres database added from Vercel's Storage tab, and only `DEMO_MODE=1` set by hand). No Gemini key and no cron were added, so the model is off and the demo resets itself on the first visit each day. No key or secret is in this repository, and none should be.
 
 **Keep the demo apart from the real app.** The demo signs visitors in with no password and "Reset demo" wipes the database. So it gets a new Vercel project and a new, empty database, never the real app's. (The reset refuses to run if it finds a person who is not a demo person, but do not rely on that.)
 
